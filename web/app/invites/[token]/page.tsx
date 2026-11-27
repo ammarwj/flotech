@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import { CheckCircle2, LogIn, Mail, UserPlus, UserX } from "lucide-react";
+import { CheckCircle2, LogIn, Mail, UserX } from "lucide-react";
 import { toast } from "sonner";
 
 import { acceptInvite, getInvitePreview } from "@/lib/api/event-operators";
+import { me } from "@/lib/api/auth";
 import { parseApiError } from "@/lib/api/errors";
 import {
   OPERATOR_CATEGORY_LABELS,
@@ -35,6 +36,8 @@ export default function InvitePage() {
   const router = useRouter();
   const { ready, isAuthenticated } = useOptionalSession();
   const user = useAuthStore((s) => s.user);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const setAuth = useAuthStore((s) => s.setAuth);
   const { logout, pending: loggingOut } = useLogout();
 
   const previewQuery = useQuery({
@@ -45,8 +48,17 @@ export default function InvitePage() {
 
   const accept = useMutation({
     mutationFn: () => acceptInvite(token),
-    onSuccess: ({ event_id }) => {
+    onSuccess: async ({ event_id }) => {
       toast.success("Undangan diterima");
+      // Accepting just created the `event_operators` row the shell's redirect
+      // decision reads (`operating` on the auth user) — the token/user this
+      // page already holds is a snapshot from before that, so without a
+      // refetch the organizer layout still sees an empty account and bounces
+      // to /onboarding. Re-pull `/me` and restash it before navigating.
+      if (accessToken) {
+        const freshUser = await me();
+        setAuth(accessToken, freshUser);
+      }
       // `/organizer/events/{id}` has no page of its own — every route under
       // it is a sub-page (`edit`, `schedule`, …). `edit` is the event's own
       // detail/overview page, same destination the "Kelola" link on the
@@ -139,20 +151,16 @@ export default function InvitePage() {
 
       <div className="mt-6 grid gap-3">
         {!isAuthenticated && (
-          <>
-            <Button asChild size="lg">
-              <Link href={`/login?next=${encodeURIComponent(next)}`}>
-                <LogIn className="h-4 w-4" />
-                Masuk
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href={`/register?next=${encodeURIComponent(next)}&email=${encodeURIComponent(invite.email)}`}>
-                <UserPlus className="h-4 w-4" />
-                Daftar
-              </Link>
-            </Button>
-          </>
+          // No "Daftar" button here on purpose: invite() always provisions an
+          // account for this address (new or pre-existing) before this mail
+          // goes out, so there is never a "not registered yet" case to send
+          // them through /register for — see EventOperatorService::invite().
+          <Button asChild size="lg">
+            <Link href={`/login?next=${encodeURIComponent(next)}`}>
+              <LogIn className="h-4 w-4" />
+              Masuk
+            </Link>
+          </Button>
         )}
 
         {isAuthenticated && user && user.email.toLowerCase() !== invite.email.toLowerCase() && (

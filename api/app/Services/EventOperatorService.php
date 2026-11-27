@@ -57,10 +57,47 @@ class EventOperatorService
                 'invited_by' => $invitedBy->id,
             ]);
 
-            Mail::to($email)->queue((new EventOperatorInvitedMail($invite))->afterCommit());
+            // Nobody has this address yet → provision the login right away
+            // instead of making them register before they can accept. Address
+            // already belongs to someone → leave their password untouched,
+            // same account-takeover guard EventPersonnelService::provision()
+            // documents, and they accept the normal way at /invites/{token}.
+            $createdPassword = $this->provisionAccountIfMissing($email);
+
+            Mail::to($email)->queue(
+                (new EventOperatorInvitedMail($invite, $createdPassword))->afterCommit()
+            );
 
             return $invite;
         });
+    }
+
+    /**
+     * @return string|null  The plaintext default password, only when this call
+     *                       just created the account — null means an existing
+     *                       user owns this address and nothing here was touched.
+     */
+    protected function provisionAccountIfMissing(string $email): ?string
+    {
+        if (User::where('email', $email)->exists()) {
+            return null;
+        }
+
+        // forceFill, not create(): `must_change_password` is kept out of
+        // $fillable so that nothing but this line and updatePassword() can
+        // move it. `password` is cast 'hashed', so the plaintext default goes
+        // in as plaintext — Hash::make here would store a hash of a hash and
+        // lock the account out of its own invite.
+        (new User)->forceFill([
+            'full_name' => $email,
+            'email' => $email,
+            'password' => EventPersonnelService::DEFAULT_PASSWORD,
+            'role' => 'user',
+            'must_change_password' => true,
+            'email_verified_at' => now(),
+        ])->save();
+
+        return EventPersonnelService::DEFAULT_PASSWORD;
     }
 
     /**
@@ -80,7 +117,17 @@ class EventOperatorService
                 'expires_at' => now()->addDays(self::EXPIRES_AFTER_DAYS),
             ]);
 
-            Mail::to($invite->email)->queue((new EventOperatorInvitedMail($invite))->afterCommit());
+            // By the time anyone resends, invite() has almost always already
+            // provisioned the account — this only creates one on the rare
+            // resend of a row left over from before this account-provisioning
+            // branch existed. Either way it never re-mails a password for an
+            // account that already exists, same as EventPersonnelService's
+            // "unchanged and already linked → send nothing" branch.
+            $createdPassword = $this->provisionAccountIfMissing($invite->email);
+
+            Mail::to($invite->email)->queue(
+                (new EventOperatorInvitedMail($invite, $createdPassword))->afterCommit()
+            );
 
             return $invite;
         });

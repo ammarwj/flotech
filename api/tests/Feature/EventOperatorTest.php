@@ -80,6 +80,65 @@ class EventOperatorTest extends TestCase
         Mail::assertQueued(EventOperatorInvitedMail::class);
     }
 
+    public function test_invite_to_a_new_address_provisions_an_account_with_default_password(): void
+    {
+        Mail::fake();
+
+        $owner = User::factory()->create();
+        $org = $this->org($owner);
+        $event = $this->event($org);
+
+        $this->assertDatabaseMissing('users', ['email' => 'fresh-operator@example.test']);
+
+        $this->actingAs($owner, 'api')
+            ->postJson("/api/v1/organizations/{$org->id}/events/{$event->id}/operator-invites", [
+                'email' => 'fresh-operator@example.test',
+                'can_ticketing' => true,
+            ])
+            ->assertCreated();
+
+        $created = User::where('email', 'fresh-operator@example.test')->first();
+        $this->assertNotNull($created);
+        $this->assertTrue($created->must_change_password);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check(
+            \App\Services\EventPersonnelService::DEFAULT_PASSWORD,
+            $created->password
+        ));
+
+        Mail::assertQueued(
+            EventOperatorInvitedMail::class,
+            fn (EventOperatorInvitedMail $mail) => $mail->password === \App\Services\EventPersonnelService::DEFAULT_PASSWORD
+        );
+    }
+
+    public function test_invite_to_an_existing_address_does_not_touch_its_password(): void
+    {
+        Mail::fake();
+
+        $owner = User::factory()->create();
+        $org = $this->org($owner);
+        $event = $this->event($org);
+        $existing = User::factory()->create(['email' => 'already-has-account@example.test']);
+        $originalHash = $existing->password;
+
+        $this->actingAs($owner, 'api')
+            ->postJson("/api/v1/organizations/{$org->id}/events/{$event->id}/operator-invites", [
+                'email' => 'already-has-account@example.test',
+                'can_ticketing' => true,
+            ])
+            ->assertCreated();
+
+        $this->assertSame(1, User::where('email', 'already-has-account@example.test')->count());
+        $existing->refresh();
+        $this->assertSame($originalHash, $existing->password);
+        $this->assertFalse($existing->must_change_password);
+
+        Mail::assertQueued(
+            EventOperatorInvitedMail::class,
+            fn (EventOperatorInvitedMail $mail) => $mail->password === null
+        );
+    }
+
     public function test_invite_rejects_zero_categories(): void
     {
         $owner = User::factory()->create();

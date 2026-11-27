@@ -184,10 +184,9 @@ export default function EventOperatorsPage() {
         }
       />
 
-      <p className="mb-6 max-w-2xl text-sm text-muted-foreground">
-        Operator cuma dapat akses yang kamu centang — ticketing, jadwal, pendaftaran peserta,
-        dan/atau dokumen. Dompet, rekening bank, pembelian paket, dan export tetap eksklusif
-        milikmu sebagai admin organisasi.
+      <p className="mb-6 text-sm text-muted-foreground">
+        Operator hanya dapat akses sesuai centangmu (ticketing, jadwal, peserta, dokumen).
+        Dompet, rekening, pembelian paket, dan export tetap khusus admin organisasi.
       </p>
 
       <Card>
