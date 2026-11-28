@@ -156,6 +156,26 @@ class Team extends Model
         return array_values(array_unique($tags));
     }
 
+    /**
+     * Same as scheduleTags(), printed under a team's name on bracket cards
+     * instead. See RegistrationForm::bracketTags() for why this is a separate
+     * flag rather than reusing in_schedule.
+     *
+     * @return list<string>
+     */
+    public function bracketTags(RegistrationForm $form): array
+    {
+        $tags = $form->bracketTags('team', $this->custom_fields);
+
+        if ($this->relationLoaded('players')) {
+            foreach ($this->players as $player) {
+                $tags = [...$tags, ...$form->bracketTags('player', $player->custom_fields)];
+            }
+        }
+
+        return array_values(array_unique($tags));
+    }
+
     /** The bench — pelatih, manajer, ofisial. Never Players; see TeamOfficial. */
     public function officials(): HasMany
     {
