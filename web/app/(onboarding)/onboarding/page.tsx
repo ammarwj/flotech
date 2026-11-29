@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { createOrganization } from "@/lib/api/organizations";
 import { parseApiError } from "@/lib/api/errors";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
+import { hasOperatorAccess } from "@/lib/hooks/use-dashboard-mode";
 import { useAuthStore } from "@/stores/auth-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ export default function OnboardingPage() {
   const router = useRouter();
   const qc = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const user = useAuthStore((s) => s.user);
   const [orgName, setOrgName] = useState("");
 
   useEffect(() => {
@@ -58,6 +60,17 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (org && !justCreated.current) router.replace("/organizer");
   }, [org, router]);
+
+  // An event operator owns no organization by design, so every guard that asks
+  // "no org?" reads them as someone who abandoned onboarding. OrganizerLayout
+  // exempts them, but this route is its own group with no such layout — so
+  // whatever sent them (an old tab holding a pre-fix session, a bookmark) left
+  // them on a form asking them to found an organization they must not create.
+  // Nothing else here can correct it, which is why the way out lives on the
+  // page itself.
+  useEffect(() => {
+    if (hasOperatorAccess(user ?? {})) router.replace("/organizer/operating");
+  }, [user, router]);
 
   const createOrg = useMutation({
     mutationFn: () => createOrganization({ name: orgName }),

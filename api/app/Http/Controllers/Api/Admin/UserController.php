@@ -64,6 +64,18 @@ class UserController extends Controller
                 ->latest('created_at'),
             'personnelAssignments' => fn ($q) => $q->select('id', 'user_id', 'event_id', 'kind')
                 ->with('event:id,name'),
+            // Rides beside `personnelAssignments` for the same reason it does
+            // in AuthController::withAuth(): `UserResource` publishes
+            // `operating` through `whenLoaded`, so leaving it out does not
+            // return an empty list — it drops the key entirely, and the client
+            // reads the absence as "not an operator". That is what made
+            // "login sebagai" land an event operator on /onboarding: their one
+            // exemption is computed from this list, and impersonation is the
+            // only door that builds the identity payload here instead of
+            // there. Columns are trimmed like the two above; the shell only
+            // needs to know the rows exist and which events they name.
+            'operatorAssignments' => fn ($q) => $q->select('id', 'user_id', 'event_id')
+                ->with('event:id,name'),
         ];
     }
 
