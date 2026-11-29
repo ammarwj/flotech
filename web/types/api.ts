@@ -758,6 +758,12 @@ export interface MatchTeamRef {
    * the wire so a cached payload from before this existed still parses.
    */
   tags?: string[];
+  /**
+   * Same as `tags`, but printed on bracket cards instead of fixture cards —
+   * a separate flag (RegistrationForm::bracketTags, `in_bracket`), since a
+   * bracket slot has even less room than a fixture row.
+   */
+  bracket_tags?: string[];
 }
 
 /**

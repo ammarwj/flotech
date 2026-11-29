@@ -536,6 +536,54 @@ final class RegistrationForm
     }
 
     /**
+     * Same shape as scheduleTags(), printed under a team's name on bracket
+     * cards instead of fixture cards. A separate flag because a bracket slot
+     * has even less room than a fixture row, and an organizer who wants a
+     * club name on the schedule may not want it crowding the knockout tree.
+     *
+     * @param  array<string, mixed>|null  $answers
+     * @return list<string>
+     */
+    public function bracketTags(string $section, ?array $answers): array
+    {
+        $answers ??= [];
+        $out = [];
+
+        foreach ($this->fieldsFor($section) as $field) {
+            if (! ($field['in_bracket'] ?? false)) {
+                continue;
+            }
+
+            $value = $answers[$field['key']] ?? null;
+
+            if (! is_scalar($value) || trim((string) $value) === '') {
+                continue;
+            }
+
+            $out[] = self::displayValue($field, trim((string) $value));
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * Whether any field in a section is printed on bracket cards at all.
+     *
+     * Asked before a query, not after — same reason as hasScheduleTags().
+     * See GameMatch::fixtureRelations(), the only caller.
+     */
+    public function hasBracketTags(string $section): bool
+    {
+        foreach ($this->fieldsFor($section) as $field) {
+            if ($field['in_bracket'] ?? false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * One stored answer as a human reads it, for every surface that prints one.
      *
      * Only `consent` needs translating: it stores an instant, and "2026-10-17T
@@ -674,6 +722,7 @@ final class RegistrationForm
             $rules[$section.'.*.is_public'] = ['nullable', 'boolean'];
             $rules[$section.'.*.in_album'] = ['nullable', 'boolean'];
             $rules[$section.'.*.in_schedule'] = ['nullable', 'boolean'];
+            $rules[$section.'.*.in_bracket'] = ['nullable', 'boolean'];
             $rules[$section.'.*.options'] = ['nullable', 'array', 'max:50'];
             $rules[$section.'.*.options.*'] = ['required', 'string', 'max:100'];
             $rules[$section.'.*.help_text'] = ['nullable', 'string', 'max:500'];
@@ -758,6 +807,9 @@ final class RegistrationForm
                 // printing answers under names on a schedule the organizer and
                 // every visitor already read.
                 'in_schedule' => (bool) ($row['in_schedule'] ?? false),
+                // Absent reads as "not on the bracket", same reasoning as
+                // in_schedule.
+                'in_bracket' => (bool) ($row['in_bracket'] ?? false),
                 // Options only mean anything for a select; carrying them on the
                 // other types would let a stale list reappear if the organizer
                 // switched the type back.

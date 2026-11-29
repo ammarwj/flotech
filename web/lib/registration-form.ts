@@ -75,6 +75,14 @@ export interface CustomField {
    * others.
    */
   in_schedule?: boolean;
+  /**
+   * Whether the answer prints under the entrant's name on a bracket card —
+   * organizer's and public alike. Separate from `in_schedule`: a bracket slot
+   * has even less room than a fixture row, and an organizer who wants a club
+   * name on the schedule may not want it crowding the knockout tree.
+   * Absent-is-false like the others.
+   */
+  in_bracket?: boolean;
   /** Only meaningful for `select`; [] everywhere else. */
   options: string[];
   /**

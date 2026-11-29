@@ -166,8 +166,10 @@ class GameMatch extends Model
      */
     public static function fixtureRelations(EventCategory $category): array
     {
+        $form = RegistrationForm::forEvent($category->event);
         $needsRosters = $category->usesRubbers()
-            || RegistrationForm::forEvent($category->event)->hasScheduleTags('player');
+            || $form->hasScheduleTags('player')
+            || $form->hasBracketTags('player');
 
         return [
             ...($needsRosters ? ['homeTeam.players', 'awayTeam.players'] : ['homeTeam', 'awayTeam']),

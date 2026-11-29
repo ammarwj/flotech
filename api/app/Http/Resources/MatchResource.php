@@ -111,6 +111,12 @@ class MatchResource extends JsonResource
             'tags' => $event
                 ? $team->scheduleTags($event->registrationForm())
                 : [],
+            // Sama seperti 'tags', untuk kartu bracket — flag terpisah
+            // (`in_bracket`) karena slot bracket lebih sempit dari kartu
+            // jadwal, lihat RegistrationForm::bracketTags().
+            'bracket_tags' => $event
+                ? $team->bracketTags($event->registrationForm())
+                : [],
         ];
     }
 }

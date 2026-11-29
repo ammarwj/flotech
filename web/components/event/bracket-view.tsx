@@ -17,12 +17,14 @@ import {
 } from "@/lib/bracket";
 import { cn } from "@/lib/utils";
 import { matchScoreText } from "@/lib/scoring";
+import { TeamTags } from "@/components/event/team-tags";
 import type { Match } from "@/types/api";
 
 function Side({
   name,
   pending,
   logoUrl,
+  tags,
   score,
   penalty,
   isWinner,
@@ -36,6 +38,8 @@ function Side({
    */
   pending?: boolean;
   logoUrl?: string | null;
+  /** What prints under the name — see MatchTeamRef.bracket_tags. Omitted while pending: a TBD slot has no team to tag. */
+  tags?: string[];
   score: number | null;
   /** Shootout score, shown next to the scoreline when the tie went to penalties. */
   penalty?: number | null;
@@ -53,7 +57,10 @@ function Side({
           style={{ background: name && !pending ? crestGradient(name) : "var(--border)" }}
         />
       )}
-      <span className="bkt-name">{name ?? "TBD"}</span>
+      <div className="bkt-name-col">
+        <span className="bkt-name">{name ?? "TBD"}</span>
+        {!pending && <TeamTags tags={tags} />}
+      </div>
       {penalty !== null && penalty !== undefined && (
         <span className="bkt-pen" title="Adu penalti">
           ({penalty})
@@ -116,6 +123,7 @@ function MatchCell({
         name={sideLabel(m, "home")}
         pending={!m.home_team}
         logoUrl={m.home_team?.logo_url}
+        tags={m.home_team?.bracket_tags}
         score={m.home_score}
         penalty={pens ? m.home_penalty : null}
         isWinner={winner === m.home_team_id}
@@ -127,6 +135,7 @@ function MatchCell({
         name={sideLabel(m, "away")}
         pending={!m.away_team}
         logoUrl={m.away_team?.logo_url}
+        tags={m.away_team?.bracket_tags}
         score={m.away_score}
         penalty={pens ? m.away_penalty : null}
         isWinner={winner === m.away_team_id}

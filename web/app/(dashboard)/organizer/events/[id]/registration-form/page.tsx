@@ -77,6 +77,7 @@ const EMPTY_FIELD: CustomField = {
   show_in_detail: false,
   in_album: false,
   in_schedule: false,
+  in_bracket: false,
   options: [],
   help_text: null,
   help_image_url: null,
@@ -714,6 +715,24 @@ function FieldRows({
                   Tampilkan di jadwal
                 </span>
               </label>
+
+              {/* Same shape as the schedule box above, a separate flag: a
+                  bracket slot has even less room than a fixture row, so an
+                  organizer who wants a club name on the schedule may not want
+                  it crowding the knockout tree too. */}
+              <label className="flex w-fit items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-input"
+                  checked={row.in_bracket ?? false}
+                  onChange={(e) =>
+                    onChange(section, i, { in_bracket: e.target.checked })
+                  }
+                />
+                <span className="inline-flex items-center gap-1.5">
+                  Tampilkan di bracket
+                </span>
+              </label>
             </div>
 
             {/* Said here rather than left to be discovered from the schedule: a
@@ -721,9 +740,12 @@ function FieldRows({
                 nobody can read at a glance. */}
             {row.in_schedule && (
               <p className="text-xs text-muted-foreground">
-                Jawabannya dicetak di bawah nama peserta pada kartu jadwal —
-                tanpa label, jadi pilih field yang berdiri sendiri seperti nama
-                klub. Jawaban kosong tidak dicetak.
+                Tercetak di bawah nama peserta pada kartu jadwal, tanpa label.
+              </p>
+            )}
+            {row.in_bracket && (
+              <p className="text-xs text-muted-foreground">
+                Tercetak di bawah nama peserta pada bracket, tanpa label.
               </p>
             )}
 
