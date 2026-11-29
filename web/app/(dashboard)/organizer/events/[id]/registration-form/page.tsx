@@ -253,8 +253,6 @@ export default function RegistrationFormPage() {
             ? "Dokumen dan field tambahan yang diminta saat peserta mendaftar di lomba ini."
             : "Dokumen dan field tambahan yang diminta saat tim mendaftar di event ini.")
         }
-        backHref={`/organizer/events/${eventId}/edit`}
-        backLabel="Kelola event"
       />
 
       <div className="grid gap-6">

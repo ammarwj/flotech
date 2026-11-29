@@ -38,7 +38,7 @@ import {
 import { create } from "zustand";
 
 import { cn } from "@/lib/utils";
-import { useDashboardMode } from "@/lib/hooks/use-dashboard-mode";
+import { useDashboardMode, hasOperatorAccess } from "@/lib/hooks/use-dashboard-mode";
 import { useAuthStore } from "@/stores/auth-store";
 
 export type NavItem = {
@@ -111,6 +111,25 @@ export const ORGANIZER_NAV: NavSection[] = [
       { href: "/organizer/refund-payouts", label: "Transfer Refund", icon: ArrowRightLeft },
       { href: "/organizer/settings", label: "Pengaturan", icon: Settings, mobile: true },
     ],
+  },
+];
+
+/**
+ * Navigation for an account whose only identity on the platform is "event
+ * operator" — no `organization_members` seat at all (see `hasOperatorAccess()`
+ * / `account_types` being empty). `ORGANIZER_NAV`'s "Event" row points at
+ * `/organizer/events`, which lists events by `organization_id` and renders
+ * empty forever for an account with no org; the equivalent list for this
+ * account is `/organizer/operating` (reads `GET my-operator-events`).
+ *
+ * One entry, same shape as `OFFICIATING_NAV`: an operator-only account's whole
+ * world is the events it was invited to, reached from that one picker.
+ */
+export const OPERATOR_ONLY_NAV: NavSection[] = [
+  {
+    id: "operating",
+    label: null,
+    items: [{ href: "/organizer/operating", label: "Event", icon: Trophy, mobile: true }],
   },
 ];
 
@@ -269,7 +288,8 @@ export function navItems(sections: NavSection[]): NavItem[] {
 /** Pick the navigation set for the signed-in user's role and current mode. */
 function useNav(): NavSection[] {
   const pathname = usePathname();
-  const role = useAuthStore((s) => s.user?.role);
+  const user = useAuthStore((s) => s.user);
+  const role = user?.role;
   const mode = useDashboardMode();
 
   // Read off the path, ahead of `mode`, because /admin belongs to no mode — so
@@ -284,6 +304,16 @@ function useNav(): NavSection[] {
   // organizer menu it has no access to.
   if (mode === "officiating") return OFFICIATING_NAV;
   if (role === "super_admin") return ADMIN_NAV;
+  // Same test as `isCrewOnly()`, one hat over: an account with an actual org
+  // seat (`account_types` non-empty) keeps the full organizer menu even if it
+  // also holds an operator invite elsewhere — only an account with *no* org at
+  // all gets routed to the operator picker instead of a list that would always
+  // render empty for it.
+  const isOperatorOnly =
+    mode === "organizer" &&
+    hasOperatorAccess(user ?? {}) &&
+    (user?.account_types?.length ?? 0) === 0;
+  if (isOperatorOnly) return OPERATOR_ONLY_NAV;
   return mode === "participant" ? PARTICIPANT_NAV : ORGANIZER_NAV;
 }
 

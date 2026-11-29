@@ -334,7 +334,6 @@ export default function EventRacePage() {
       <PageHeader
         title="Peserta Lomba"
         description="Kategori, periode harga, dan daftar pendaftar."
-        backHref={`/organizer/events/${eventId}/edit`}
         actions={
           <>
             {/* Always shown, never gated on there being an open request: the

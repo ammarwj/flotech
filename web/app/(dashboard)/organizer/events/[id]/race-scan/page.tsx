@@ -154,8 +154,9 @@ export default function RaceScanPage() {
       <PageHeader
         title="Check-in Peserta Lomba"
         description="Arahkan kamera ke QR peserta untuk mencatat kehadiran dan menyerahkan race pack."
-        backHref={`/organizer/events/${eventId}/race`}
-        backLabel="Peserta Lomba"
+        /* No back link: this page is reachable with `registration` alone, while
+           the race entry list it used to point at is `org.admin`. The event
+           menu above is the way out, and it only offers what the viewer holds. */
       />
 
       <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="race">

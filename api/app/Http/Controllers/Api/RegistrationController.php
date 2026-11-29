@@ -16,6 +16,7 @@ use App\Services\PlanGate;
 use App\Services\TeamRosterService;
 use App\Support\ApiResponse;
 use App\Support\Search;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -37,38 +38,155 @@ class RegistrationController extends Controller
     ) {}
 
     /**
-     * List all team registrations for an event (organizer view).
+     * List team registrations for an event (organizer view).
+     *
+     * Paginated when `page` is sent — the registrations page always sends it.
+     * `limit`/no-params stays the old unpaginated shape: the manual-match team
+     * picker (`searchRegistrations`, always with `limit`) and the schedule
+     * page's standings/draw team list (`getRegistrations`, no params at all)
+     * both need every matching row in one response, not a page of them.
      */
     public function index(Request $request, string $organization, string $event): JsonResponse
     {
-        $query = $this->event($request, $event)
-            ->teams()
-            ->with(['players.documents', 'officials.documents', 'documents', 'category'])
-            ->latest('registered_at');
+        $eventModel = $this->event($request, $event);
+        $filters = [
+            'search' => trim((string) $request->query('search', '')) ?: null,
+            'category_id' => $request->query('category_id'),
+            'status' => $request->query('status'),
+            'group' => $request->query('group'),
+        ];
 
-        // Optional server-side filters. The manual-match team picker uses these to
-        // search by name instead of shipping every registration to the browser
-        // (a tournament can have hundreds of teams). With no params the query is
-        // unchanged, so the standings/draw/registrations pages keep the full list.
-        if (($search = trim((string) $request->query('search', ''))) !== '') {
-            // Case-insensitive on both pgsql (prod) and sqlite (tests), with the
-            // wildcards a user typed searched for literally — see App\Support\Search.
-            Search::anyColumn($query, ['name'], $search);
+        if ($request->query('page') !== null) {
+            $perPage = min((int) $request->query('per_page', 20), 100);
+            $page = $this->sorted($this->filtered($eventModel, $filters), $request->query('sort'))
+                ->with(['players.documents', 'officials.documents', 'documents', 'category'])
+                ->paginate(max(1, $perPage));
+
+            return ApiResponse::success([
+                'items' => TeamResource::collection($page->items()),
+                'meta' => [
+                    'page' => $page->currentPage(),
+                    'last_page' => $page->lastPage(),
+                    'count' => $page->total(),
+                ],
+                // The status chip counts and the header cards, both server-side
+                // and both ignoring the filters they don't ask about — a chip
+                // naming its own filter counts without it, exactly like
+                // RaceEntryController's summary() ignores the status pill.
+                'summary' => $this->summary($eventModel),
+                'counts' => $this->statusCounts($eventModel, $filters),
+                'categories' => $this->categoryCounts($eventModel, $filters),
+            ]);
         }
-        if (($categoryId = $request->query('category_id')) !== null) {
-            $query->where('category_id', $categoryId);
-        }
-        if (($status = $request->query('status')) !== null) {
-            $query->where('status', $status);
-        }
-        if (($group = $request->query('group')) !== null) {
-            $query->where('group_name', $group);
-        }
+
+        $query = $this->sorted($this->filtered($eventModel, $filters), $request->query('sort'))
+            ->with(['players.documents', 'officials.documents', 'documents', 'category']);
 
         $limit = (int) $request->query('limit', 0);
         $teams = $limit > 0 ? $query->limit($limit)->get() : $query->get();
 
         return ApiResponse::success(TeamResource::collection($teams));
+    }
+
+    /**
+     * The event's teams with the optional filters every branch (and the chip
+     * counts, each dropping one of them) shares. The manual-match team picker
+     * searches by name this way instead of shipping every registration to the
+     * browser.
+     *
+     * @param  array{search: ?string, category_id: mixed, status: mixed, group: mixed}  $filters
+     */
+    protected function filtered(Event $event, array $filters): HasMany
+    {
+        $query = $event->teams();
+
+        if ($filters['search'] !== null) {
+            // Case-insensitive on both pgsql (prod) and sqlite (tests), with the
+            // wildcards a user typed searched for literally — see App\Support\Search.
+            Search::anyColumn($query, ['name'], $filters['search']);
+        }
+        if ($filters['category_id'] !== null) {
+            $query->where('category_id', $filters['category_id']);
+        }
+        if ($filters['status'] !== null) {
+            $query->where('status', $filters['status']);
+        }
+        if ($filters['group'] !== null) {
+            $query->where('group_name', $filters['group']);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Only the registrations page's own sort select sends this — every other
+     * caller (team picker, schedule page) is fine with the default.
+     */
+    protected function sorted(HasMany $query, ?string $sort): HasMany
+    {
+        return match ($sort) {
+            'registered_asc' => $query->oldest('registered_at'),
+            'name_asc' => $query->orderBy('name'),
+            'name_desc' => $query->orderByDesc('name'),
+            default => $query->latest('registered_at'),
+        };
+    }
+
+    /**
+     * The header cards: how many teams total, pending, approved, and how many
+     * paid receipts are still waiting on a verdict.
+     *
+     * Ignores every filter — search, category, status — same as before
+     * pagination: these describe the whole event, not whatever is currently
+     * typed in the search box or selected in the category tabs.
+     */
+    protected function summary(Event $event): array
+    {
+        $all = $event->teams();
+
+        return [
+            'total' => (clone $all)->count(),
+            'pending' => (clone $all)->where('status', 'pending')->count(),
+            'approved' => (clone $all)->where('status', 'approved')->count(),
+            'awaiting_verification' => (clone $all)->awaitingVerification()->count(),
+        ];
+    }
+
+    /**
+     * The status filter chip counts — "Menunggu 12" etc. Scoped by
+     * search/category (so the counts describe what each chip would actually
+     * show on top of the current search box and category tab) but never by
+     * status itself, the thing being counted.
+     */
+    protected function statusCounts(Event $event, array $filters): array
+    {
+        $scoped = $this->filtered($event, [...$filters, 'status' => null]);
+
+        return [
+            'all' => (clone $scoped)->count(),
+            'pending' => (clone $scoped)->where('status', 'pending')->count(),
+            'approved' => (clone $scoped)->where('status', 'approved')->count(),
+            'rejected' => (clone $scoped)->where('status', 'rejected')->count(),
+        ];
+    }
+
+    /**
+     * Every category the event runs, each with how many teams match the
+     * current search — but never the category filter itself, so every tab
+     * (including the one not selected) keeps a real count instead of 0.
+     */
+    protected function categoryCounts(Event $event, array $filters): array
+    {
+        $scoped = $this->filtered($event, [...$filters, 'category_id' => null, 'status' => null]);
+
+        return $event->categories()
+            ->get(['id', 'name'])
+            ->map(fn ($c) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'count' => (clone $scoped)->where('category_id', $c->id)->count(),
+            ])
+            ->all();
     }
 
     /**

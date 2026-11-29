@@ -119,8 +119,6 @@ export default function EventPersonnelPage() {
           eventQuery.data?.name ??
           "Wasit dan staf pertandingan event ini — orang-orang yang tidak terdaftar di tim mana pun."
         }
-        backHref={`/organizer/events/${eventId}/edit`}
-        backLabel="Kelola event"
       />
 
       <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="competition">

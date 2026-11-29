@@ -229,8 +229,6 @@ export default function EventPaymentsPage() {
             ? "Transfer manual yang menunggu diperiksa. Uangnya masuk langsung ke rekeningmu — cocokkan dengan mutasi bank sebelum menerima."
             : "Payment gateway sedang dimatikan, jadi semua pembayaran masuk lewat transfer manual ke rekeningmu. Cocokkan dengan mutasi bank sebelum menerima."
         }
-        backHref="/organizer/events"
-        backLabel="Daftar event"
       />
 
       <PillTabs

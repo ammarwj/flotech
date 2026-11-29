@@ -112,6 +112,14 @@ class EventOperatorInviteController extends Controller
                 'name' => $operator->event->name,
                 'banner_url' => $operator->event->banner_url,
                 'status' => $operator->event->status,
+                // Which rail this event runs, so the client can pick a landing
+                // page that exists for it: a fun run has no fixtures and a
+                // tournament has no race pack, and without this the picker
+                // sends a `registration` operator to the team list on an event
+                // that sells no teams. Derived from the catalog in
+                // `Event::sportDefinition()`, so there is nothing to
+                // eager-load — same field `EventResource` publishes.
+                'sport' => $operator->event->sportDefinition(),
             ],
             'organization' => [
                 'id' => $operator->event->organization->id,

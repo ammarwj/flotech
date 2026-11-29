@@ -178,8 +178,6 @@ export default function EventDiscountCodesPage() {
           eventQuery.data?.name ??
           "Potongan biaya pendaftaran yang bisa diketik peserta saat mendaftar."
         }
-        backHref={`/organizer/events/${eventId}/edit`}
-        backLabel="Kelola event"
       />
 
       <p className="mb-6 max-w-2xl text-sm text-muted-foreground">

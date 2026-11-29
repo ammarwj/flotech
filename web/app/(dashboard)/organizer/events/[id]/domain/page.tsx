@@ -130,7 +130,7 @@ export default function EventDomainPage() {
   if (!ev) {
     return (
       <div>
-        <PageHeader title="Domain event" backHref="/organizer/events" backLabel="Daftar event" />
+        <PageHeader title="Domain event" />
         <Card className="p-6 text-sm text-muted-foreground">Event tidak ditemukan.</Card>
       </div>
     );
@@ -159,8 +159,6 @@ export default function EventDomainPage() {
       <PageHeader
         title="Domain event"
         description={ev.name}
-        backHref={`/organizer/events/${eventId}/edit`}
-        backLabel="Pengaturan event"
       />
 
       {/* ===== STATUS ===== */}

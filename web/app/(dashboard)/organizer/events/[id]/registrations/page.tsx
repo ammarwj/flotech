@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,7 +31,7 @@ import { toast } from "sonner";
 import {
   createRegistration,
   getEvent,
-  getRegistrations,
+  getRegistrationsPage,
   updateRegistration,
   updateRegistrationStatus,
   type RegisterTeamPayload,
@@ -42,6 +42,7 @@ import { PAYMENT_METHOD_LABELS, rupiah } from "@/lib/labels";
 import { ParticipantDocumentButtons } from "@/components/payment/document-buttons";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { useCatalog } from "@/lib/hooks/use-catalog";
+import { useUrlState } from "@/lib/hooks/use-url-state";
 import { usesSquadFields } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -101,15 +102,52 @@ const SORTS: [SortKey, string][] = [
   ["name_desc", "Nama tim (Z-A)"],
 ];
 
+/**
+ * `RegistrationsPageInner` calls `useUrlState()` (→ `useSearchParams()`), which
+ * `next build` refuses to prerender without a `<Suspense>` boundary — the same
+ * reason `race/page.tsx` and `schedule/page.tsx` split their default export
+ * this way.
+ */
 export default function RegistrationsPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegistrationsPageInner />
+    </Suspense>
+  );
+}
+
+function RegistrationsPageInner() {
   const qc = useQueryClient();
   const params = useParams<{ id: string }>();
   const eventId = params.id;
   const { orgId } = useActiveOrg();
-  const [filter, setFilter] = useState<Filter>("all");
-  const [categoryId, setCategoryId] = useState<string>(ALL_CATEGORIES);
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<SortKey>("registered_desc");
+
+  const { params: sp, setParams } = useUrlState();
+
+  const page = Math.max(1, Number(sp.get("page")) || 1);
+  const rawFilter = sp.get("status");
+  const filter: Filter = FILTERS.some(([key]) => key === rawFilter) ? (rawFilter as Filter) : "all";
+  const categoryId = sp.get("category") ?? ALL_CATEGORIES;
+  const q = sp.get("q") ?? "";
+  const rawSort = sp.get("sort");
+  const sort: SortKey = SORTS.some(([key]) => key === rawSort) ? (rawSort as SortKey) : "registered_desc";
+
+  const [search, setSearch] = useState(q);
+
+  /** Filter/search/sort changing resets the page — page 3 of a new filter is usually empty. */
+  const pick = (next: Record<string, string | undefined>) =>
+    setParams({ ...next, page: undefined });
+
+  // Debounced so a request does not go out per keystroke — the filtering is
+  // server-side now. The equality guard matters because `q` comes from the
+  // URL: on mount the box is seeded from it, and writing that same value back
+  // would reset `page` on every render.
+  useEffect(() => {
+    if (search === q) return;
+    const t = setTimeout(() => pick({ q: search || undefined }), 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, q]);
 
   // null = closed, "new" = adding, a Team = editing that team.
   const [manual, setManual] = useState<Team | "new" | null>(null);
@@ -118,9 +156,19 @@ export default function RegistrationsPage() {
   const [printingAll, setPrintingAll] = useState(false);
 
   const query = useQuery({
-    queryKey: ["registrations", orgId, eventId],
-    queryFn: () => getRegistrations(orgId!, eventId),
+    queryKey: ["registrations", orgId, eventId, { filter, categoryId, q, sort, page }],
+    queryFn: () =>
+      getRegistrationsPage(orgId!, eventId, {
+        page,
+        search: q || undefined,
+        categoryId: categoryId === ALL_CATEGORIES ? undefined : categoryId,
+        status: filter === "all" ? undefined : filter,
+        sort,
+      }),
     enabled: !!orgId,
+    // Keeps the current page on screen while the next loads, instead of
+    // blanking to a skeleton and jumping the table on every page turn.
+    placeholderData: (prev) => prev,
   });
 
   // Position suggestions for the roster editor, and the registration form both
@@ -162,16 +210,18 @@ export default function RegistrationsPage() {
     },
   });
 
-  const teams = query.data;
-  // Header stats describe the whole event, so they ignore both search and filter.
-  const pendingCount = teams?.filter((t) => t.status === "pending").length ?? 0;
-  const approvedCount = teams?.filter((t) => t.status === "approved").length ?? 0;
+  const meta = query.data?.meta ?? { page: 1, last_page: 1, count: 0 };
+  // Header stats describe the whole event, from the server — ignoring
+  // search/category/status, same as before pagination.
+  const summary = query.data?.summary;
+  const pendingCount = summary?.pending ?? 0;
+  const approvedCount = summary?.approved ?? 0;
   // Receipts in, nobody has ruled on them. Counted across the whole event for
   // the same reason as the two above, and surfaced at the top because the thing
   // it asks for lives on another page: a manager who transferred and uploaded
   // their proof is invisible here otherwise, and waits on an organizer who has
   // no reason to go looking.
-  const awaitingCount = teams?.filter((t) => t.awaiting_verification).length ?? 0;
+  const awaitingCount = summary?.awaiting_verification ?? 0;
 
   async function printAll() {
     if (!orgId) return;
@@ -185,74 +235,23 @@ export default function RegistrationsPage() {
     }
   }
 
-  // Search runs before the status filter, so the chip counts describe what
-  // clicking each chip would actually show. Counting the unsearched list would
-  // promise "Menunggu 12" and then render two rows.
-  const matched = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return teams ?? [];
-
-    return (teams ?? []).filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        (t.category?.name ?? "").toLowerCase().includes(q) ||
-        (t.contact_name ?? "").toLowerCase().includes(q) ||
-        (t.contact_phone ?? "").toLowerCase().includes(q) ||
-        // Rosters are collapsed by default, so a player hit is the one match the
-        // organizer cannot see for themselves — worth searching anyway. Same for
-        // the bench.
-        (t.players ?? []).some((p) => p.full_name.toLowerCase().includes(q)) ||
-        (t.officials ?? []).some((o) => o.full_name.toLowerCase().includes(q))
-    );
-  }, [teams, search]);
-
-  // Kategori disaring sebelum chip status dihitung, alasan yang sama dengan
-  // pencarian di atas: "Menunggu 12" di atas dua baris adalah janji yang tidak
-  // ditepati. Hitungan di strip kategori sendiri dibaca dari `matched`, bukan
-  // dari `scoped` — kalau tidak, tiap kategori selain yang terpilih akan
-  // menampilkan 0.
-  const categories = eventQuery.data?.categories ?? [];
-  const scoped =
-    categoryId === ALL_CATEGORIES ? matched : matched.filter((t) => t.category_id === categoryId);
-
-  const counts: Record<Filter, number> = {
-    all: scoped.length,
-    pending: scoped.filter((t) => t.status === "pending").length,
-    approved: scoped.filter((t) => t.status === "approved").length,
-    rejected: scoped.filter((t) => t.status === "rejected").length,
-  };
-  const filtered = scoped.filter((t) => filter === "all" || t.status === filter);
-  // Sort is cosmetic only — applied last, after search/category/status have
-  // already decided which rows are in play, so it never changes the counts.
-  const shown = useMemo(() => {
-    const rows = [...filtered];
-    rows.sort((a, b) => {
-      switch (sort) {
-        case "name_asc":
-          return a.name.localeCompare(b.name, "id");
-        case "name_desc":
-          return b.name.localeCompare(a.name, "id");
-        case "registered_asc":
-          return (a.registered_at ?? "").localeCompare(b.registered_at ?? "");
-        case "registered_desc":
-        default:
-          return (b.registered_at ?? "").localeCompare(a.registered_at ?? "");
-      }
-    });
-    return rows;
-  }, [filtered, sort]);
+  // Every category the event runs, each with its own count under the current
+  // search — from the server, not from the rows loaded, so filtering to a
+  // category nobody matched in still shows it (with 0).
+  const categories = query.data?.categories ?? [];
+  const counts = query.data?.counts ?? { all: 0, pending: 0, approved: 0, rejected: 0 };
+  const shown = query.data?.items ?? [];
+  const filtered = filter !== "all" || categoryId !== ALL_CATEGORIES || !!q;
 
   return (
     <div>
       <PageHeader
         title="Kelola Pendaftaran"
         description={
-          teams && teams.length > 0
-            ? `${teams.length} tim terdaftar · ${pendingCount} menunggu persetujuan`
+          summary && summary.total > 0
+            ? `${summary.total} tim terdaftar · ${pendingCount} menunggu persetujuan`
             : "Setujui atau tolak tim yang mendaftar ke event ini."
         }
-        backHref="/organizer/events"
-        backLabel="Daftar event"
         actions={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -330,7 +329,7 @@ export default function RegistrationsPage() {
         </div>
       )}
 
-      {teams?.length === 0 && (
+      {summary?.total === 0 && (
         <EmptyState
           icon={Inbox}
           title="Belum ada pendaftaran"
@@ -338,7 +337,7 @@ export default function RegistrationsPage() {
         />
       )}
 
-      {teams && teams.length > 0 && (
+      {summary && summary.total > 0 && (
         <>
           {categories.length > 1 && (
             <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -348,14 +347,14 @@ export default function RegistrationsPage() {
               <PillTabs
                 tone="tint"
                 items={[
-                  { key: ALL_CATEGORIES, label: `Semua (${matched.length})` },
+                  { key: ALL_CATEGORIES, label: `Semua (${counts.all})` },
                   ...categories.map((c) => ({
                     key: c.id,
-                    label: `${c.name} (${matched.filter((t) => t.category_id === c.id).length})`,
+                    label: `${c.name} (${c.count})`,
                   })),
                 ]}
                 activeKey={categoryId}
-                onSelect={setCategoryId}
+                onSelect={(key) => pick({ category: key === ALL_CATEGORIES ? undefined : key })}
               />
             </div>
           )}
@@ -369,7 +368,7 @@ export default function RegistrationsPage() {
               {FILTERS.map(([key, label]) => (
                 <button
                   key={key}
-                  onClick={() => setFilter(key)}
+                  onClick={() => pick({ status: key === "all" ? undefined : key })}
                   className={cn(
                     "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 transition-colors",
                     filter === key ? "bg-[var(--brand-600)] text-white" : "text-muted-foreground hover:text-foreground"
@@ -396,7 +395,7 @@ export default function RegistrationsPage() {
                   the Input/Select default of h-10 left them visibly out of line. */}
               <Select
                 value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
+                onChange={(e) => pick({ sort: e.target.value === "registered_desc" ? undefined : e.target.value })}
                 className="h-8 w-auto shrink-0 rounded-lg py-1.5 pl-2.5 pr-8 text-xs"
                 aria-label="Urutkan pendaftaran"
               >
@@ -412,7 +411,7 @@ export default function RegistrationsPage() {
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Cari tim atau pemain…"
+                  placeholder="Cari nama tim…"
                   className="h-8 rounded-lg pl-8 pr-8 text-xs"
                   aria-label="Cari pendaftaran"
                 />
@@ -431,7 +430,7 @@ export default function RegistrationsPage() {
           </div>
 
           {shown.length === 0 ? (
-            search.trim() || categoryId !== ALL_CATEGORIES ? (
+            filtered ? (
               <EmptyState
                 icon={Search}
                 title="Tidak ada tim yang cocok"
@@ -455,6 +454,34 @@ export default function RegistrationsPage() {
                   onEdit={() => setManual(team)}
                 />
               ))}
+            </div>
+          )}
+
+          {/* Shown only when there is more than one page: a pager under a list
+              that fits on screen is a control with nothing to do. */}
+          {meta.last_page > 1 && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+              <span className="text-muted-foreground">
+                Halaman {meta.page} dari {meta.last_page} · {meta.count} tim
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setParams({ page: page - 1 > 1 ? String(page - 1) : undefined })}
+                  disabled={meta.page <= 1}
+                >
+                  Sebelumnya
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setParams({ page: String(page + 1) })}
+                  disabled={meta.page >= meta.last_page}
+                >
+                  Berikutnya
+                </Button>
+              </div>
             </div>
           )}
         </>

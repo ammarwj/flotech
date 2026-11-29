@@ -184,8 +184,6 @@ export default function EventTicketsPage() {
         <PageHeader
           title="Tiket"
           description="Jual tiket digital dengan QR Code untuk event ini."
-          backHref="/organizer/events"
-          backLabel="Daftar event"
         />
         <EmptyState
           icon={Ticket}
@@ -212,8 +210,6 @@ export default function EventTicketsPage() {
       <PageHeader
         title="Tiket"
         description="Kelola kategori tiket & pantau penjualan event ini."
-        backHref="/organizer/events"
-        backLabel="Daftar event"
         actions={
           // Dropped for a race along with everything they lead to. The guard
           // below replaces the body, and three actions over an explanation of

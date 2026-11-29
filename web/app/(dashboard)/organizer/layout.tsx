@@ -33,15 +33,23 @@ export default function OrganizerLayout({ children }: { children: React.ReactNod
 
   const isAdmin = user?.role === "super_admin";
   const isOperatorOnly = hasOperatorAccess(user ?? {});
-  const mustOnboard = !isAdmin && !isOperatorOnly && hasNoOrg;
+  // `user` is null for a tick after the token lands and before me() resolves
+  // (see AuthGate: `ready` flips on the token). Every exemption below is read
+  // off `user`, so deciding during that gap reads an operator — and a super
+  // admin — as an account with nothing in it and redirects them to
+  // /onboarding, which lives outside this shell and so never corrects itself.
+  // The org query is not enough to wait on: it resolves `hasNoOrg` *true* for
+  // exactly these accounts.
+  const mustOnboard = !!user && !isAdmin && !isOperatorOnly && hasNoOrg;
 
   useEffect(() => {
     if (mustOnboard) router.replace("/onboarding");
   }, [mustOnboard, router]);
 
-  // Render nothing until the org is resolved, so the empty dashboard never
-  // flashes before the redirect.
-  if (!isAdmin && (isLoading || mustOnboard)) {
+  // Render nothing until both the identity and the org are resolved, so the
+  // empty dashboard never flashes before the redirect — and so the gap above
+  // is spent waiting rather than deciding.
+  if (!isAdmin && (!user || isLoading || mustOnboard)) {
     return (
       <div className="grid min-h-[60vh] place-items-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Memuat" />

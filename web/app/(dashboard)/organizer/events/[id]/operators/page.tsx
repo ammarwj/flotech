@@ -174,8 +174,6 @@ export default function EventOperatorsPage() {
           eventQuery.data?.name ??
           "Beri orang lain akses ke sebagian dashboard organizer untuk event ini."
         }
-        backHref={`/organizer/events/${eventId}/edit`}
-        backLabel="Kelola event"
         actions={
           <Button onClick={() => setInviteOpen(true)}>
             <UserPlus className="h-4 w-4" />

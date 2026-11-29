@@ -51,6 +51,14 @@ export function MatchConfirmBar({
   // Signing a result off belongs to whoever runs the org; the endpoint is
   // behind org.admin, so for an operator this would be a 403 waiting to happen.
   // They still see the badge saying the result is pending.
+  //
+  // This also hides the button for an EVENT operator, but by accident rather
+  // than by argument: they reach `orgId` through `useActiveOrg()`'s operator
+  // fallback, which leaves `org` itself null, so `isOrgAdmin` is false. The
+  // outcome is right and the mechanism is not — if that hook ever resolves a
+  // real `org` for those accounts, this opens a guaranteed 403. The permission
+  // answer lives in `event.viewer_permissions`, which this component is not
+  // given; a card that is handed one would be the place to read it.
   if (!isOrgAdmin) return null;
 
   if (match.confirmed) {

@@ -1,19 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Trash2,
-  Eye,
-  CalendarClock,
-  ClipboardList,
-  Globe,
-  Images,
-  TicketPercent,
-  Users,
-} from "lucide-react";
+import { Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -28,15 +18,15 @@ import { EVENT_STATUS_LABELS } from "@/lib/labels";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { EventForm } from "@/components/event/event-form";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
-import { EventStatusBadge } from "@/components/shared/status-badge";
 import { EventStatusPanel } from "@/components/event/event-status-panel";
 import { EventPlanPanel } from "@/components/event/event-plan-panel";
 import { RaceSetupPanel } from "@/components/event/race-setup-panel";
 import { isRaceEvent } from "@/lib/race";
 import { useConfirm } from "@/components/shared/confirm-provider";
-import { canAccessCategory, isOrgMember } from "@/lib/event-operator-permissions";
+import { isOrgMember } from "@/lib/event-operator-permissions";
 import type { EventStatus } from "@/types/api";
 
 /** Per-status confirmation copy; the API sends its own message, this is the UI's. */
@@ -117,7 +107,7 @@ export default function EditEventPage() {
   if (eventQuery.isLoading) {
     return (
       <div>
-        <PageHeader title="Memuat…" backHref="/organizer/events" backLabel="Daftar event" />
+        <PageHeader title="Memuat…" />
         <div className="grid max-w-2xl gap-5">
           <Skeleton className="h-48 w-full rounded-xl" />
           <Skeleton className="h-40 w-full rounded-xl" />
@@ -129,7 +119,7 @@ export default function EditEventPage() {
   if (eventQuery.isError || !eventQuery.data)
     return (
       <div>
-        <PageHeader title="Event tidak ditemukan" backHref="/organizer/events" backLabel="Daftar event" />
+        <PageHeader title="Event tidak ditemukan" />
         <p className="text-sm text-[var(--danger)]">Event yang kamu cari tidak tersedia.</p>
       </div>
     );
@@ -195,11 +185,14 @@ export default function EditEventPage() {
 
   return (
     <div>
+      {/* No cross-links here any more: every one of them is a pill in the
+          EventMenu the layout renders above this, filtered by the same
+          permissions these conditions used to spell out one by one. What is
+          left is what the menu cannot hold — the public page, which is not a
+          dashboard route, and deleting, which is not a destination. */}
       <PageHeader
-        title={ev.name}
-        description={<span className="inline-flex items-center gap-2">Status <EventStatusBadge status={ev.status} /></span>}
-        backHref="/organizer/events"
-        backLabel="Daftar event"
+        title="Pengaturan event"
+        description="Detail, jadwal pendaftaran, dan kategori yang dijual."
         actions={
           <>
             {ev.status !== "draft" && org?.slug && (
@@ -210,93 +203,41 @@ export default function EditEventPage() {
                 </a>
               </Button>
             )}
-            {!isRace && canAccessCategory(ev.viewer_permissions, "scheduling") && (
-              <Button asChild variant="outline">
-                <Link href={`/organizer/events/${eventId}/schedule`}>
-                  <CalendarClock className="h-4 w-4" />
-                  Jadwal & Klasemen
-                </Link>
-              </Button>
-            )}
-            {/* Deliberately NOT gated on `isRace`, unlike the schedule. It IS
-                gated on being an org member: `events/{event}/registration-form`
-                stays on the plain `tenant` route (see api.php), reachable by
-                NO operator category at all — a race reads the same
-                `team_fields`/`team_documents` the builder on that page edits,
-                but that is a reason to keep it ungated by `isRace`, not a
-                reason it is reachable by an operator. */}
-            {isOrgMember(ev.viewer_permissions) && (
-              <Button asChild variant="outline">
-                <Link href={`/organizer/events/${eventId}/registration-form`}>
-                  <ClipboardList className="h-4 w-4" />
-                  Formulir Pendaftaran
-                </Link>
-              </Button>
-            )}
-            {/* Deliberately NOT gated on `isRace`, unlike the schedule: both
-                participant rails read these codes — a team paying a
-                registration fee and a runner paying an entry fee. */}
-            {canAccessCategory(ev.viewer_permissions, "registration") && (
-              <Button asChild variant="outline">
-                <Link href={`/organizer/events/${eventId}/discount-codes`}>
-                  <TicketPercent className="h-4 w-4" />
-                  Kode Diskon
-                </Link>
-              </Button>
-            )}
-            {canAccessCategory(ev.viewer_permissions, "documents") && (
-              <Button asChild variant="outline">
-                <Link href={`/organizer/events/${eventId}/media`}>
-                  <Images className="h-4 w-4" />
-                  Galeri & Sponsor
-                </Link>
-              </Button>
-            )}
-            {/* Managing operators is itself `org.admin` — a gate `operator`
-                member must not be able to invite another one, and an event
-                OPERATOR (no `organization_members` row at all) is narrower
-                still. No category grants this. */}
-            {isOrgMember(ev.viewer_permissions) && (
-              <Button asChild variant="outline">
-                <Link href={`/organizer/events/${eventId}/operators`}>
-                  <Users className="h-4 w-4" />
-                  Operator Event
-                </Link>
-              </Button>
-            )}
-            {/* The domain page reads `plan-orders`, `org.admin`-only — not
-                reachable by any operator category either. Always offered to
-                an org member, including for a draft. */}
-            {isOrgMember(ev.viewer_permissions) && (
-              <Button asChild variant="outline">
-                <Link href={`/organizer/events/${eventId}/domain`}>
-                  <Globe className="h-4 w-4" />
-                  Domain
-                </Link>
-              </Button>
-            )}
             {deletable && isOrgMember(ev.viewer_permissions) && (
-            <Button
-              variant="destructive"
-              onClick={() => void confirmDelete()}
-              disabled={remove.isPending}
-            >
-              <Trash2 className="h-4 w-4" />
-              Hapus
-            </Button>
+              <Button
+                variant="destructive"
+                onClick={() => void confirmDelete()}
+                disabled={remove.isPending}
+              >
+                <Trash2 className="h-4 w-4" />
+                Hapus
+              </Button>
             )}
           </>
         }
       />
 
-      <EventStatusPanel
-        event={ev}
-        pending={changeStatus.isPending}
-        onChange={(status) => changeStatus.mutate(status)}
-      />
+      {/* All three gated together, and on `isOrgMember` rather than on a
+          category: status transitions and the event form sit on plain `tenant`
+          routes, and the plan panel reads `plan-orders` (`org.admin`) *as it
+          loads*. This page is org-only in EVENT_NAV so no operator is offered
+          it, but an old bookmark or a pasted URL still lands here — and before
+          this, that landing failed before they touched anything. What stays is
+          the part that is theirs to read: the name and status above, plus the
+          public link. */}
+      {isOrgMember(ev.viewer_permissions) && (
+        <>
+          <EventStatusPanel
+            event={ev}
+            pending={changeStatus.isPending}
+            onChange={(status) => changeStatus.mutate(status)}
+          />
 
-      {orgId && <EventPlanPanel orgId={orgId} event={ev} />}
+          {orgId && <EventPlanPanel orgId={orgId} event={ev} />}
+        </>
+      )}
 
+      {isOrgMember(ev.viewer_permissions) && (
       <EventForm
         initial={ev}
         submitLabel="Simpan perubahan"
@@ -319,6 +260,18 @@ export default function EditEventPage() {
           update.mutate(values);
         }}
       />
+      )}
+
+      {/* The one thing this page can say to an operator who arrived by URL.
+          `RaceSetupPanel` above is registration-gated and would work for some
+          of them, but it lives in a slot inside the form that is now gone —
+          and its own tab (Pendaftaran) is where they were headed anyway. */}
+      {!isOrgMember(ev.viewer_permissions) && (
+        <Card className="p-6 text-sm text-muted-foreground">
+          Pengaturan event hanya bisa diubah oleh pemilik atau admin organisasi. Bagian yang bisa
+          kamu kerjakan ada di menu di atas.
+        </Card>
+      )}
     </div>
   );
 }

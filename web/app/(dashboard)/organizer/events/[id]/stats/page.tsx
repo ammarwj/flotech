@@ -30,8 +30,6 @@ export default function EventStatsPage() {
   return (
     <div>
       <PageHeader
-        backHref="/organizer/events"
-        backLabel="Kembali ke daftar event"
         title="Statistik Pengunjung"
         description="Berapa banyak orang yang membuka halaman publik event ini. Kunjungan menghitung setiap kali halaman dibuka; pengunjung unik menghitung tiap orang sekali per hari."
       />

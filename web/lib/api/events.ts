@@ -169,6 +169,74 @@ export async function getRegistrations(orgId: string, eventId: string): Promise<
   return data.data;
 }
 
+export interface RegistrationPage {
+  items: Team[];
+  meta: {
+    page: number;
+    last_page: number;
+    /** How many rows the current filter matches — what the pager counts. */
+    count: number;
+  };
+  /**
+   * The header cards on the registrations page, NOT counts of `items`.
+   *
+   * Counted server-side across the whole event, ignoring search/category/status
+   * — the same reason `race.ts`'s `RaceEntryPage.summary` does: measured from
+   * the loaded page instead, "Menunggu 3" would change with whatever is typed
+   * in the search box.
+   */
+  summary: {
+    total: number;
+    pending: number;
+    approved: number;
+    awaiting_verification: number;
+  };
+  /**
+   * The status filter chip counts, scoped by search/category but never by
+   * status itself — so each chip's number describes what clicking it would
+   * show on top of whatever else is typed/selected.
+   */
+  counts: { all: number; pending: number; approved: number; rejected: number };
+  /** Every category the event runs, each with its count under the current search. */
+  categories: { id: string; name: string; count: number }[];
+}
+
+/**
+ * Paginated registrations for the organizer's Kelola Pendaftaran page. The
+ * plain {@link getRegistrations} above stays unpaginated — the manual-match
+ * team picker and the schedule page's standings/draw team list both still
+ * need every matching row in one response.
+ */
+export async function getRegistrationsPage(
+  orgId: string,
+  eventId: string,
+  params: {
+    page: number;
+    perPage?: number;
+    search?: string;
+    categoryId?: string;
+    status?: TeamStatus;
+    group?: string | null;
+    sort?: "registered_desc" | "registered_asc" | "name_asc" | "name_desc";
+  }
+): Promise<RegistrationPage> {
+  const { data } = await apiClient.get<ApiEnvelope<RegistrationPage>>(
+    `/organizations/${orgId}/events/${eventId}/registrations`,
+    {
+      params: {
+        page: params.page,
+        per_page: params.perPage ?? 20,
+        search: params.search?.trim() || undefined,
+        category_id: params.categoryId || undefined,
+        status: params.status || undefined,
+        group: params.group || undefined,
+        sort: params.sort || undefined,
+      },
+    }
+  );
+  return data.data;
+}
+
 export interface RegistrationSearchParams {
   /** Case-insensitive substring match on the team name. */
   search?: string;

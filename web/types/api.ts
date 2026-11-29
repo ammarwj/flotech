@@ -3677,6 +3677,12 @@ export interface MyOperatorEvent extends EventOperatorPermissions {
     name: string;
     banner_url: string | null;
     status: string;
+    /**
+     * Which rail the event runs, so a landing page can be chosen that exists
+     * for it — `operatorLandingHref()` reads it through `hasFixtures()`. Same
+     * shape `SportEvent.sport` carries.
+     */
+    sport: SportDef | null;
   };
   organization: {
     id: string;

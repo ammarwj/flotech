@@ -81,6 +81,7 @@ import {
   tracksDiscipline,
 } from "@/lib/scoring";
 import { isExportEnabled } from "@/lib/plan";
+import { canAccessCategory, isOrgMember } from "@/lib/event-operator-permissions";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -234,10 +235,17 @@ function ScheduleView() {
   );
   // Registrations are event-wide; the group draw and the manual-match dialog
   // both narrow to this category's approved teams below.
+  //
+  // Gated on `registration` as well as on having an org: this page is reachable
+  // with `scheduling` alone, and `GET registrations` is behind
+  // `event.perm.registration`. Firing it anyway spent a guaranteed 403 on every
+  // load for such an operator; the draw and manual-match dialogs that read the
+  // list are gated on the same permission below.
+  const canReadTeams = canAccessCategory(eventQuery.data?.viewer_permissions ?? null, "registration");
   const teamsQuery = useQuery({
     queryKey: ["registrations", orgId, eventId],
     queryFn: () => getRegistrations(orgId!, eventId),
-    enabled: !!orgId,
+    enabled: !!orgId && canReadTeams,
   });
   // The planned bracket, shown until the real one is built.
   const planQuery = useQuery({
@@ -655,8 +663,6 @@ function ScheduleView() {
             eventQuery.data?.name ??
             "Atur pertandingan, input hasil, dan pantau klasemen."
           }
-          backHref={`/organizer/events/${eventId}/edit`}
-          backLabel="Kelola event"
           actions={
             <div className="flex flex-wrap items-center gap-2">
               {isHybrid && (
@@ -1074,7 +1080,13 @@ function ScheduleView() {
                   // as "" the export lands on the 422 that asks for a category
                   // — a download that fails on exactly the page that renders.
                   categoryId: catId!,
-                  enabled: isExportEnabled(eventQuery.data),
+                  // Both halves: the plan has to carry exports, and the route
+                  // (`exports/{kind}`) is `org.admin`, which no operator
+                  // category reaches — an operator with `scheduling` got a
+                  // download button that could only 403.
+                  enabled:
+                    isExportEnabled(eventQuery.data) &&
+                    isOrgMember(eventQuery.data?.viewer_permissions ?? null),
                 }}
               />
             )}

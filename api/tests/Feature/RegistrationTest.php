@@ -284,4 +284,63 @@ class RegistrationTest extends TestCase
             ->assertOk()
             ->assertJsonCount(3, 'data');
     }
+
+    public function test_registration_index_paginates_when_page_is_sent(): void
+    {
+        $event = $this->openEvent();
+        $org = $event->organization;
+        $category = $event->categories->first();
+
+        foreach (range(1, 5) as $i) {
+            $event->teams()->create([
+                'category_id' => $category->id,
+                'name' => "Team {$i}",
+                'status' => $i === 1 ? 'pending' : 'approved',
+                'registered_at' => Carbon::now(),
+            ]);
+        }
+
+        $response = $this->actingAs($org->owner, 'api')
+            ->getJson("/api/v1/organizations/{$org->id}/events/{$event->id}/registrations?page=1&per_page=2")
+            ->assertOk();
+
+        $response->assertJsonCount(2, 'data.items')
+            ->assertJsonPath('data.meta.page', 1)
+            ->assertJsonPath('data.meta.last_page', 3)
+            ->assertJsonPath('data.meta.count', 5)
+            ->assertJsonPath('data.summary.total', 5)
+            ->assertJsonPath('data.summary.pending', 1)
+            ->assertJsonPath('data.summary.approved', 4)
+            ->assertJsonPath('data.counts.all', 5);
+    }
+
+    public function test_registration_index_summary_ignores_filters_but_counts_follow_search(): void
+    {
+        $event = $this->openEvent();
+        $org = $event->organization;
+        $category = $event->categories->first();
+
+        foreach (['Garuda FC', 'Garuda United', 'Elang Muda'] as $i => $name) {
+            $event->teams()->create([
+                'category_id' => $category->id,
+                'name' => $name,
+                'status' => $i === 0 ? 'pending' : 'approved',
+                'registered_at' => Carbon::now(),
+            ]);
+        }
+
+        $response = $this->actingAs($org->owner, 'api')
+            ->getJson("/api/v1/organizations/{$org->id}/events/{$event->id}/registrations?page=1&search=garuda")
+            ->assertOk();
+
+        // The header cards describe the whole event regardless of the search box…
+        $response->assertJsonPath('data.summary.total', 3)
+            ->assertJsonPath('data.summary.pending', 1)
+            ->assertJsonPath('data.summary.approved', 2)
+            // …while the chip counts and the page itself are scoped by it.
+            ->assertJsonPath('data.counts.all', 2)
+            ->assertJsonPath('data.counts.pending', 1)
+            ->assertJsonPath('data.counts.approved', 1)
+            ->assertJsonCount(2, 'data.items');
+    }
 }
