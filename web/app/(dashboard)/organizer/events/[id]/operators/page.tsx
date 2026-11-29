@@ -6,7 +6,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Mail, RotateCw, ShieldCheck, Trash2, UserPlus, Users, X } from "lucide-react";
 
-import { getEvent } from "@/lib/api/events";
 import {
   getEventOperators,
   getOperatorInvites,
@@ -86,11 +85,6 @@ export default function EventOperatorsPage() {
   const { id: eventId } = useParams<{ id: string }>();
   const qc = useQueryClient();
 
-  const eventQuery = useQuery({
-    queryKey: ["event", orgId, eventId],
-    queryFn: () => getEvent(orgId!, eventId),
-    enabled: !!orgId,
-  });
 
   const operatorsQuery = useQuery({
     queryKey: ["event-operators", orgId, eventId],
@@ -169,11 +163,8 @@ export default function EventOperatorsPage() {
   return (
     <div>
       <PageHeader
-        title="Operator Event"
-        description={
-          eventQuery.data?.name ??
-          "Beri orang lain akses ke sebagian dashboard organizer untuk event ini."
-        }
+        title="Operator"
+        description="Beri orang lain akses ke sebagian dashboard event ini, tanpa akses ke organisasimu."
         actions={
           <Button onClick={() => setInviteOpen(true)}>
             <UserPlus className="h-4 w-4" />

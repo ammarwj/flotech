@@ -152,7 +152,7 @@ export default function RaceScanPage() {
   return (
     <div>
       <PageHeader
-        title="Check-in Peserta Lomba"
+        title="Pengambilan Race Pack"
         description="Arahkan kamera ke QR peserta untuk mencatat kehadiran dan menyerahkan race pack."
         /* No back link: this page is reachable with `registration` alone, while
            the race entry list it used to point at is `org.admin`. The event

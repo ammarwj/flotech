@@ -63,9 +63,14 @@ export type EventNavItem = {
  * guessed differently on two pages, and adding a page is one row here rather
  * than a link hunt across seventeen headers.
  *
- * Order is the operator's day, not the database: what the event *is*, then who
- * is coming, then the gate, then the pitch, then what gets handed out, then
- * setup that is touched once.
+ * Order is how often a tab gets opened, not the database — with one
+ * exception: Pengaturan leads, because it is where the event's own name and
+ * status live and every other tab is scoped to it. Behind it the order is
+ * frequency: what runs every day the event is live, then what gets checked
+ * every few days, then setup that is visited once and rarely again. The first
+ * version of this list ordered the whole thing by data shape instead — the
+ * event, then who's coming, then the gate — and that buried Jadwal (opened
+ * constantly once matches start) in the middle.
  *
  * Four destinations are deliberately absent, and each is a child of a row that
  * is present rather than a sibling of it — they keep the `backHref` they have
@@ -75,11 +80,16 @@ export type EventNavItem = {
  * ambiguous in a strip whose job is to answer exactly that.
  */
 export const EVENT_NAV: EventNavItem[] = [
-  // --- The event itself -----------------------------------------------------
   { segment: "edit", label: "Pengaturan", icon: Settings, gate: "org", rail: "both" },
-  { segment: "stats", label: "Statistik", icon: BarChart3, gate: "org", rail: "both" },
 
-  // --- Who is coming --------------------------------------------------------
+  // --- Every day the event is live -------------------------------------------
+  {
+    segment: "schedule",
+    label: "Jadwal & Klasemen",
+    icon: CalendarClock,
+    gate: "scheduling",
+    rail: "competition",
+  },
   {
     segment: "registrations",
     label: "Pendaftaran",
@@ -88,6 +98,8 @@ export const EVENT_NAV: EventNavItem[] = [
     rail: "competition",
   },
   { segment: "race", label: "Pendaftaran", icon: Flag, gate: "org", rail: "race" },
+  { segment: "tickets", label: "Tiket", icon: Ticket, gate: "ticketing", rail: "competition" },
+  { segment: "scan", label: "Scan Tiket", icon: QrCode, gate: "ticketing", rail: "competition" },
   {
     segment: "race-scan",
     label: "Pengambilan Race Pack",
@@ -95,6 +107,28 @@ export const EVENT_NAV: EventNavItem[] = [
     gate: "registration",
     rail: "race",
   },
+  { segment: "payments", label: "Pembayaran", icon: ReceiptText, gate: "org", rail: "both" },
+
+  // --- Checked every few days -------------------------------------------------
+  {
+    segment: "personnel",
+    label: "Petugas",
+    icon: Users,
+    gate: "documents",
+    rail: "competition",
+  },
+  { segment: "media", label: "Galeri & Sponsor", icon: Images, gate: "documents", rail: "both" },
+  {
+    segment: "deposits",
+    label: "Jaminan",
+    icon: Banknote,
+    gate: "org",
+    rail: "competition",
+  },
+  { segment: "stats", label: "Statistik", icon: BarChart3, gate: "org", rail: "both" },
+  { segment: "race-refunds", label: "Refund", icon: Undo2, gate: "org", rail: "race" },
+
+  // --- Set up once, rarely revisited ------------------------------------------
   {
     segment: "discount-codes",
     label: "Kode Diskon",
@@ -109,40 +143,6 @@ export const EVENT_NAV: EventNavItem[] = [
     gate: "org",
     rail: "both",
   },
-  { segment: "race-refunds", label: "Refund", icon: Undo2, gate: "org", rail: "race" },
-
-  // --- The gate -------------------------------------------------------------
-  { segment: "tickets", label: "Tiket", icon: Ticket, gate: "ticketing", rail: "competition" },
-  { segment: "scan", label: "Scan Tiket", icon: QrCode, gate: "ticketing", rail: "competition" },
-  {
-    segment: "deposits",
-    label: "Jaminan",
-    icon: Banknote,
-    gate: "org",
-    rail: "competition",
-  },
-  { segment: "payments", label: "Pembayaran", icon: ReceiptText, gate: "org", rail: "both" },
-
-  // --- The pitch ------------------------------------------------------------
-  {
-    segment: "schedule",
-    label: "Jadwal & Klasemen",
-    icon: CalendarClock,
-    gate: "scheduling",
-    rail: "competition",
-  },
-
-  // --- What gets handed out -------------------------------------------------
-  { segment: "media", label: "Galeri & Sponsor", icon: Images, gate: "documents", rail: "both" },
-  {
-    segment: "personnel",
-    label: "Petugas",
-    icon: Users,
-    gate: "documents",
-    rail: "competition",
-  },
-
-  // --- Setup, touched once --------------------------------------------------
   { segment: "operators", label: "Operator", icon: IdCard, gate: "org", rail: "both" },
   { segment: "domain", label: "Domain", icon: Globe, gate: "org", rail: "both" },
 ];

@@ -35,8 +35,8 @@ export default function EventDepositsPage() {
   return (
     <div>
       <PageHeader
-        title="Monitoring jaminan"
-        description="Saldo uang jaminan tiap tim, terpotong otomatis sesuai kartu kuning/merah yang mereka terima di pertandingan yang sudah selesai dan dikonfirmasi."
+        title="Jaminan"
+        description="Saldo jaminan tiap tim, terpotong otomatis sesuai kartu yang mereka terima."
       />
 
       <RaceRouteGuard event={eventQuery.data} eventId={params.id} requires="competition">

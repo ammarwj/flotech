@@ -273,10 +273,7 @@ export default function EventMediaPage() {
     <div>
       <PageHeader
         title="Galeri & Sponsor"
-        description={
-          eventQuery.data?.name ??
-          "Album foto dan logo sponsor yang tampil di halaman publik event."
-        }
+        description="Album foto dan logo sponsor yang tampil di halaman publik event."
       />
 
       {/* `min-w-0` on the cards, not just here: a grid track's implicit floor is

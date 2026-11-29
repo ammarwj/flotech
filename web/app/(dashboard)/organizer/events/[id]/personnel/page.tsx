@@ -114,11 +114,8 @@ export default function EventPersonnelPage() {
   return (
     <div>
       <PageHeader
-        title="Petugas Pertandingan"
-        description={
-          eventQuery.data?.name ??
-          "Wasit dan staf pertandingan event ini — orang-orang yang tidak terdaftar di tim mana pun."
-        }
+        title="Petugas"
+        description="Wasit dan staf yang bertugas, di luar pemain tim mana pun."
       />
 
       <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="competition">

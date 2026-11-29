@@ -6,7 +6,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Pencil, Trash2, X } from "lucide-react";
 
-import { getEvent } from "@/lib/api/events";
 import {
   getEventDiscountCodes,
   createEventDiscountCode,
@@ -88,11 +87,6 @@ export default function EventDiscountCodesPage() {
   const { orgId } = useActiveOrg();
   const qc = useQueryClient();
 
-  const eventQuery = useQuery({
-    queryKey: ["event", orgId, eventId],
-    queryFn: () => getEvent(orgId!, eventId),
-    enabled: !!orgId,
-  });
 
   const query = useQuery({
     queryKey: ["event-discount-codes", orgId, eventId],
@@ -174,17 +168,8 @@ export default function EventDiscountCodesPage() {
     <div>
       <PageHeader
         title="Kode Diskon"
-        description={
-          eventQuery.data?.name ??
-          "Potongan biaya pendaftaran yang bisa diketik peserta saat mendaftar."
-        }
+        description="Potongan biaya pendaftaran yang diketik peserta, berlaku untuk semua kategori."
       />
-
-      <p className="mb-6 max-w-2xl text-sm text-muted-foreground">
-        Kode berlaku untuk semua kategori event ini dan bersifat opsional — peserta yang tidak
-        memakainya tetap membayar harga penuh. Potongannya mengurangi pendapatanmu: saldo yang
-        masuk ke dompet adalah harga setelah diskon.
-      </p>
 
       {query.isError && (
         <p className="mb-4 text-sm text-destructive">Gagal memuat kode diskon.</p>

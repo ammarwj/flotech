@@ -162,10 +162,10 @@ export default function RaceRefundsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Pengajuan Refund"
-        description="Menyetujui melepas tempatnya dan memotong saldo dompetmu."
-        backHref={`/organizer/events/${eventId}/race`}
-        backLabel="Peserta Lomba"
+        title="Refund"
+        description="Pengajuan uang kembali dari pelari. Menyetujui melepas tempatnya dan memotong saldomu."
+        /* No back link: this page is a pill in the event menu above, same as
+           Peserta Lomba is. */
         // The way out to where the money is actually moved. Without it this
         // page prints "Perlu diteruskan" with nowhere to go — the badge names a
         // task whose only door is a sidebar entry under a different section,

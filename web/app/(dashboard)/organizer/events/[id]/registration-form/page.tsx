@@ -246,12 +246,11 @@ export default function RegistrationFormPage() {
   return (
     <div>
       <PageHeader
-        title="Formulir Pendaftaran"
+        title="Formulir"
         description={
-          eventQuery.data?.name ??
-          (isRace
-            ? "Dokumen dan field tambahan yang diminta saat peserta mendaftar di lomba ini."
-            : "Dokumen dan field tambahan yang diminta saat tim mendaftar di event ini.")
+          isRace
+            ? "Dokumen dan field tambahan yang diminta saat peserta mendaftar."
+            : "Dokumen dan field tambahan yang diminta saat tim mendaftar."
         }
       />
 

@@ -214,7 +214,6 @@ function RegistrationsPageInner() {
   // Header stats describe the whole event, from the server — ignoring
   // search/category/status, same as before pagination.
   const summary = query.data?.summary;
-  const pendingCount = summary?.pending ?? 0;
   const approvedCount = summary?.approved ?? 0;
   // Receipts in, nobody has ruled on them. Counted across the whole event for
   // the same reason as the two above, and surfaced at the top because the thing
@@ -246,12 +245,11 @@ function RegistrationsPageInner() {
   return (
     <div>
       <PageHeader
-        title="Kelola Pendaftaran"
-        description={
-          summary && summary.total > 0
-            ? `${summary.total} tim terdaftar · ${pendingCount} menunggu persetujuan`
-            : "Setujui atau tolak tim yang mendaftar ke event ini."
-        }
+        title="Pendaftaran"
+        /* The counts this used to print live in the status rail below, which
+           breaks them down per filter — a header that repeated the two totals
+           cost the page the one line that says what it is for. */
+        description="Setujui atau tolak tim yang mendaftar ke event ini."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button

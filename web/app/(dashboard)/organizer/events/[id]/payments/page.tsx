@@ -155,7 +155,7 @@ const fmtDateTime = (iso: string) =>
 export default function EventPaymentsPage() {
   const params = useParams<{ id: string }>();
   const qc = useQueryClient();
-  const { org, orgId } = useActiveOrg();
+  const { orgId } = useActiveOrg();
   /**
    * The receipt on screen. The verdict used to be typed out here while the
    * proof was off in another browser tab — see PaymentProofDialog, whose whole
@@ -223,12 +223,11 @@ export default function EventPaymentsPage() {
   return (
     <div>
       <PageHeader
-        title="Verifikasi pembayaran"
-        description={
-          org?.payment_gateway_enabled
-            ? "Transfer manual yang menunggu diperiksa. Uangnya masuk langsung ke rekeningmu — cocokkan dengan mutasi bank sebelum menerima."
-            : "Payment gateway sedang dimatikan, jadi semua pembayaran masuk lewat transfer manual ke rekeningmu. Cocokkan dengan mutasi bank sebelum menerima."
-        }
+        title="Pembayaran"
+        /* One sentence either way: the page is the manual-transfer queue
+           whether or not the gateway is up, and the outage itself is already
+           announced by ManualModeBanner on every organizer page. */
+        description="Bukti transfer manual yang menunggu diperiksa. Cocokkan dengan mutasi bank sebelum menerima."
       />
 
       <PillTabs

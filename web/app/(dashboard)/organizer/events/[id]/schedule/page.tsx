@@ -659,10 +659,7 @@ function ScheduleView() {
       <div>
         <PageHeader
           title="Jadwal & Klasemen"
-          description={
-            eventQuery.data?.name ??
-            "Atur pertandingan, input hasil, dan pantau klasemen."
-          }
+          description="Atur pertandingan, input hasil, dan pantau klasemen."
           actions={
             <div className="flex flex-wrap items-center gap-2">
               {isHybrid && (

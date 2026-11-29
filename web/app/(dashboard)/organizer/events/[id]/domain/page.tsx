@@ -121,7 +121,7 @@ export default function EventDomainPage() {
   if (!orgId || eventQuery.isLoading) {
     return (
       <div>
-        <PageHeader title="Domain event" />
+        <PageHeader title="Domain" />
         <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     );
@@ -130,7 +130,7 @@ export default function EventDomainPage() {
   if (!ev) {
     return (
       <div>
-        <PageHeader title="Domain event" />
+        <PageHeader title="Domain" />
         <Card className="p-6 text-sm text-muted-foreground">Event tidak ditemukan.</Card>
       </div>
     );
@@ -157,8 +157,8 @@ export default function EventDomainPage() {
   return (
     <div>
       <PageHeader
-        title="Domain event"
-        description={ev.name}
+        title="Domain"
+        description="Alamat sendiri untuk halaman publik event, menggantikan alamat bawaan flo-event."
       />
 
       {/* ===== STATUS ===== */}

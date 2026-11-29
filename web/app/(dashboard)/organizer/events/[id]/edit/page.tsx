@@ -191,7 +191,7 @@ export default function EditEventPage() {
           left is what the menu cannot hold — the public page, which is not a
           dashboard route, and deleting, which is not a destination. */}
       <PageHeader
-        title="Pengaturan event"
+        title="Pengaturan"
         description="Detail, jadwal pendaftaran, dan kategori yang dijual."
         actions={
           <>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Trophy, Users, Pencil, ClipboardList, ArrowUpRight, Eye, CalendarClock, Ticket, BadgeCheck, BarChart3, ShieldCheck, Wallet } from "lucide-react";
+import { Plus, Trophy, Users, Pencil, Eye } from "lucide-react";
 
 import { getEvents } from "@/lib/api/events";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
@@ -93,16 +93,6 @@ export default function EventsPage() {
       <div className="grid grid-cols-1 gap-3">
         {events?.map((ev) => {
           const color = sportColor(ev.sport_type);
-          // A fun run has no fixtures, so several of the destinations below
-          // lead to pages that can never fill: Jadwal, Petugas, Jaminan and
-          // Tiket. Resolved once per card so the buttons and the meta row
-          // cannot disagree. Statistik stays — that is visitor analytics for
-          // the public page, which a race has.
-          //
-          // Hiding them is only half: every one of those routes still answers
-          // its URL, so each page carries its own guard too — the precedent is
-          // `/[orgSlug]/[eventSlug]/register`, where hiding the button left the
-          // URL open to old tabs and bookmarks.
           const isRace = isRaceEvent(ev);
           return (
             <Card
@@ -149,11 +139,15 @@ export default function EventsPage() {
                   </div>
                 </div>
               </div>
-              {/* Nine nowrap buttons are ~800px; the card has ~288px on a
-                  phone, and the widest single button ("Pendaftaran") is ~120px,
-                  so every one of them still fits on a line of its own. Full
-                  width first so they wrap inside the card instead of stretching
-                  it past the viewport. */}
+              {/* Down to three actions: every destination the old nine buttons
+                  led to (Pendaftaran, Jadwal, Petugas, Tiket, Statistik,
+                  Jaminan, Pembayaran) now has a pill in the event menu that
+                  renders on every one of those pages — see EventMenu. Keeping
+                  them here duplicated that menu one route early, which is also
+                  why this card used to need `isRace` branching at all; one
+                  entry point has nothing left to branch on. What survives is
+                  what the menu doesn't carry: the public page (Lihat) and the
+                  QR code, which has no page of its own to live on. */}
               <div className="flex w-full flex-wrap gap-2 sm:w-auto">
                 {/* Both gated on the same condition as each other, because
                     they lead to the same page: a draft 404s publicly, and a QR
@@ -175,83 +169,10 @@ export default function EventsPage() {
                     />
                   </>
                 )}
-                {/* One button, two destinations: a race's entrants live in
-                    `race_entries` and the page that lists them also holds the
-                    categories and the price windows, so there is nothing for
-                    `/registrations` to show. */}
-                <Button asChild size="sm" variant="outline">
-                  <Link href={`/organizer/events/${ev.id}/${isRace ? "race" : "registrations"}`}>
-                    <ClipboardList className="h-4 w-4" />
-                    {isRace ? "Peserta Lomba" : "Pendaftaran"}
-                  </Link>
-                </Button>
-                {!isRace && (
-                  <>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`/organizer/events/${ev.id}/schedule`}>
-                        <CalendarClock className="h-4 w-4" />
-                        Jadwal
-                      </Link>
-                    </Button>
-                    {/* Next to Jadwal, not next to Pendaftaran: these are the
-                        people who run the matches, not people who entered
-                        them — which is also why they go when the matches do. */}
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`/organizer/events/${ev.id}/personnel`}>
-                        <ShieldCheck className="h-4 w-4" />
-                        Petugas
-                      </Link>
-                    </Button>
-                  </>
-                )}
-                {/* Spectator tickets are sold to a venue that can be gated,
-                    which a fun run has none of — it runs on a road or in a
-                    park. Its runners already carry a QR of their own, minted
-                    when their entry is paid and scanned at /race-scan, so
-                    nothing here is missing for them: this feature simply has no
-                    subject. The server refuses a ticket category for the sport
-                    outright (TicketCategoryController::ensureTicketsEnabled). */}
-                {!isRace && (
-                  <Button asChild size="sm" variant="outline">
-                    <Link href={`/organizer/events/${ev.id}/tickets`}>
-                      <Ticket className="h-4 w-4" />
-                      Tiket
-                    </Link>
-                  </Button>
-                )}
-                <Button asChild size="sm" variant="outline">
-                  <Link href={`/organizer/events/${ev.id}/stats`}>
-                    <BarChart3 className="h-4 w-4" />
-                    Statistik
-                  </Link>
-                </Button>
-                {/* Always shown, even with the deposit off: the page itself
-                    explains how to turn it on, so hiding the button would hide
-                    that the feature exists at all. The exception is a fun run,
-                    where the deposit has nothing to attach to — a jaminan is
-                    posted by a competing squad, and there are none. */}
-                {!isRace && (
-                  <Button asChild size="sm" variant="outline">
-                    <Link href={`/organizer/events/${ev.id}/deposits`}>
-                      <Wallet className="h-4 w-4" />
-                      Jaminan
-                    </Link>
-                  </Button>
-                )}
-                {/* Always shown, not just while the gateway is off: manual
-                    orders that already have proof never expire on their own, so
-                    hiding this the moment the gateway returns would strand
-                    them. */}
-                <Button asChild size="sm" variant="outline">
-                  <Link href={`/organizer/events/${ev.id}/payments`}>
-                    <BadgeCheck className="h-4 w-4" />
-                    Pembayaran
-                  </Link>
-                </Button>
-                <Button asChild size="sm" variant="outline">
+                <Button asChild size="sm">
                   <Link href={`/organizer/events/${ev.id}/edit`}>
                     <Pencil className="h-4 w-4" />
-                    Edit
+                    Kelola
                   </Link>
                 </Button>
               </div>

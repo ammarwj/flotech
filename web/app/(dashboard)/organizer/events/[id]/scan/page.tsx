@@ -161,10 +161,11 @@ export default function ScanPage() {
   return (
     <div>
       <PageHeader
-        title="Scan Check-in"
-        description="Arahkan kamera ke QR Code tiket penonton untuk validasi masuk. Untuk rombongan, nyalakan check-in seluruh pesanan."
-        backHref={`/organizer/events/${eventId}/tickets`}
-        backLabel="Kelola tiket"
+        title="Scan Tiket"
+        description="Arahkan kamera ke QR Code tiket penonton untuk validasi masuk."
+        /* No back link: this page has a pill of its own in the event menu
+           above, so a second route to Tiket would just be the menu repeated
+           one row higher. */
       />
 
       <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="competition">

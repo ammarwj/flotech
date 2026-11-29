@@ -30,8 +30,8 @@ export default function EventStatsPage() {
   return (
     <div>
       <PageHeader
-        title="Statistik Pengunjung"
-        description="Berapa banyak orang yang membuka halaman publik event ini. Kunjungan menghitung setiap kali halaman dibuka; pengunjung unik menghitung tiap orang sekali per hari."
+        title="Statistik"
+        description="Berapa banyak orang yang membuka halaman publik event ini."
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
