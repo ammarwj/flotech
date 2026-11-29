@@ -40,6 +40,7 @@ import { create } from "zustand";
 import { cn } from "@/lib/utils";
 import { useDashboardMode, hasOperatorAccess } from "@/lib/hooks/use-dashboard-mode";
 import { useAuthStore } from "@/stores/auth-store";
+import { NavRowTooltip } from "@/components/dashboard/nav-row-tooltip";
 
 export type NavItem = {
   href: string;
@@ -405,39 +406,53 @@ const useNavGroups = create<{
 /**
  * One row of the menu, shared by the desktop sidebar and the mobile sheet so the
  * two can't drift apart in look or in which routes count as active.
+ *
+ * `collapsed` only ever comes from the desktop sidebar (the mobile sheet has
+ * no fold state of its own — a sheet is already as compact as it needs to
+ * be) — see `SidebarNav`. The label stays in the DOM either way, just
+ * visually hidden (`sr-only`), so a screen reader never loses the row's
+ * name; a sighted user gets it back on hover/focus via `NavRowTooltip`,
+ * which is portalled rather than a native `title` because the sidebar's own
+ * `overflow-y-auto` would otherwise clip a browser tooltip on every row that
+ * isn't near the top of the scroll area.
  */
 function NavRow({
   item,
   active,
   onNavigate,
+  collapsed,
 }: {
   item: NavItem;
   active: boolean;
   onNavigate?: () => void;
+  collapsed?: boolean;
 }) {
   const { href, label, icon: Icon } = item;
   return (
-    <Link
-      href={href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        // `relative` anchors the spine marker that `.nav-group-rows` draws for
-        // the active row — see globals.css.
-        "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-        active
-          ? "bg-[var(--tint)] text-[var(--brand-600)]"
-          : "text-[var(--text-2)] hover:bg-accent hover:text-foreground"
-      )}
-    >
-      <Icon
+    <NavRowTooltip label={label} collapsed={collapsed}>
+      <Link
+        href={href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
         className={cn(
-          "h-[18px] w-[18px] shrink-0 transition-colors",
-          active ? "text-[var(--brand-600)]" : "text-muted-foreground group-hover:text-foreground"
+          // `relative` anchors the spine marker that `.nav-group-rows` draws for
+          // the active row — see globals.css.
+          "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          collapsed && "justify-center px-0",
+          active
+            ? "bg-[var(--tint)] text-[var(--brand-600)]"
+            : "text-[var(--text-2)] hover:bg-accent hover:text-foreground"
         )}
-      />
-      {label}
-    </Link>
+      >
+        <Icon
+          className={cn(
+            "h-[18px] w-[18px] shrink-0 transition-colors",
+            active ? "text-[var(--brand-600)]" : "text-muted-foreground group-hover:text-foreground"
+          )}
+        />
+        <span className={collapsed ? "sr-only" : undefined}>{label}</span>
+      </Link>
+    </NavRowTooltip>
   );
 }
 
@@ -452,10 +467,12 @@ function NavGroup({
   section,
   pathname,
   onNavigate,
+  collapsed,
 }: {
   section: NavSection;
   pathname: string;
   onNavigate?: () => void;
+  collapsed?: boolean;
 }) {
   const { id, label, items } = section;
   const pref = useNavGroups((s) => s.prefs[id]);
@@ -464,7 +481,10 @@ function NavGroup({
   const reset = useNavGroups((s) => s.reset);
 
   const holdsActive = items.some((item) => isActive(pathname, item.href));
-  const open = pref ?? holdsActive;
+  // Collapsed to the icon rail: the heading has nowhere to put a word, and a
+  // folded group would hide every one of its icons behind a chevron nobody
+  // can read — so every group renders open and flat, same as the rows below.
+  const open = collapsed ? true : pref ?? holdsActive;
 
   // Entering a group hands it back to the default, i.e. opens it — otherwise the
   // row you just navigated to would sit behind a folded heading. Keyed on the
@@ -480,31 +500,33 @@ function NavGroup({
 
   return (
     <div className="mt-4 first:mt-0">
-      <button
-        type="button"
-        onClick={() => setOpen(id, !open)}
-        aria-expanded={open}
-        aria-controls={`nav-group-${id}`}
-        // Colours for both states live in `.nav-group-label`, next to the spine
-        // they have to agree with — and the active blue differs per theme.
-        data-holds-active={!open && holdsActive}
-        className="nav-group-label flex w-full items-center gap-2 rounded-lg px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-500)]"
-      >
-        <span className="truncate">{label}</span>
-        {/* Trailing, so the headings and the spine share one clean left edge. */}
-        <ChevronDown
-          className={cn(
-            "ml-auto h-3.5 w-3.5 shrink-0 transition-transform duration-200",
-            !open && "-rotate-90"
-          )}
-        />
-      </button>
+      {!collapsed && (
+        <button
+          type="button"
+          onClick={() => setOpen(id, !open)}
+          aria-expanded={open}
+          aria-controls={`nav-group-${id}`}
+          // Colours for both states live in `.nav-group-label`, next to the spine
+          // they have to agree with — and the active blue differs per theme.
+          data-holds-active={!open && holdsActive}
+          className="nav-group-label flex w-full items-center gap-2 rounded-lg px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-500)]"
+        >
+          <span className="truncate">{label}</span>
+          {/* Trailing, so the headings and the spine share one clean left edge. */}
+          <ChevronDown
+            className={cn(
+              "ml-auto h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+              !open && "-rotate-90"
+            )}
+          />
+        </button>
+      )}
       <div
         id={`nav-group-${id}`}
         data-open={open}
         aria-hidden={!open}
         inert={!open}
-        className="nav-group-rows mt-1"
+        className={collapsed ? "mt-1" : "nav-group-rows mt-1"}
       >
         <div className="flex flex-col gap-1">
           {items.map((item) => (
@@ -513,6 +535,7 @@ function NavGroup({
               item={item}
               active={isActive(pathname, item.href)}
               onNavigate={onNavigate}
+              collapsed={collapsed}
             />
           ))}
         </div>
@@ -525,7 +548,13 @@ function NavGroup({
  * The sections of whichever nav is current, shared by the desktop sidebar and
  * the mobile sheet so a group folded in one is folded in the other.
  */
-function NavSections({ onNavigate }: { onNavigate?: () => void }) {
+function NavSections({
+  onNavigate,
+  collapsed,
+}: {
+  onNavigate?: () => void;
+  collapsed?: boolean;
+}) {
   const pathname = usePathname();
   const nav = useNav();
   const hydrate = useNavGroups((s) => s.hydrate);
@@ -543,6 +572,7 @@ function NavSections({ onNavigate }: { onNavigate?: () => void }) {
                 item={item}
                 active={isActive(pathname, item.href)}
                 onNavigate={onNavigate}
+                collapsed={collapsed}
               />
             ))}
           </div>
@@ -552,6 +582,7 @@ function NavSections({ onNavigate }: { onNavigate?: () => void }) {
             section={section}
             pathname={pathname}
             onNavigate={onNavigate}
+            collapsed={collapsed}
           />
         )
       )}
@@ -559,10 +590,10 @@ function NavSections({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function SidebarNav() {
+export function SidebarNav({ collapsed }: { collapsed?: boolean }) {
   return (
     <nav className="flex flex-col">
-      <NavSections />
+      <NavSections collapsed={collapsed} />
     </nav>
   );
 }

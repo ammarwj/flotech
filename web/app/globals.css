@@ -96,8 +96,12 @@
    decides it, which keeps the answer in one place: no prop threaded through the
    layout, and no second rule to keep in step with the strip's own markup. Its
    height is pinned by `h-9` in that component; change one, change both. */
-.dash { --chrome-top: 0px; }
+.dash { --chrome-top: 0px; --sidebar-w: 260px; }
 .dash:has(> .impersonation-strip) { --chrome-top: 2.25rem; }
+/* Toggled by `useSidebarCollapsed` (see use-sidebar-collapsed.ts) — one
+   variable so the grid column, the aside's own width and anything else that
+   cares can't disagree about how wide the rail currently is. */
+.dash.dash-collapsed { --sidebar-w: 88px; }
 
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
@@ -347,9 +351,21 @@ img { max-width: 100%; display: block; }
   flex-shrink: 0;
 }
 .logo-mark svg { width: 20px; height: 20px; }
+/* Collapsed sidebar rail, built-in mark. Bigger than the inline `.logo-mark`
+   above (40px vs 34px, 24px vs 20px glyph): there the mark sits beside a
+   wordmark that carries most of the visual weight, here it's the only thing
+   in the lockup and reads as undersized at the smaller size next to the
+   collapsed rail's full-size nav icons. */
+.logo-mark-compact { width: 40px; height: 40px; }
+.logo-mark-compact svg { width: 24px; height: 24px; }
 /* An uploaded logo replaces the mark *and* the wordmark, so it is given the
    height of the lockup it stands in for and keeps its own aspect ratio. */
 .logo-image { height: 52px; width: auto; max-width: 180px; object-fit: contain; }
+/* Collapsed sidebar rail — favicon or logo, no wordmark to run out of room
+   for. Square and un-contained (favicons are already square, so `contain`
+   would just add letterboxing); sized to match `.logo-mark-compact` above so
+   neither logo source jumps the lockup's footprint when branding is edited. */
+.logo-image-compact { height: 40px; width: 40px; object-fit: cover; border-radius: 9px; }
 .logo span { color: var(--brand-600); }
 [data-theme="dark"] .logo span { color: var(--brand-500); }
 

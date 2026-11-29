@@ -1,33 +1,54 @@
+"use client";
+
+import { useEffect } from "react";
+
 import { AuthGate } from "@/components/auth/auth-gate";
 import { ImpersonationBanner } from "@/components/auth/impersonation-banner";
 import { SidebarNav, MobileTabBar } from "@/components/dashboard/sidebar-nav";
+import { SidebarCollapseToggle } from "@/components/dashboard/sidebar-collapse-toggle";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { MobileMenu } from "@/components/dashboard/mobile-menu";
 import { ModeSwitcher } from "@/components/dashboard/mode-switcher";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggleButton } from "@/components/shared/theme-toggle-button";
+import { useSidebarCollapsed } from "@/lib/hooks/use-sidebar-collapsed";
+import { cn } from "@/lib/utils";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const collapsed = useSidebarCollapsed((s) => s.collapsed);
+  const hydrate = useSidebarCollapsed((s) => s.hydrate);
+  useEffect(() => hydrate(), [hydrate]);
+
   return (
     <AuthGate>
-      {/* `dash` is what globals.css hangs `--chrome-top` off: when the strip
-          below is present the two sticky children (sidebar, header) have to
-          start under it instead of at 0. See the note in impersonation-banner. */}
-      <div className="dash min-h-screen md:grid md:grid-cols-[260px_1fr]">
+      {/* `dash` is what globals.css hangs `--chrome-top` and `--sidebar-w`
+          off: when the impersonation strip is present the two sticky
+          children (sidebar, header) have to start under it instead of at 0
+          (see the note in impersonation-banner), and `dash-collapsed` folds
+          the sidebar to its icon rail width — one variable so the grid
+          column and the aside's own content can't disagree about it. */}
+      <div
+        className={cn(
+          "dash min-h-screen md:grid md:grid-cols-[var(--sidebar-w)_1fr] md:transition-[grid-template-columns] md:duration-200",
+          collapsed && "dash-collapsed"
+        )}
+      >
       {/* Full width, above both columns — it speaks for the whole session, so
           the sidebar must not crop it. */}
       <ImpersonationBanner />
 
       {/* Sidebar (desktop) */}
       <aside className="sticky top-[var(--chrome-top)] hidden h-[calc(100vh-var(--chrome-top))] flex-col border-r border-border bg-[var(--bg-alt)] p-4 md:flex">
-        <div className="px-2 py-2">
-          <Logo />
+        <div className={cn("py-2", collapsed ? "flex justify-center" : "px-2")}>
+          <Logo compact={collapsed} />
         </div>
         <div className="mt-6 flex-1 overflow-y-auto">
-          <SidebarNav />
+          <SidebarNav collapsed={collapsed} />
         </div>
-        <div className="mt-4 border-t border-border px-3 pt-4 text-xs text-muted-foreground">
-          flo-event · v1.0
+        {/* Bottom-left, always reachable regardless of fold state — the one
+            control that gets you back out of the icon rail. */}
+        <div className="mt-4 border-t border-border pt-3">
+          <SidebarCollapseToggle collapsed={collapsed} />
         </div>
       </aside>
 

@@ -24,27 +24,47 @@ export function Logo({
   className,
   style,
   ariaLabel,
+  compact,
 }: {
   href?: string;
   className?: string;
   style?: React.CSSProperties;
   ariaLabel?: string;
+  /**
+   * Mark only, no wordmark — for the collapsed sidebar rail, which has no
+   * room for the text. Prefers the uploaded favicon over the full logo: a
+   * favicon is already drawn to read as a standalone square mark at a small
+   * size, while the full logo is a wordmark lockup that just shrinks (and
+   * blurs) when cropped to its left edge. Falls back to the uploaded logo,
+   * then to the built-in mark — same chain the dashboard favicon itself
+   * uses in `generateMetadata` (see app/layout.tsx).
+   */
+  compact?: boolean;
 }) {
   const { data } = useSiteSettings();
 
   const logo = data?.logo_url;
+  const mark = compact ? data?.favicon_url ?? logo : logo;
 
   return (
     <Link
       href={href}
       className={className ?? "logo"}
       style={style}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? (compact ? "flo-event" : undefined)}
     >
-      {logo ? (
+      {mark ? (
         /* eslint-disable-next-line @next/next/no-img-element -- uploaded to R2
            or the local disk, so the host is not known at build time. */
-        <img src={logo} alt="flo-event" className="logo-image" />
+        <img
+          src={mark}
+          alt="flo-event"
+          className={compact ? "logo-image-compact" : "logo-image"}
+        />
+      ) : compact ? (
+        <span className="logo-mark logo-mark-compact">
+          <LogoMark />
+        </span>
       ) : (
         <>
           <span className="logo-mark">
