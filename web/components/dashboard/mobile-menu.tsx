@@ -5,8 +5,7 @@ import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ModeSwitcher } from "@/components/dashboard/mode-switcher";
-import { MobileNavList } from "@/components/dashboard/sidebar-nav";
+import { MobileNavList, PERSONA_LABEL, usePersona } from "@/components/dashboard/sidebar-nav";
 import { MobileMenuButton, MobileSheet, useSheetClose } from "@/components/shared/mobile-sheet";
 import { ThemeToggleButton } from "@/components/shared/theme-toggle-button";
 import { useLogout } from "@/lib/hooks/use-logout";
@@ -15,16 +14,16 @@ import { useAuthStore } from "@/stores/auth-store";
 /**
  * The dashboard's mobile chrome. Below `md` the header only has room for the
  * logo and this button, so every control that lives in the desktop header —
- * theme, mode, sign out — moves in here.
- *
- * Dropping the mode switcher on mobile instead was not an option: MobileTabBar
- * renders whichever nav `useDashboardMode()` resolves to, so it *reflects* the
- * mode without offering any way to change it. This panel is the only way to
- * switch hats on a phone.
+ * theme, account, sign out — moves in here.
  *
  * It carries the full menu for the same reason. MobileTabBar shows only the five
  * items flagged `mobile`, so without the grouped list here most of the admin
  * pages are simply unreachable below `md`.
+ *
+ * The mode switcher is deliberately NOT here any more: it lives on /account,
+ * which this panel links to. On a phone the panel is a tap away from every
+ * page, so an inline switcher was as easy to brush past as the header one was
+ * — and switching rewrites `default_mode`, not just the route.
  */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
@@ -46,7 +45,7 @@ export function MobileMenu() {
 
 function Panel({ onClose }: { onClose: () => void }) {
   const user = useAuthStore((s) => s.user);
-  const role = useAuthStore((s) => s.user?.role);
+  const persona = usePersona();
   const { logout, pending } = useLogout();
 
   return (
@@ -58,6 +57,11 @@ function Panel({ onClose }: { onClose: () => void }) {
         <>
           <div className="truncate text-sm font-semibold">{user?.full_name}</div>
           <div className="truncate text-xs text-muted-foreground">{user?.email}</div>
+          {/* PersonaBadge is `md:inline-flex`, so on a phone this panel is the
+              only place the current hat is named. */}
+          <div className="mt-1.5 text-xs font-semibold text-[var(--brand-600)]">
+            {PERSONA_LABEL[persona]}
+          </div>
         </>
       }
       footer={
@@ -67,28 +71,17 @@ function Panel({ onClose }: { onClose: () => void }) {
         </Button>
       }
     >
-      <Body superAdmin={role === "super_admin"} />
+      <Body />
     </MobileSheet>
   );
 }
 
 /** Inside the sheet, so it can dismiss it *with* the exit animation. */
-function Body({ superAdmin }: { superAdmin: boolean }) {
+function Body() {
   const close = useSheetClose();
 
   return (
     <>
-      {/* Super admins have a single surface, so ModeSwitcher renders nothing for
-          them — skip the heading too rather than label an empty row. */}
-      {!superAdmin && (
-        <div className="grid gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Mode
-          </span>
-          <ModeSwitcher onSelect={close} fullWidth />
-        </div>
-      )}
-
       {/* -mx-2 so the rows' own px-3 lines their labels up with the headings
           above and below, while their hover/active fill still reaches wider. */}
       <div className="grid gap-2">

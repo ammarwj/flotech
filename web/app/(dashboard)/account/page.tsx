@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { BadgeCheck, KeyRound, ShieldAlert, UserRound } from "lucide-react";
+import { ArrowLeftRight, BadgeCheck, KeyRound, ShieldAlert, UserRound } from "lucide-react";
 
 import { changePassword } from "@/lib/api/auth";
 import {
@@ -20,12 +20,15 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionHeader } from "@/components/event/section-header";
+import { ModeSwitcher } from "@/components/dashboard/mode-switcher";
+import { hasModeChoice } from "@/lib/hooks/use-dashboard-mode";
 
 export default function AccountPage() {
   const user = useAuthStore((s) => s.user);
   // Under impersonation the token belongs to someone else, so this form would
   // change *their* password — and the admin doesn't know the current one anyway.
   const impersonating = useAuthStore((s) => s.impersonating);
+  const hasBothHats = hasModeChoice(user ?? null);
 
   const {
     register,
@@ -185,6 +188,29 @@ export default function AccountPage() {
             </dl>
           </CardContent>
         </Card>
+
+        {/* The mode switcher's home, moved off the dashboard header: there it
+            sat beside the logo on every page and was easy to hit by accident,
+            which navigates away *and* rewrites `default_mode` — so one misclick
+            also changed where the next login lands. Only 3% of accounts hold
+            both hats, so for almost everyone it was a permanent control for
+            something they never do. It renders nothing for an account with one
+            surface (super admin, crew), hence the card around it rather than
+            inside it: an empty card is worse than no card.
+            lg:col-start-2 keeps it under Profil instead of letting it slot back
+            beside the password form, which is twice its height. */}
+        {hasBothHats && (
+          <Card className="h-fit lg:col-start-2">
+            <SectionHeader
+              icon={ArrowLeftRight}
+              title="Mode dashboard"
+              description="Pilih area yang dibuka saat kamu masuk."
+            />
+            <CardContent>
+              <ModeSwitcher fullWidth />
+            </CardContent>
+          </Card>
+        )}
       </div>
     </>
   );

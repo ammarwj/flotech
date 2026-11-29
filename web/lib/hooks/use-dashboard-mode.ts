@@ -91,6 +91,29 @@ export function hasOperatorAccess(user: {
 }
 
 /**
+ * Apakah akun ini benar-benar punya dua topi untuk dipertukarkan.
+ *
+ * False untuk super admin dan untuk petugas murni — keduanya satu permukaan,
+ * dan `ModeSwitcher` sudah merender label polos alih-alih tombol untuk mereka.
+ * Satu-satunya penjawab, supaya pembungkus di `/account` tidak bisa
+ * menggambar kartu di atas switcher yang merender nol tombol: kartu kosong
+ * lebih buruk daripada tidak ada kartu.
+ *
+ * Sengaja **tidak** menanyakan `account_types`. Topi peserta boleh kosong
+ * sampai orangnya mendaftar pertama kali, dan justru saat itulah dia butuh
+ * jalan ke sana — menyembunyikannya sampai dia punya tim adalah pintu yang
+ * baru muncul setelah tidak diperlukan lagi.
+ */
+export function hasModeChoice(user: {
+  role?: string | null;
+  officiating?: readonly unknown[] | null;
+  account_types?: readonly unknown[] | null;
+} | null): boolean {
+  if (!user || user.role === "super_admin") return false;
+  return !isCrewOnly(user);
+}
+
+/**
  * Mode yang seharusnya dibukakan untuk sebuah akun — sumber tunggal untuk
  * halaman pendaratannya (`MODE_HOME`) **dan** kalimat yang menyebutkannya
  * (`MODE_LABEL`).

@@ -6,9 +6,10 @@ import { AuthGate } from "@/components/auth/auth-gate";
 import { ImpersonationBanner } from "@/components/auth/impersonation-banner";
 import { SidebarNav, MobileTabBar } from "@/components/dashboard/sidebar-nav";
 import { SidebarCollapseToggle } from "@/components/dashboard/sidebar-collapse-toggle";
+import { SidebarUser } from "@/components/dashboard/sidebar-user";
+import { PersonaBadge } from "@/components/dashboard/persona-badge";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { MobileMenu } from "@/components/dashboard/mobile-menu";
-import { ModeSwitcher } from "@/components/dashboard/mode-switcher";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggleButton } from "@/components/shared/theme-toggle-button";
 import { useSidebarCollapsed } from "@/lib/hooks/use-sidebar-collapsed";
@@ -45,13 +46,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="sidebar-scroll mt-6 flex-1 overflow-y-auto">
           <SidebarNav collapsed={collapsed} />
         </div>
+        {/* Who is signed in, directly above the fold toggle: it moved out of
+            the header, where a long email shared a row with the page title. */}
+        <div className="mt-4 border-t border-border pt-3">
+          <SidebarUser collapsed={collapsed} />
+        </div>
         {/* Bottom-left, always reachable regardless of fold state — the one
             control that gets you back out of the icon rail. Centred only
             when collapsed: the button itself shrinks to an icon-sized
             square then (`w-9` in SidebarCollapseToggle), and without this
             wrapper centering it it's left-aligned in the full-width row
             like every other state of this div. */}
-        <div className={cn("mt-4 border-t border-border pt-3", collapsed && "flex justify-center")}>
+        <div className={cn("mt-1", collapsed && "flex justify-center")}>
           <SidebarCollapseToggle collapsed={collapsed} />
         </div>
       </aside>
@@ -63,11 +69,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="md:hidden">
             <Logo />
           </div>
-          {/* Every control below folds into MobileMenu under `md`: at 375px the
-              logo, the switcher and these two need ~490px of a 335px header. */}
-          <div className="hidden md:block">
-            <ModeSwitcher />
-          </div>
+          {/* The mode switcher used to sit here, beside the logo on every
+              page. It was easy to hit by accident, and switching also rewrites
+              `default_mode`, so a stray click changed where the next login
+              lands too. It lives on /account now — a deliberate place for a
+              setting only ~3% of accounts ever change. What stays in its place
+              is the half that was worth keeping: a label saying which hat is
+              on, which the switcher only answered as a side effect. */}
+          <PersonaBadge />
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden items-center gap-3 md:flex">
               <ThemeToggleButton />

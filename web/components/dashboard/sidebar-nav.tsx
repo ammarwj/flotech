@@ -286,8 +286,39 @@ export function navItems(sections: NavSection[]): NavItem[] {
   return sections.flatMap((section) => section.items);
 }
 
-/** Pick the navigation set for the signed-in user's role and current mode. */
-function useNav(): NavSection[] {
+/**
+ * Which hat this session is wearing right now — the one question that decides
+ * both the menu and the badge that names it.
+ *
+ * Derived, never stored, and answered in one place on purpose: the badge says
+ * who you are *as the app currently treats you*, so if it read its own copy of
+ * these rules it could name "Organizer" over the operator menu. The surfaces
+ * that disagree are the ones nobody notices until support gets a screenshot.
+ */
+export type DashboardPersona =
+  | "super_admin"
+  | "organizer"
+  | "operator"
+  | "participant"
+  | "officiating";
+
+export const PERSONA_LABEL: Record<DashboardPersona, string> = {
+  super_admin: "Super Admin",
+  organizer: "Organizer",
+  operator: "Operator Event",
+  participant: "Peserta",
+  officiating: "Petugas",
+};
+
+const PERSONA_NAV: Record<DashboardPersona, NavSection[]> = {
+  super_admin: ADMIN_NAV,
+  organizer: ORGANIZER_NAV,
+  operator: OPERATOR_ONLY_NAV,
+  participant: PARTICIPANT_NAV,
+  officiating: OFFICIATING_NAV,
+};
+
+export function usePersona(): DashboardPersona {
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
   const role = user?.role;
@@ -296,15 +327,15 @@ function useNav(): NavSection[] {
   // Read off the path, ahead of `mode`, because /admin belongs to no mode — so
   // `mode` here is whichever hat the account last wore, and a super_admin who
   // dipped into /officiating would get the crew menu on every platform page.
-  if (pathname.startsWith("/admin")) return ADMIN_NAV;
+  if (pathname.startsWith("/admin")) return "super_admin";
 
   // Before the role check, unlike the other two branches: a super_admin standing
   // on that surface wants the menu that belongs to the page, not the platform
   // menu with no way back to the fixtures. It now also covers a crew account on
   // /account, which belongs to no mode either and used to fall through to the
   // organizer menu it has no access to.
-  if (mode === "officiating") return OFFICIATING_NAV;
-  if (role === "super_admin") return ADMIN_NAV;
+  if (mode === "officiating") return "officiating";
+  if (role === "super_admin") return "super_admin";
   // Same test as `isCrewOnly()`, one hat over: an account with an actual org
   // seat (`account_types` non-empty) keeps the full organizer menu even if it
   // also holds an operator invite elsewhere — only an account with *no* org at
@@ -314,8 +345,13 @@ function useNav(): NavSection[] {
     mode === "organizer" &&
     hasOperatorAccess(user ?? {}) &&
     (user?.account_types?.length ?? 0) === 0;
-  if (isOperatorOnly) return OPERATOR_ONLY_NAV;
-  return mode === "participant" ? PARTICIPANT_NAV : ORGANIZER_NAV;
+  if (isOperatorOnly) return "operator";
+  return mode === "participant" ? "participant" : "organizer";
+}
+
+/** Pick the navigation set for the signed-in user's role and current mode. */
+function useNav(): NavSection[] {
+  return PERSONA_NAV[usePersona()];
 }
 
 function isActive(pathname: string, href: string) {
