@@ -1486,6 +1486,21 @@ img { max-width: 100%; display: block; }
 .pill-strip { scrollbar-width: none; }
 .pill-strip::-webkit-scrollbar { display: none; }
 
+/* Sidebar nav scroll area. The admin menu alone is long enough to need the
+   scrollbar — thin rather than gone, since unlike the pill strip above this
+   one is a real vertical list a mouse user reaches for. Firefox's `thin`
+   keyword and a slim WebKit thumb are what keep it from reading as the fat
+   default bar the default scrollbar renders at ~15px wide against an aside
+   that is itself only 260px (or 88px collapsed). */
+.sidebar-scroll { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
 /* ============================================================
    Sanitised rich text (.rich-prose) — every surface that renders
    HTML out of RichTextEditor wears this one class: the blog

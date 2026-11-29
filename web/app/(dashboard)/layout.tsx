@@ -42,12 +42,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className={cn("py-2", collapsed ? "flex justify-center" : "px-2")}>
           <Logo compact={collapsed} />
         </div>
-        <div className="mt-6 flex-1 overflow-y-auto">
+        <div className="sidebar-scroll mt-6 flex-1 overflow-y-auto">
           <SidebarNav collapsed={collapsed} />
         </div>
         {/* Bottom-left, always reachable regardless of fold state — the one
-            control that gets you back out of the icon rail. */}
-        <div className="mt-4 border-t border-border pt-3">
+            control that gets you back out of the icon rail. Centred only
+            when collapsed: the button itself shrinks to an icon-sized
+            square then (`w-9` in SidebarCollapseToggle), and without this
+            wrapper centering it it's left-aligned in the full-width row
+            like every other state of this div. */}
+        <div className={cn("mt-4 border-t border-border pt-3", collapsed && "flex justify-center")}>
           <SidebarCollapseToggle collapsed={collapsed} />
         </div>
       </aside>

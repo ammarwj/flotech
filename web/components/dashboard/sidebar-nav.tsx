@@ -499,7 +499,18 @@ function NavGroup({
   }, [hydrated, holdsActive, id, reset]);
 
   return (
-    <div className="mt-4 first:mt-0">
+    <div
+      className={cn(
+        "mt-4 first:mt-0",
+        // Collapsed, the heading text is gone (no room for it — see `open`
+        // above), so the groups would otherwise run together into one
+        // unbroken column of icons. A hairline rule between them stands in
+        // for the heading as the thing that says "new group starts here" —
+        // `first:` drops it off the very first group, which has nothing
+        // above it to separate from.
+        collapsed && "border-t border-border pt-4 first:border-t-0 first:pt-0"
+      )}
+    >
       {!collapsed && (
         <button
           type="button"
