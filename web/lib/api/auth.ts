@@ -56,6 +56,25 @@ export interface ChangePasswordPayload {
  * out and reports how many — this session's token stays valid, so there is
  * nothing to re-store here.
  */
+/**
+ * Edit the signed-in user's own name and phone.
+ *
+ * Email is not in the payload and the API refuses it: it is the login itself
+ * and the key invites are matched on, so changing it needs a verification
+ * flow rather than a text field.
+ *
+ * The response is the full `me()` shape, so the caller can restash it — a
+ * narrower one would drop `operating`/`account_types` and the shell would
+ * re-read the account as having no events.
+ */
+export async function updateProfile(payload: {
+  full_name: string;
+  phone: string;
+}): Promise<AuthUser> {
+  const { data } = await apiClient.patch<ApiEnvelope<AuthUser>>("/auth/profile", payload);
+  return data.data;
+}
+
 export async function changePassword(
   payload: ChangePasswordPayload
 ): Promise<{ message: string; revoked: number }> {

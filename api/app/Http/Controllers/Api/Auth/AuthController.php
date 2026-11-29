@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\UpdatePreferencesRequest;
+use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Notifications\VerifyEmailNotification;
@@ -159,6 +160,38 @@ class AuthController extends Controller
         $user->update(['default_mode' => $request->string('default_mode')]);
 
         return ApiResponse::success(new UserResource($user), 'Preferensi disimpan');
+    }
+
+    /**
+     * Edit my own name and phone.
+     *
+     * The two columns are named here rather than handing `validated()` to
+     * `update()`: `$fillable` also carries `email`, `role` and `is_verified`,
+     * so a rule loosened by accident in the request would be a privilege
+     * escalation rather than a validation bug. Email is not editable at all —
+     * it is the login and the key every invite is matched on, so it needs a
+     * verification flow of its own.
+     *
+     * Returns the same payload `me()` does, because the client restashes the
+     * user it gets back: a response built from the bare model would drop
+     * `operating` and `account_types` (both `whenLoaded`/`when`) and the shell
+     * would read the saved account as one with no events — the bug that sent
+     * event operators to /onboarding.
+     */
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = auth('api')->user();
+
+        $user->update([
+            'full_name' => $request->string('full_name'),
+            'phone' => $request->string('phone'),
+        ]);
+
+        return ApiResponse::success(
+            new UserResource($this->withAuth($user->fresh())),
+            'Profil diperbarui',
+        );
     }
 
     /**

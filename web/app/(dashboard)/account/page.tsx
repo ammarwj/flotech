@@ -1,21 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { ArrowLeftRight, BadgeCheck, KeyRound, ShieldAlert, UserRound } from "lucide-react";
 
-import { changePassword } from "@/lib/api/auth";
+import { changePassword, updateProfile } from "@/lib/api/auth";
 import {
   passwordFields as fields,
   passwordSchema as schema,
   type PasswordFormValues as FormValues,
 } from "@/lib/password";
-import { parseApiError } from "@/lib/api/errors";
+import { parseApiError, type FieldErrors } from "@/lib/api/errors";
 import { useAuthStore } from "@/stores/auth-store";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui/field-error";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PageHeader } from "@/components/shared/page-header";
@@ -29,6 +32,48 @@ export default function AccountPage() {
   // change *their* password — and the admin doesn't know the current one anyway.
   const impersonating = useAuthStore((s) => s.impersonating);
   const hasBothHats = hasModeChoice(user ?? null);
+  const setAuth = useAuthStore((s) => s.setAuth);
+  const accessToken = useAuthStore((s) => s.accessToken);
+
+  // `null` until something is typed, then the draft — so the stored user is
+  // the source until the moment it stops being. `user` lands a tick after the
+  // token (AuthGate), and an effect that copied it into state would both fight
+  // that arrival and clobber half-typed input on every store write; this reads
+  // through instead, which is also why ProfileCard needs no remount key.
+  const [draft, setDraft] = useState<{ full_name: string; phone: string } | null>(null);
+  const [profileErrors, setProfileErrors] = useState<FieldErrors>({});
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const profile = draft ?? { full_name: user?.full_name ?? "", phone: user?.phone ?? "" };
+  const setProfile = (next: (p: { full_name: string; phone: string }) => typeof profile) =>
+    setDraft(next(profile));
+
+  const profileChanged =
+    profile.full_name !== (user?.full_name ?? "") || profile.phone !== (user?.phone ?? "");
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileErrors({});
+    setSavingProfile(true);
+    try {
+      const updated = await updateProfile(profile);
+      // Restash: the header badge, the sidebar block and every `dashboardModeFor`
+      // read come off this object, so a save that only hit the server would
+      // leave the old name on screen until the next reload.
+      if (accessToken) setAuth(accessToken, updated);
+      // Hand the fields back to the store now that it holds what was saved;
+      // keeping the draft would leave `profileChanged` true against values
+      // that now match, re-arming the button over nothing to save.
+      setDraft(null);
+      toast.success("Profil diperbarui");
+    } catch (err) {
+      const parsed = parseApiError(err, "Gagal menyimpan profil");
+      setProfileErrors(parsed.fieldErrors);
+      if (Object.keys(parsed.fieldErrors).length === 0) toast.error(parsed.message);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const {
     register,
@@ -156,25 +201,43 @@ export default function AccountPage() {
           <SectionHeader
             icon={UserRound}
             title="Profil"
-            description="Identitas akun yang dipakai untuk masuk."
+            description="Nama yang muncul di dashboard dan nomor yang bisa dihubungi."
           />
           <CardContent>
-            <dl className="grid gap-3 text-sm">
-              <div>
-                <dt className="text-xs text-muted-foreground">Nama</dt>
-                <dd className="font-medium">{user?.full_name || "—"}</dd>
+            <form onSubmit={saveProfile} className="grid gap-4">
+              <div className="grid gap-1.5">
+                <Label htmlFor="full_name">Nama</Label>
+                <Input
+                  id="full_name"
+                  value={profile.full_name}
+                  onChange={(e) => setProfile((p) => ({ ...p, full_name: e.target.value }))}
+                  aria-invalid={!!profileErrors.full_name}
+                  autoComplete="name"
+                />
+                <FieldError message={profileErrors.full_name} />
               </div>
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">Email</dt>
-                <dd className="truncate font-medium">{user?.email}</dd>
+
+              <div className="grid gap-1.5">
+                <Label htmlFor="phone">No. HP</Label>
+                <Input
+                  id="phone"
+                  value={profile.phone}
+                  onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))}
+                  aria-invalid={!!profileErrors.phone}
+                  autoComplete="tel"
+                  inputMode="tel"
+                />
+                <FieldError message={profileErrors.phone} />
               </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">No. HP</dt>
-                <dd className="font-medium">{user?.phone || "—"}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Status</dt>
-                <dd className="mt-1">
+
+              {/* Read-only, and said rather than left to be discovered: the
+                  address is the login and the key every invite is matched on,
+                  so the API refuses to change it here. A disabled input would
+                  look like a field that might one day accept a keystroke. */}
+              <div className="grid gap-1.5">
+                <span className="text-sm font-medium">Email</span>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="min-w-0 truncate text-sm">{user?.email}</span>
                   {user?.is_verified ? (
                     <Badge variant="success">
                       <BadgeCheck className="h-3 w-3" />
@@ -183,9 +246,17 @@ export default function AccountPage() {
                   ) : (
                     <Badge variant="warning">Belum verifikasi</Badge>
                   )}
-                </dd>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Email dipakai untuk masuk dan mencocokkan undangan, jadi tidak bisa diubah
+                  sendiri. Hubungi admin kalau perlu diganti.
+                </p>
               </div>
-            </dl>
+
+              <Button type="submit" disabled={savingProfile || !profileChanged}>
+                {savingProfile ? "Menyimpan…" : "Simpan profil"}
+              </Button>
+            </form>
           </CardContent>
         </Card>
 

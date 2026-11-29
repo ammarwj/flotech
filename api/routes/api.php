@@ -181,6 +181,10 @@ Route::prefix('v1')->group(function () {
 
         Route::middleware('auth:api')->group(function () {
             Route::get('me', [AuthController::class, 'me']);
+            // Edit my own name and phone. Email is deliberately not editable:
+            // it is the login and the key invites are matched on, so it needs
+            // a verification flow rather than a text field.
+            Route::patch('profile', [AuthController::class, 'updateProfile']);
             Route::patch('preferences', [AuthController::class, 'updatePreferences']);
             Route::post('logout', [AuthController::class, 'logout']);
             Route::post('email/resend', [EmailVerificationController::class, 'resend']);
