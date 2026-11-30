@@ -36,44 +36,52 @@ export function AccountIdentity() {
 
   return (
     <div className="mb-6 rounded-xl border border-border bg-[var(--tint)] p-5 sm:p-6">
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex items-center gap-4">
         <span
           aria-hidden="true"
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[var(--brand-600)] text-lg font-semibold text-white sm:h-16 sm:w-16 sm:text-xl"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--brand-600)] text-base font-semibold text-white sm:h-16 sm:w-16 sm:text-xl"
         >
           {initials(name)}
         </span>
 
         <div className="min-w-0 flex-1">
+          {/* `break-words`, not `truncate`: this is the one line on the page
+              that names the person, and an ellipsis in the middle of their own
+              name reads as data that failed to load. A long name wraps to two
+              lines instead — there is room for it, now that the badge is not
+              competing for the same row on a phone. */}
           <h2
-            className="truncate text-xl font-bold tracking-tight sm:text-2xl"
+            className="text-lg font-bold leading-tight tracking-tight break-words sm:text-2xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {user.full_name || "Belum ada nama"}
           </h2>
-          {/* The address and whether it is confirmed, on one line: they are one
-              fact, and the badge below a form field is where this used to live
-              — far from the identity it describes. */}
-          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="min-w-0 truncate text-sm text-[var(--text-2)]">{user.email}</span>
-            {user.is_verified ? (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--success)]">
-                <BadgeCheck className="h-3.5 w-3.5" />
-                Terverifikasi
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--warning)]">
-                <ShieldAlert className="h-3.5 w-3.5" />
-                Belum verifikasi
-              </span>
-            )}
-          </div>
+          {/* Its own line, and it may wrap: at 375px the address alone fills
+              the column, so sharing a row with the verification state left
+              both truncated to nothing useful. */}
+          <p className="mt-0.5 text-sm break-all text-[var(--text-2)]">{user.email}</p>
         </div>
+      </div>
 
+      {/* Below the row on a phone, where there is width for both; inline from
+          `sm` up. The two read as one strip either way — what the account is,
+          and what it is signed in as. */}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mt-4">
+        {user.is_verified ? (
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--success)]">
+            <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
+            Email terverifikasi
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--warning)]">
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+            Email belum diverifikasi
+          </span>
+        )}
         {/* Same answer the header badge gives, from the same `usePersona()` —
             useful here because this page belongs to no mode, so the sidebar
             beside it is whichever hat was last worn. */}
-        <span className="shrink-0 rounded-full bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--text-2)]">
+        <span className="rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-2)]">
           {PERSONA_LABEL[persona]}
         </span>
       </div>
