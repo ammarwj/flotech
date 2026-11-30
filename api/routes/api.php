@@ -321,6 +321,11 @@ Route::prefix('v1')->group(function () {
     // button) before anyone is signed in. The token is the only credential;
     // accepting it below is what actually proves the account.
     Route::get('invites/{token}', [EventOperatorInviteController::class, 'show']);
+    // Set the password on a freshly provisioned invite account and accept in
+    // the same request. Unauthenticated like password reset, and for the same
+    // reason: the token was mailed to the invited address, so holding it is
+    // the proof. Refused once that account has a password of its own.
+    Route::post('invites/{token}/claim', [EventOperatorInviteController::class, 'claim']);
 
     // Presigned upload URL (used by the public registration form too).
     Route::post('uploads/sign', [UploadController::class, 'sign']);

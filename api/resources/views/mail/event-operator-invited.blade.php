@@ -15,25 +15,24 @@ kamu untuk membantu mengelola event **{{ $event->name }}** di flo-event.
 @endcomponent
 
 @if ($withPassword)
-Akun untuk masuk sudah dibuatkan dengan password sementara di bawah ini.
-
-@component('mail::panel')
-**Email:** {{ $invite->email }}
-**Password sementara:** {{ $password }}
-@endcomponent
-
-Password di atas hanya untuk masuk pertama kali. Begitu kamu masuk, sistem akan
-langsung meminta kamu menggantinya — sampai diganti, tidak ada halaman lain
-yang bisa dibuka. Jangan pakai ulang password ini di tempat lain.
-@else
-Kamu sudah punya akun dengan email ini — masuk dengan password yang sudah kamu
-pakai selama ini, lalu klik tombol di bawah untuk menerima undangannya.
-@endif
+Buka tautan di bawah untuk membuat password-mu. Begitu tersimpan, kamu langsung
+masuk ke event ini — tidak ada langkah lain.
 
 @component('mail::button', ['url' => $url])
-Lihat Undangan
+Buat Password & Mulai
 @endcomponent
 
+Akunmu memakai alamat **{{ $invite->email }}**.
+@else
+Kamu sudah punya akun dengan email ini. Buka tautan di bawah, masuk seperti
+biasa, dan undangannya langsung diterima.
+
+@component('mail::button', ['url' => $url])
+Buka Undangan
+@endcomponent
+@endif
+
 Tautan ini berlaku selama 7 hari sejak dikirim. Kalau sudah kedaluwarsa, minta
-penyelenggara mengirim ulang undangannya.
+penyelenggara mengirim ulang undangannya. Jangan teruskan email ini — tautannya
+memberi akses ke event di atas.
 @endcomponent

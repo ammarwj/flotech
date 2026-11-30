@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ClaimInviteRequest;
 use App\Http\Resources\EventOperatorInviteResource;
 use App\Models\EventOperatorInvite;
+use App\Models\User;
+use App\Services\AuthService;
 use App\Services\EventOperatorService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * The public/auth half of the invite flow — everything that happens OUTSIDE
@@ -23,7 +28,10 @@ use Illuminate\Http\Request;
  */
 class EventOperatorInviteController extends Controller
 {
-    public function __construct(protected EventOperatorService $operators) {}
+    public function __construct(
+        protected EventOperatorService $operators,
+        protected AuthService $auth,
+    ) {}
 
     public function show(Request $request, string $token): JsonResponse
     {
@@ -48,7 +56,104 @@ class EventOperatorInviteController extends Controller
                 'name' => $invite->event->organization->name,
             ],
             'usable' => $invite->isUsable(),
+            // Which of the two doors this link opens: a password form for an
+            // address whose account `invite()` provisioned and nobody has
+            // claimed yet, or a sign-in prompt for someone who already had
+            // one. Derived here rather than guessed by the client, which has
+            // no way to ask without an endpoint that leaks whether an address
+            // is registered.
+            //
+            // Narrow on purpose: it reports `must_change_password`, not "a
+            // user exists". For an address that was already in use the answer
+            // is false either way, so this never tells an anonymous visitor
+            // whether someone has an account here — only whether THIS invite
+            // still has an unclaimed login waiting behind it.
+            'needs_password' => $invite->isUsable() && User::query()
+                ->whereRaw('LOWER(email) = ?', [strtolower($invite->email)])
+                ->where('must_change_password', true)
+                ->exists(),
+            'email' => $invite->email,
         ]);
+    }
+
+    /**
+     * Set the password on a provisioned invite account and accept in one go.
+     *
+     * This is three of the old flow's steps collapsed into one: sign in with
+     * the shared default, change it, then press "Terima". None of them asked a
+     * question the others had not already answered — logging in with
+     * `welcomefloevent1` proved only that you could read the mail carrying it,
+     * which is what holding this token proves, and the accept button then
+     * re-checked that the signed-in address matched the invited one.
+     *
+     * Unauthenticated, like `show()` and like password reset, and for the same
+     * reason: the token IS the credential. It is refused unless the account is
+     * still unclaimed (`must_change_password`), so a leaked link cannot
+     * overwrite the password of someone who already set one — that case goes
+     * through the sign-in door instead.
+     *
+     * Returns a session, so the browser lands in the dashboard already signed
+     * in rather than being sent back to a login form with a password it typed
+     * ten seconds ago.
+     */
+    public function claim(ClaimInviteRequest $request, string $token): JsonResponse
+    {
+        $invite = EventOperatorInvite::query()->where('token', $token)->first();
+
+        if (! $invite) {
+            return ApiResponse::error('Undangan tidak ditemukan.', null, 404);
+        }
+
+        if (! $invite->isUsable()) {
+            return ApiResponse::error('Undangan ini sudah tidak berlaku atau sudah kedaluwarsa.', null, 422);
+        }
+
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [strtolower($invite->email)])
+            ->first();
+
+        // No row, or one whose owner has already chosen a password: either way
+        // this door is closed. The second case is the account-takeover guard —
+        // without it, anyone holding an old invite link could reset the
+        // password of an established account.
+        if (! $user || ! $user->must_change_password) {
+            return ApiResponse::error(
+                'Undangan ini butuh kamu masuk dulu dengan akun yang sudah ada.',
+                null,
+                409,
+            );
+        }
+
+        $user->forceFill([
+            'password' => $request->string('password'),
+            'must_change_password' => false,
+            // Mirrors updatePassword(): whatever was minted against the shared
+            // default stops working the moment a real one is set.
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        $this->operators->accept($invite, $user);
+
+        $tokens = $this->auth->issueTokens($user, $request);
+
+        return ApiResponse::success([
+            'access_token' => $tokens['access_token'],
+            'token_type' => 'bearer',
+            'expires_in' => $tokens['expires_in'],
+            'event_id' => $invite->event_id,
+        ], 'Selamat datang')->withCookie(
+            cookie(
+                name: AuthController::REFRESH_COOKIE,
+                value: $tokens['refresh_token'],
+                minutes: AuthService::REFRESH_TTL_DAYS * 24 * 60,
+                path: '/',
+                domain: config('session.domain'),
+                secure: app()->environment('production'),
+                httpOnly: true,
+                raw: false,
+                sameSite: 'lax',
+            )
+        );
     }
 
     public function accept(Request $request, string $token): JsonResponse

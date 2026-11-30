@@ -3668,6 +3668,17 @@ export interface EventOperatorInvitePreview {
     name: string;
   };
   usable: boolean;
+  /**
+   * True when this invite still has an unclaimed login behind it — the account
+   * was provisioned by `invite()` and nobody has set a password on it yet. The
+   * page shows a "create your password" form for that case and a sign-in
+   * prompt otherwise.
+   *
+   * Reports `must_change_password`, not "a user exists", so it never tells an
+   * anonymous visitor whether an address is registered here.
+   */
+  needs_password: boolean;
+  email: string;
 }
 
 /** One row of `GET my-operator-events` — events this account operates. */

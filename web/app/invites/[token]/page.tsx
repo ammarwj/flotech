@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -8,9 +8,9 @@ import { AxiosError } from "axios";
 import { CheckCircle2, LogIn, Mail, UserX } from "lucide-react";
 import { toast } from "sonner";
 
-import { acceptInvite, getInvitePreview } from "@/lib/api/event-operators";
+import { acceptInvite, claimInvite, getInvitePreview } from "@/lib/api/event-operators";
 import { me } from "@/lib/api/auth";
-import { parseApiError } from "@/lib/api/errors";
+import { parseApiError, type FieldErrors } from "@/lib/api/errors";
 import {
   OPERATOR_CATEGORY_LABELS,
   grantedCategories,
@@ -20,6 +20,9 @@ import { useLogout } from "@/lib/hooks/use-logout";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { FieldError } from "@/components/ui/field-error";
+import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -38,6 +41,7 @@ export default function InvitePage() {
   const user = useAuthStore((s) => s.user);
   const accessToken = useAuthStore((s) => s.accessToken);
   const setAuth = useAuthStore((s) => s.setAuth);
+  const setAccessToken = useAuthStore((s) => s.setAccessToken);
   const { logout, pending: loggingOut } = useLogout();
 
   const previewQuery = useQuery({
@@ -45,6 +49,37 @@ export default function InvitePage() {
     queryFn: () => getInvitePreview(token),
     retry: false,
   });
+
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [claimErrors, setClaimErrors] = useState<FieldErrors>({});
+
+  const claim = useMutation({
+    mutationFn: () =>
+      claimInvite(token, { password, password_confirmation: confirmation }),
+    onSuccess: async ({ access_token, event_id }) => {
+      // The response already carries a session, so there is no login round
+      // trip: stash it, pull the profile it belongs to, and go. `me()` is what
+      // fills in `operating` — without it the organizer shell would read this
+      // brand-new operator as an account with no events and bounce them to
+      // /onboarding.
+      setAccessToken(access_token);
+      setAuth(access_token, await me());
+      toast.success("Selamat datang");
+      router.replace(`/organizer/events/${event_id}/schedule`);
+    },
+    onError: (err) => {
+      const parsed = parseApiError(err, "Gagal menyiapkan akun.");
+      setClaimErrors(parsed.fieldErrors);
+      if (Object.keys(parsed.fieldErrors).length === 0) toast.error(parsed.message);
+    },
+  });
+
+  const onClaim = (e: React.FormEvent) => {
+    e.preventDefault();
+    setClaimErrors({});
+    claim.mutate();
+  };
 
   const accept = useMutation({
     mutationFn: () => acceptInvite(token),
@@ -67,6 +102,20 @@ export default function InvitePage() {
     },
     onError: (err) => toast.error(parseApiError(err, "Gagal menerima undangan.").message),
   });
+
+  // Signing in with the invited address IS the proof the accept button used to
+  // ask for — `EventOperatorService::accept()` checks nothing else. So once
+  // both facts are on hand, take it; `mutate` is a no-op while one is already
+  // in flight because `isPending` guards it.
+  const preview = previewQuery.data;
+  const matchesInvite =
+    !!user && !!preview && user.email.toLowerCase() === preview.invite.email.toLowerCase();
+
+  useEffect(() => {
+    if (isAuthenticated && matchesInvite && preview?.usable && accept.isIdle) {
+      accept.mutate();
+    }
+  }, [isAuthenticated, matchesInvite, preview?.usable, accept]);
 
   if (previewQuery.isLoading || !ready) {
     return (
@@ -95,7 +144,11 @@ export default function InvitePage() {
     );
   }
 
-  const preview = previewQuery.data!;
+  // Narrows `preview` for everything below. The loading and error branches
+  // above already cover how it can be absent, so this is the type system
+  // catching up rather than a fourth state.
+  if (!preview) return null;
+
   const { invite, event, organization } = preview;
 
   if (!preview.usable) {
@@ -150,15 +203,56 @@ export default function InvitePage() {
       </div>
 
       <div className="mt-6 grid gap-3">
-        {!isAuthenticated && (
-          // No "Daftar" button here on purpose: invite() always provisions an
-          // account for this address (new or pre-existing) before this mail
-          // goes out, so there is never a "not registered yet" case to send
-          // them through /register for — see EventOperatorService::invite().
+        {/* The whole flow for a brand-new operator: one password, and they are
+            in. It used to be sign in with a shared default, change it, then
+            press "Terima" — three steps, none of which asked anything the
+            others had not. Holding this link already proves the inbox. */}
+        {!isAuthenticated && preview.needs_password && (
+          <form onSubmit={onClaim} className="grid gap-4 text-left">
+            <div className="grid gap-1.5">
+              <Label htmlFor="password">Buat password</Label>
+              <PasswordInput
+                id="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-invalid={!!claimErrors.password}
+              />
+              {claimErrors.password ? (
+                <FieldError message={claimErrors.password} />
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Minimal 8 karakter, mengandung huruf dan angka.
+                </p>
+              )}
+            </div>
+
+            <div className="grid gap-1.5">
+              <Label htmlFor="password_confirmation">Ulangi password</Label>
+              <PasswordInput
+                id="password_confirmation"
+                autoComplete="new-password"
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+                aria-invalid={!!claimErrors.password_confirmation}
+              />
+              <FieldError message={claimErrors.password_confirmation} />
+            </div>
+
+            <Button type="submit" size="lg" disabled={claim.isPending}>
+              {claim.isPending ? "Menyiapkan…" : "Simpan & mulai kelola"}
+            </Button>
+          </form>
+        )}
+
+        {/* The address already belongs to someone with a password of their
+            own, so the password form above would be an account takeover. They
+            sign in as usual; the effect below accepts on arrival. */}
+        {!isAuthenticated && !preview.needs_password && (
           <Button asChild size="lg">
             <Link href={`/login?next=${encodeURIComponent(next)}`}>
               <LogIn className="h-4 w-4" />
-              Masuk
+              Masuk untuk menerima
             </Link>
           </Button>
         )}
@@ -175,11 +269,15 @@ export default function InvitePage() {
           </div>
         )}
 
+        {/* Signed in as the invited address: accepted automatically by the
+            effect above, so this is a progress line, not a button. Pressing
+            "Terima" only re-stated what signing in with this address had
+            already established. */}
         {isAuthenticated && user && user.email.toLowerCase() === invite.email.toLowerCase() && (
-          <Button size="lg" onClick={() => accept.mutate()} disabled={accept.isPending}>
-            <CheckCircle2 className="h-4 w-4" />
-            {accept.isPending ? "Memproses…" : "Terima Undangan"}
-          </Button>
+          <p className="inline-flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <CheckCircle2 className="h-4 w-4 text-[var(--success)]" />
+            Menyiapkan akses…
+          </p>
         )}
       </div>
     </Shell>

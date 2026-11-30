@@ -79,6 +79,25 @@ export async function getInvitePreview(token: string): Promise<EventOperatorInvi
   return data.data;
 }
 
+/**
+ * Set the password on a freshly provisioned invite account and accept in one
+ * request, returning a session — so the browser lands in the dashboard signed
+ * in rather than back at a login form.
+ *
+ * Unauthenticated, like password reset: the token mailed to the invited
+ * address is the proof. The API refuses it once that account has a password
+ * of its own, which is the case `needs_password: false` describes.
+ */
+export async function claimInvite(
+  token: string,
+  payload: { password: string; password_confirmation: string }
+): Promise<{ access_token: string; event_id: string }> {
+  const { data } = await apiClient.post<
+    ApiEnvelope<{ access_token: string; event_id: string }>
+  >(`/invites/${token}/claim`, payload);
+  return data.data;
+}
+
 /** `auth:api` — accepting is the proof-of-email step. */
 export async function acceptInvite(token: string): Promise<{ event_id: string }> {
   const { data } = await apiClient.post<ApiEnvelope<{ event_id: string }>>(
