@@ -36,15 +36,7 @@ import { CategoryTransferPanel } from "@/components/race/category-transfer-panel
 import { RefundRequestPanel } from "@/components/payment/refund-request-panel";
 import { useRaceEntryActions } from "@/lib/hooks/use-race-entry-actions";
 import type { RaceEntry } from "@/types/api";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
+import { initials } from "@/lib/name";
 
 function fmtDate(d: string | null | undefined) {
   if (!d) return null;

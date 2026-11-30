@@ -5,15 +5,7 @@ import { crestGradient } from "@/lib/bracket";
 import { disciplineStatDefs } from "@/lib/scoring";
 import { useCatalog } from "@/lib/hooks/use-catalog";
 import type { DisciplineRules, DisciplineTally, SportDef } from "@/types/api";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
+import { initials } from "@/lib/name";
 
 /**
  * Everyone who has been booked in this category, and where that leaves them:

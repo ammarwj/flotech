@@ -9,15 +9,7 @@ import { ExportButtons } from "@/components/event/export-buttons";
 import { crestGradient } from "@/lib/bracket";
 import { cn } from "@/lib/utils";
 import type { Leaderboard } from "@/types/api";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
+import { initials } from "@/lib/name";
 
 /**
  * Sport-aware player leaderboard with dynamic stat columns.

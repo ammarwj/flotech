@@ -11,17 +11,7 @@ import { statIcon } from "@/lib/stat-icons";
 import { participantLabel, usesSquadFields } from "@/lib/scoring";
 import type { PublicAnswer } from "@/lib/registration-form";
 import type { PublicTeam, StatColumn } from "@/types/api";
-
-/** "Ammar Wijaya" → "AW". Two words at most, so a long name still fits. */
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
+import { initials } from "@/lib/name";
 
 /** An uploaded photo, or null — a stored path that isn't a URL renders nothing. */
 function photoOf(url: string | null | undefined) {

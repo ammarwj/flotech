@@ -6,13 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { NavRowTooltip } from "@/components/dashboard/nav-row-tooltip";
-
-/** Initials for the avatar: "Ammar Wijaya" → "AW", one word → one letter. */
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
-}
+import { initials } from "@/lib/name";
 
 /**
  * Who is signed in, at the foot of the desktop sidebar, linking to /account.

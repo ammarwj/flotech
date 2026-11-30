@@ -68,15 +68,7 @@ import {
   type RegistrationFormSchema,
 } from "@/lib/registration-form";
 import type { Team, TeamDocument, TeamStatus } from "@/types/api";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
+import { initials } from "@/lib/name";
 
 const fmtDateTime = (iso: string | null) =>
   iso ? format(parseISO(iso), "d MMM yyyy, HH:mm", { locale: idLocale }) : "—";
