@@ -447,9 +447,14 @@ export interface MatchSchedulePayload {
    * docblock `MatchController::updateSchedule`).
    */
   notes?: string | null;
+  /**
+   * Tautan siaran. Pintu yang sama dengan `notes` di atasnya, dan dengan alasan
+   * yang sama — lihat docblock `MatchController::updateSchedule`.
+   */
+  stream_url?: string | null;
 }
 
-/** Update only kickoff time / venue / notes, leaving any result untouched. */
+/** Update only kickoff time / venue / notes / stream link, leaving any result untouched. */
 export async function updateMatchSchedule(
   orgId: string,
   matchId: string,

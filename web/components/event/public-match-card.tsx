@@ -8,6 +8,8 @@ import {
   wentToPenalties,
 } from "@/lib/bracket";
 import { timeOf, tzLabel } from "@/lib/match-dates";
+import { STREAM_LABEL } from "@/lib/stream";
+import { Radio } from "lucide-react";
 import { useEventTimezone } from "./event-timezone";
 import { cn } from "@/lib/utils";
 import { PublicStatusBadge } from "./public-status-badge";
@@ -145,12 +147,28 @@ export function PublicMatchCard({
   const sets = showScore && m.sets?.length ? m.sets : null;
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    // A div, not a button, and the button below covers it instead.
+    //
+    // The card used to *be* the button, which made every pixel of it open the
+    // detail dialog — including the stream line, so reaching for the link got
+    // you the dialog instead. A nested `<a>` is not the fix either: a control
+    // inside a control is invalid HTML and browsers disagree about which one
+    // fires. So the hit area becomes its own element, stretched over the card
+    // underneath everything, and the one thing that must stay clickable is
+    // lifted above it.
+    <div
       className={cn("match-card match-card--fixture", cancelled && "match-card--cancelled")}
-      aria-label={`Detail ${sideLabel(m, "home")} vs ${sideLabel(m, "away")}`}
     >
+      {/* The dialog opener: a real focusable control with its own label, drawn
+          over the whole card but beneath the stream link. Keeps the card one
+          tab stop for "see the detail" and adds a second for "watch", which is
+          also what a screen reader then announces. */}
+      <button
+        type="button"
+        onClick={onClick}
+        className="match-card-hit"
+        aria-label={`Detail ${sideLabel(m, "home")} vs ${sideLabel(m, "away")}`}
+      />
       {/* The kickoff time always stays — the status chip lives in the meta
           column so a live or cancelled fixture doesn't lose when it was due. */}
       <div className="match-time">
@@ -191,6 +209,34 @@ export function PublicMatchCard({
             must not become a nested control, however much a long note might
             want a "selengkapnya". */}
         {m.notes && <p className="match-note">{m.notes}</p>}
+        {/* Across the bottom of the teams column, not a chip in the meta strip:
+            this is the one thing on the card that offers something to do, and
+            at the far right it read as another piece of fine print beside the
+            round number.
+
+            A real link, and the only thing on the card that sits above the hit
+            area — reaching for it used to open the detail dialog instead, which
+            is the one place on this card where a click means something else.
+            `position: relative` is what lifts it; everything else stays under
+            the opener, so the rest of the card still has one meaning.
+
+            `stopPropagation` is belt-and-braces rather than the mechanism: the
+            opener is a sibling, not an ancestor, so a click here never bubbles
+            through it. It guards the day someone nests this differently. */}
+        {m.stream_url && (
+          <div className="match-stream-row">
+            <a
+              href={m.stream_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="match-stream"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Radio className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {STREAM_LABEL}
+            </a>
+          </div>
+        )}
       </div>
       <div className="match-meta">
         <PublicStatusBadge status={m.status} />
@@ -209,6 +255,6 @@ export function PublicMatchCard({
           m.venue && <small>{m.venue}</small>
         )}
       </div>
-    </button>
+    </div>
   );
 }

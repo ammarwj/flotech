@@ -133,12 +133,41 @@
   background: var(--surface); margin-bottom: 10px;
   transition: border-color 0.2s, box-shadow 0.2s;
   width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  /* Anchors `.match-card-hit` below. The card is a plain div now — see there
+     for why — and without this the overlay would stretch to the viewport. */
+  position: relative;
 }
+/* The "open the detail dialog" control, covering the whole card.
+
+   The card used to BE a `<button>`, which meant every pixel of it opened the
+   dialog — including the stream link, so reaching for the link got the dialog
+   instead. A nested `<a>` could not fix that: a control inside a control is
+   invalid HTML and browsers disagree about which one fires. So the hit area is
+   its own element and the link is lifted above it (`position: relative` on
+   `.match-stream`), which keeps every other pixel meaning exactly one thing.
+
+   `z-index` deliberately absent: a positioned sibling later in the DOM already
+   paints on top, and the link's own `position: relative` is the whole lift. A
+   stacking number here would be a second rule to keep in step with it. */
+.match-card-hit {
+  position: absolute; inset: 0;
+  border: 0; padding: 0; background: none; cursor: pointer;
+  border-radius: inherit;
+}
+/* The ring is drawn by the card (see `:has()` below), not here: an outline on a
+   box stretched edge to edge sits a hair outside the border people recognise. */
 /* Opacity only — no strike-through on the team names. A struck-out name reads
    as a deleted entity; the badge already says the fixture was called off. */
 .match-card--cancelled { opacity: 0.65; }
 .match-card:hover { border-color: var(--brand-500); box-shadow: var(--shadow-sm); }
-.match-card:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+/* `:has()`, because the card itself is no longer focusable — the overlay button
+   inside it is. Without this the keyboard ring vanished the moment the card
+   stopped being a `<button>`, which is the kind of loss nobody sees with a
+   mouse. The outline is drawn on the card so it traces the border people
+   recognise, rather than an invisible box sitting on top of it. */
+.match-card:has(.match-card-hit:focus-visible) {
+  outline: 2px solid var(--brand-500); outline-offset: 2px;
+}
 .match-time { text-align: center; }
 .match-time b { display: block; font-family: var(--font-mono); font-size: 15px; }
 .match-time small { font-size: 11px; color: var(--text-muted); }
@@ -208,6 +237,55 @@
 }
 .match-meta { text-align: right; display: grid; gap: 6px; justify-items: end; }
 .match-meta small { font-size: 12px; color: var(--text-muted); }
+/* Penanda "ada siaran", melintang di bawah nama tim. Duduk di dalam
+   `.match-teams` dengan alasan yang sama seperti `.match-rubbers` dan
+   `.match-note`: kolom tengah di desktop, lebar penuh di mobile, tanpa grid
+   area sendiri.
+
+   **Di sini, bukan di kolom meta.** Strip meta adalah tempat keterangan keadaan
+   (status, nomor laga, grup, venue) — ini satu-satunya baris di kartu yang
+   menjanjikan sesuatu untuk dilakukan, dan ditaruh di kanan ia terbaca sebagai
+   satu keterangan kecil lagi di samping nomor babak.
+
+   Teks + ikon, **bukan** tautan: kartunya `<button>`, jadi `<a>` di dalamnya
+   adalah kontrol bersarang — batasan yang sama yang membuat `.match-note` dan
+   MatchDisciplineNotice tetap teks murni. Tombol tontonnya ada di dialog detail,
+   yang terbuka saat kartunya diklik.
+
+   Warna brand, satu-satunya yang bukan abu-abu di kartu ini — itulah yang
+   membedakannya dari catatan tepat di atasnya, yang bunyinya kalimat biasa.
+   Kata-katanya generik ("Live streaming", lihat `lib/stream.ts`): organizer
+   bebas menyiarkan di mana pun, jadi menyebut platform di sini menjanjikan
+   tempat yang tautannya belum tentu tuju.
+   `border-top` hanya saat ia baris pertama sesudah nama tim: ditumpuk di bawah
+   `.match-note` yang sudah punya garisnya sendiri, dua garis berjarak 9px
+   terbaca sebagai jahitan. */
+.match-stream {
+  /* `inline-flex` + `width: fit-content`: a full-width row would put the click
+     target across empty space beside the words, and a link whose hit area
+     reaches further than its text is a link people miss the edge of. */
+  display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+  font-size: 12px; line-height: 1.5; font-weight: 600;
+  color: var(--brand-600);
+  min-width: 0;
+  /* Lifts it above `.match-card-hit`, which covers everything else. This one
+     declaration is the whole reason the link is reachable at all — see the
+     note on `.match-card-hit`. */
+  position: relative;
+}
+.match-stream:hover { text-decoration: underline; }
+/* The separating rule belongs to the row, not to the link: the link is only as
+   wide as its words now, so a `border-top` on it would stop short of the card.
+   A wrapper exists for exactly that, and it also carries the spacing that used
+   to live here. */
+.match-stream-row {
+  padding-top: 9px; margin-top: 3px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+/* Stacked under a note that already draws its own rule: two hairlines 9px apart
+   read as a seam. */
+.match-note + .match-stream-row { padding-top: 4px; margin-top: 0; border-top: 0; }
 
 /* Di bawah 640px template 3 kolom tidak muat: kolom meta (`auto`) tidak pernah
    menyusut dan isinya bebas panjang (nama kategori, venue), jadi ia menggerus

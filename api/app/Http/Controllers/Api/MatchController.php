@@ -10,6 +10,7 @@ use App\Http\Resources\TeamResource;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\GameMatch;
+use App\Rules\SafeUrl;
 use App\Services\Catalog;
 use App\Services\DisciplineService;
 use App\Services\GroupDrawService;
@@ -1011,7 +1012,7 @@ class MatchController extends Controller
      * touching its result. Safe to call on finished matches (kickoff time only;
      * scores stay intact).
      *
-     * **Satu-satunya pintu tulis `notes`.** `MatchResultService::payloadFrom()`
+     * **Satu-satunya pintu tulis `notes` dan `stream_url`.** `MatchResultService::payloadFrom()`
      * sengaja tidak memvalidasinya: ia menulis payload-nya apa adanya, jadi
      * catatan yang tidak ada di sana tetap utuh saat skor disimpan. Pintu kedua
      * atas satu field akan membawa semantik "absen berarti apa"-nya sendiri —
@@ -1020,9 +1021,15 @@ class MatchController extends Controller
      * Semantiknya full-replace, dan `?? null` di bawah adalah aturan itu: key
      * yang absen **menghapus** nilainya. Itu yang sudah berlaku untuk `venue`
      * sejak awal, dan `MatchScheduleEditor` — pemanggil tunggalnya — selalu
-     * mengirim ketiganya. Guard `array_key_exists` (pola `officials`) justru
+     * mengirim keempatnya. Guard `array_key_exists` (pola `officials`) justru
      * yang dihindari di sini: dua aturan absen-berarti-apa di satu method akan
      * berselisih.
+     *
+     * `stream_url` ikut di sini, bukan di pintunya sendiri, karena ia menjawab
+     * pertanyaan yang sama dengan tiga field di atasnya — "kapan, di mana, dan
+     * apa yang perlu dikatakan tentangnya" — dan organizer yang memindah laga
+     * ke lapangan 2 adalah orang yang sama yang menukar tautan siarannya. Satu
+     * dirty-check, satu simpan.
      */
     public function updateSchedule(Request $request, string $organization, string $match): JsonResponse
     {
@@ -1032,12 +1039,20 @@ class MatchController extends Controller
             'scheduled_at' => ['nullable', 'date'],
             'venue' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:500'],
+            // `url` rather than a plain string, and the one place it is
+            // enforced: this value is rendered as an href on a public page, so
+            // "youtube.com/live/x" without a scheme would resolve against our
+            // own origin and 404 on a page the visitor was told to watch. The
+            // scheme allow-list sits in MatchStreams — `url` alone accepts
+            // `javascript:`.
+            'stream_url' => ['nullable', 'string', 'url', 'max:2048', new SafeUrl],
         ]);
 
         $matchModel->update([
             'scheduled_at' => $data['scheduled_at'] ?? null,
             'venue' => $data['venue'] ?? null,
             'notes' => $data['notes'] ?? null,
+            'stream_url' => $data['stream_url'] ?? null,
         ]);
 
         return ApiResponse::success(

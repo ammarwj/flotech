@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, Monitor, StickyNote, UserCog, X } from "lucide-react";
+import { MapPin, Monitor, Radio, StickyNote, UserCog, X } from "lucide-react";
 
 import { getPublicMatchStats } from "@/lib/api/matches";
 import {
@@ -21,6 +21,7 @@ import { PublicStatusBadge } from "./public-status-badge";
 import { TeamTags } from "./team-tags";
 import { cn } from "@/lib/utils";
 import { rubberLineup, setsText } from "@/lib/scoring";
+import { watchLabel } from "@/lib/stream";
 import type {
   Match,
   MatchRubber,
@@ -147,6 +148,29 @@ export function MatchDetailDialog({
                 <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0">{match.notes}</span>
               </p>
+            )}
+            {/* The real control, and the only one: the card that opens this is
+                a `<button>`, so it can only carry a mark — this is where the
+                link can actually be a link.
+
+                The platform is deliberately not named (see lib/stream.ts): an
+                organizer may stream anywhere, so "Tonton di YouTube" would
+                promise a destination the href need not have.
+
+                `noopener noreferrer` with `_blank`, as every outbound link
+                here: the href is typed by an organizer, and the opened page
+                must not reach back into `window.opener`. */}
+            {match.stream_url && (
+              <a
+                href={match.stream_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                style={{ background: "var(--brand-600)" }}
+              >
+                <Radio className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {watchLabel()}
+              </a>
             )}
           </div>
           <button

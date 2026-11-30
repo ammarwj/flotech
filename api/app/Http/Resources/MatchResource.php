@@ -60,6 +60,12 @@ class MatchResource extends JsonResource
             // render — null tidak merender apa pun — bukan dengan menahan
             // field-nya, persis cara `venue` di atas sudah berperilaku.
             'notes' => $this->notes,
+            // Tautan siaran, terbit dengan alasan yang sama persis dengan
+            // `notes` di atasnya: tidak ada MatchResource publik tersendiri,
+            // dan "tampil kalau terisi" diputuskan saat render. Sudah divalidasi
+            // http/https saat ditulis (`SafeUrl`) — itu yang membuat ia aman
+            // dipasang sebagai href di halaman yang dibaca pengunjung.
+            'stream_url' => $this->stream_url,
             // Babak & jam, atau null untuk cabang set dan tie beregu yang tidak
             // punya babak. Diturunkan tiap pembacaan, tidak pernah disimpan —
             // lihat MatchClockService. Di-resolve lewat `app()` karena

@@ -852,6 +852,18 @@ export interface Match {
    */
   notes: string | null;
   /**
+   * Tautan siaran laga ini (YouTube, TikTok, Instagram, apa pun). Per laga,
+   * bukan per event: turnamen menjalankan empat lapangan sekaligus dan
+   * masing-masing punya channel sendiri.
+   *
+   * Sudah dijamin `http`/`https` oleh server (`SafeUrl`) — itulah yang membuat
+   * ia boleh dipasang sebagai href. Klien **tidak** boleh menambahkan skema
+   * sendiri kalau suatu saat nilainya terlihat telanjang: itu penulis kedua
+   * atas aturan yang sama, dan yang menyimpang adalah yang mengirim pengunjung
+   * ke origin kita sendiri.
+   */
+  stream_url: string | null;
+  /**
    * Babak & jam yang sedang berjalan, atau null saat laga ini tidak berjam —
    * cabang berskor set dan tie beregu. **Nullable, bukan opsional**: `?` membuat
    * komponen yang lupa mengoper prop-nya lolos review diam-diam, alasan yang

@@ -43,6 +43,9 @@ class GameMatch extends Model
         // Catatan bebas organizer, terbit ke halaman publik saat terisi. Ditulis
         // hanya lewat `MatchController::updateSchedule()`.
         'notes',
+        // Tautan siaran laga ini, pintu tulis yang sama persis dengan `notes`
+        // di atasnya. Tanpa baris ini `$model->update()` menelannya tanpa error.
+        'stream_url',
         'status',
         'confirmed_at',
         // Jam pertandingan. Tanpa baris ini `$model->update()` menelannya tanpa
