@@ -35,6 +35,27 @@ class EventOperatorService
     {
         $email = $this->normalizeEmail($email);
 
+        // Already operating this event → refuse. Re-inviting is not additive:
+        // `accept()` uses updateOrCreate, so the new invite's categories
+        // REPLACE the ones they hold. An organizer inviting someone who is
+        // already on the list reads it as "add", and what it actually did was
+        // silently demote a working operator the moment they clicked the link.
+        // Editing permissions has its own door (`updatePermissions`), and
+        // removing has another; this one is for people who are not here yet.
+        //
+        // Checked before the transaction because nothing has been written yet
+        // — there is no state to roll back, only a request to turn away.
+        if ($this->operatorFor($event, $email) !== null) {
+            // Keyed to `email` so the form paints the field that is wrong,
+            // rather than a toast floating over a dialog the organizer then
+            // has to re-read to find the problem.
+            throw new EventOperatorException(
+                'Email ini sudah jadi operator event ini. Ubah aksesnya lewat daftar operator di bawah.',
+                ['email' => ['Email ini sudah jadi operator event ini.']],
+                422,
+            );
+        }
+
         return DB::transaction(function () use ($event, $email, $permissions, $invitedBy) {
             // Expire/revoke any pending invite for this (event, email) first —
             // the partial unique index would reject a second pending row
@@ -223,5 +244,23 @@ class EventOperatorService
     protected function normalizeEmail(string $email): string
     {
         return strtolower(trim($email));
+    }
+
+    /**
+     * The row this address already holds on this event, or null.
+     *
+     * Joins through `users` rather than comparing `event_operators` to an
+     * email, because that table keys on `user_id` — the address lives one hop
+     * away, and an invite names an address before any account is certain to
+     * exist. Case-insensitive on the stored side too: `users.email` is unique
+     * per casing, so an account registered as `Budi@x.com` would otherwise
+     * slip past a lowercase comparison and be invited a second time.
+     */
+    protected function operatorFor(Event $event, string $email): ?EventOperator
+    {
+        return EventOperator::query()
+            ->where('event_id', $event->id)
+            ->whereHas('user', fn ($q) => $q->whereRaw('LOWER(email) = ?', [$this->normalizeEmail($email)]))
+            ->first();
     }
 }
