@@ -25,12 +25,27 @@ class SportStat extends Model
      */
     public const ROLES = ['goal', 'assist', 'yellow', 'red'];
 
+    /**
+     * Whether this stat may be typed below zero.
+     *
+     * Per stat rather than per sport, because both kinds sit in one column set:
+     * basketball's efisiensi is legitimately −4 on a bad night, while −3
+     * rebounds in the column beside it is a typo nobody can spot afterwards.
+     * The engine reads this flag, never a stat_key literal — an admin renames
+     * keys from /admin/sports.
+     */
+    public function allowsNegative(): bool
+    {
+        return (bool) $this->allows_negative;
+    }
+
     protected $fillable = [
         'sport_id',
         'stat_key',
         'label',
         'short',
         'role',
+        'allows_negative',
         'fair_play_weight',
         'sort_order',
     ];
@@ -38,6 +53,7 @@ class SportStat extends Model
     protected function casts(): array
     {
         return [
+            'allows_negative' => 'boolean',
             'fair_play_weight' => 'integer',
             'sort_order' => 'integer',
         ];

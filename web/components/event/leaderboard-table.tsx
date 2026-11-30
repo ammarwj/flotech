@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { ExportButtons } from "@/components/event/export-buttons";
 import { crestGradient } from "@/lib/bracket";
+import { leaderboardLegend } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 import type { Leaderboard } from "@/types/api";
 import { initials } from "@/lib/name";
@@ -40,6 +41,7 @@ export function LeaderboardTable({
   }
 
   const sortColumn = columns.find((c) => c.key === sortKey) ?? columns[0];
+  const legend = leaderboardLegend(columns);
 
   // Ties fall back to the primary stat, then the name, so the order is stable.
   const sorted = [...rows].sort(
@@ -167,7 +169,16 @@ export function LeaderboardTable({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Diurutkan berdasarkan {sortColumn?.label.toLowerCase()} terbanyak · {sorted.length} pemain.
+        {/* The headers are three letters wide so the table fits a phone, which
+            leaves the words to be said somewhere — under the table, the same
+            place a standings legend lives. Derived from the payload's own
+            columns (see leaderboardLegend), never a map written here: an admin
+            renames a stat from /admin/sports, and a second copy would spell out
+            the old name under the new header. */}
+        {legend && <span className="block">{legend}</span>}
+        <span className={cn(legend && "mt-1 block")}>
+          Diurutkan berdasarkan {sortColumn?.label.toLowerCase()} terbanyak · {sorted.length} pemain.
+        </span>
       </p>
     </div>
   );

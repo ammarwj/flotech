@@ -914,12 +914,14 @@ export function EventForm({
         // (`namesSquad` = `tracksClock`) — dua gate akan berselisih dan
         // selisihnya baru terlihat saat admin menambah cabang baru.
         ...(namesSquad(selectedSport) ? { squad: cleanedSquad } : {}),
-        // Same reasoning again: a race has no teams to hold a jaminan against,
-        // so the key is left out instead of being posted as zeroes. Leaving it
-        // out keeps a stored deposit dormant, which is what the other three
-        // rulebooks do and what the per-namespace merge in
-        // EventController::update() is there for.
-        ...(isRace ? {} : { deposit }),
+        // Same reasoning again, and the same two halves the card below is gated
+        // on: a race has no teams to hold a jaminan against and a cardless
+        // cabang has nothing to deduct, so the key is left out instead of being
+        // posted as zeroes. Leaving it out keeps a stored deposit dormant, which
+        // is what the other three rulebooks do and what the per-namespace merge
+        // in EventController::update() is there for — an event switched to
+        // basketball and back keeps the nominal it had.
+        ...(isRace || !tracksDiscipline(selectedSport) ? {} : { deposit }),
         // Applies to every team sport the same way, race included at the
         // type level — but a race has no squad teams to gate either, so this
         // just never fires there in practice. No gate needed, unlike the
@@ -1684,13 +1686,16 @@ export function EventForm({
             </Card>
           )}
 
-          {/* Teams only. Jaminan is held per team and drawn down by the cards
-        that team collects, so a fun run has nothing on either side of the
-        calculation: `race_entries` are individual runners, and the sport books
-        nobody. Gated on `isRace` rather than `tracksDiscipline` on purpose —
-        volleyball has no card column either, but it fields teams, and a flat
-        sum held against each of them is still a real thing to track there. */}
-          {!isRace && (
+          {/* Jaminan is held per team and drawn down by the cards that team
+        collects, so **both** halves of the calculation have to exist: a fun run
+        has no teams (`race_entries` are individual runners), and basketball and
+        volleyball field teams but have no card column at all — the deposit
+        there was a nominal nobody could ever deduct from, beside two potongan
+        fields that could only ever apply to zero cards. `tracksDiscipline`
+        asks the stat catalogue, so a cabang an admin gives cards to tomorrow
+        gets this back without a deploy, and it cannot drift from the gate
+        DepositService::forEvent() now runs on. */}
+          {!isRace && tracksDiscipline(selectedSport) && (
           <Card>
             <SectionHeader
               icon={Wallet}

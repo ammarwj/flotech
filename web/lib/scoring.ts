@@ -7,6 +7,7 @@ import type {
   ParticipantType,
   SportDef,
   SportStatDef,
+  StatColumn,
   SportEvent,
   Standing,
   StandingsContext,
@@ -97,6 +98,23 @@ export function disciplineStatDefs(
     yellow: stats.find((s) => s.role === "yellow") ?? null,
     red: stats.find((s) => s.role === "red") ?? null,
   };
+}
+
+/**
+ * The lowest number this column may be typed as — 0 for almost everything,
+ * negative for the few that run both ways (basketball's efisiensi and index).
+ *
+ * Mirrors `Catalog::statFloor()` and reads the same `allows_negative` flag the
+ * server publishes, rather than a list of stat keys: an admin renames keys from
+ * /admin/sports, and a hardcoded `efficiency` would quietly lose its minus sign.
+ * A flat floor of 0 in the editor refuses a real −4; a flat negative one accepts
+ * −3 rebounds in the column beside it.
+ *
+ * Returned as the `min` the input carries, so the form offers exactly what the
+ * write door accepts — the one-answerer rule every other gate here follows.
+ */
+export function statFloor(column: Pick<StatColumn, "allows_negative">): number {
+  return column.allows_negative ? -999 : 0;
 }
 
 /**
@@ -348,6 +366,30 @@ export function standingsLegend(
     .filter((c) => c.key !== "points")
     .map((c) => `${c.short}: ${c.legend}`)
     .join(" · ")}.`;
+}
+
+/**
+ * The legend under a player leaderboard — "PTS: Poin · AST: Assist · …".
+ *
+ * Built from the payload's own columns rather than a map written here, for the
+ * reason the whole stat catalogue exists: an admin renames a column from
+ * /admin/sports, and a list in this file would keep spelling out the old name
+ * under the new header. It is also what makes a sport added tomorrow legible
+ * without a deploy.
+ *
+ * A column whose header already *is* the word is skipped — "Poin: Poin" spends
+ * a line saying nothing, the same call `standingsLegend()` makes about Poin.
+ * The comparison is case-insensitive because the headers are uppercased by CSS
+ * while the labels are not.
+ */
+export function leaderboardLegend(
+  columns: Pick<StatColumn, "short" | "label">[]
+): string {
+  const parts = columns
+    .filter((c) => c.short.toLowerCase() !== c.label.toLowerCase())
+    .map((c) => `${c.short}: ${c.label}`);
+
+  return parts.length > 0 ? `${parts.join(" · ")}.` : "";
 }
 
 /**

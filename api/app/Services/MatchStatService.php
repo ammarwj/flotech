@@ -29,6 +29,13 @@ use Illuminate\Validation\Rule;
  * catalogue — and nothing about the bench reaches assistError() or the
  * goals-vs-score cross-check. Offering the full column set to the bench would put
  * a coach's gol into a tally the leaderboard then has to be taught to ignore.
+ *
+ * **A few columns run both ways.** Basketball's efisiensi and index are
+ * legitimately negative, so the value floor is per column (`valueRules()` reads
+ * Catalog::statFloor()) rather than a flat `min:0`, and the row filter below
+ * drops a zero rather than everything under one. A flat floor either refuses a
+ * real −4 or accepts −3 rebounds in the column beside it; the bench keeps the
+ * plain floor because a card never runs negative.
  */
 class MatchStatService
 {
@@ -49,7 +56,7 @@ class MatchStatService
             'stats' => ['present', 'array'],
             'stats.*.player_id' => ['required', 'uuid'],
             'stats.*.stat_key' => ['required', 'string', Rule::in(Catalog::statKeys($sport))],
-            'stats.*.value' => ['required', 'integer', 'min:0', 'max:999'],
+            'stats.*.value' => $this->valueRules($sport),
             // Absent means "leave the bench alone" rather than "clear it":
             // `sometimes` is what lets a client written before the bench existed
             // keep saving player stats without wiping a card somebody else
@@ -61,8 +68,36 @@ class MatchStatService
             // replace() so an editor offering a gol column for the bench is told
             // off instead of quietly saving nothing.
             'official_stats.*.stat_key' => ['required', 'string', Rule::in(self::cardKeys($sport))],
+            // The bench may only ever be given a card, and no card runs
+            // negative — so this one stays a plain floor of 0 rather than
+            // borrowing valueRules(). A row here cannot reach a two-way column.
             'official_stats.*.value' => ['required', 'integer', 'min:0', 'max:999'],
         ];
+    }
+
+    /**
+     * The value rule of one stat entry, whose floor depends on the column the
+     * same entry names.
+     *
+     * `Rule::forEach` because a flat `min:0` would refuse basketball's
+     * efisiensi — legitimately −4 on a bad night — while a flat `min:-999`
+     * would accept −3 rebounds in the column beside it, a typo nobody can spot
+     * afterwards. The floor comes from Catalog::statFloor(), the same answerer
+     * the editor reads, so the form and the write door cannot disagree about
+     * which columns carry a minus sign.
+     *
+     * @return \Illuminate\Validation\NestedRules
+     */
+    protected function valueRules(?string $sport): mixed
+    {
+        return Rule::forEach(function (mixed $value, string $attribute, array $data) use ($sport) {
+            // The sibling key of this very row — a payload naming no stat_key
+            // is already refused by the rule above, and 0 is the safe floor to
+            // judge it against meanwhile.
+            $key = (string) ($data[str_replace('.value', '.stat_key', $attribute)] ?? '');
+
+            return ['required', 'integer', 'min:'.Catalog::statFloor($sport, $key), 'max:999'];
+        });
     }
 
     /**
@@ -194,7 +229,10 @@ class MatchStatService
         $match->stats()->delete();
 
         foreach ($stats as $entry) {
-            if ($entry['value'] < 1 || ! $roster->has($entry['player_id'])) {
+            // `== 0`, not `< 1`: an emptied box is a row to drop, but −4
+            // efisiensi is a number somebody typed, and the old floor swallowed
+            // it silently — a save that reports success and stores nothing.
+            if ($entry['value'] == 0 || ! $roster->has($entry['player_id'])) {
                 continue;
             }
 
@@ -225,6 +263,8 @@ class MatchStatService
         $match->officialStats()->delete();
 
         foreach ($stats as $entry) {
+            // Stays `< 1`: the bench can only ever hold a card, and no card
+            // runs negative — see the floor note on official_stats in rules().
             if ($entry['value'] < 1 || ! $bench->has($entry['team_official_id'])) {
                 continue;
             }

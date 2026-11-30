@@ -240,4 +240,39 @@ class DepositTest extends TestCase
         $this->assertSame(3, $event->rules_config['discipline']['yellow_threshold'] ?? null);
         $this->assertSame(500000, $event->rules_config['deposit']['amount'] ?? null);
     }
+
+    /**
+     * A jaminan is drawn down by cards, so a cabang that books nobody has
+     * nothing on either side of the sum.
+     *
+     * **Compared**, not asserted alone: the same stored config, the same amount,
+     * the same confirmed fixture — only the sport differs. Asserting basketball
+     * answers `enabled: false` on its own would pass just as happily against a
+     * build that disabled the feature for everybody, and asserting mini_soccer
+     * stays on would pass against one that never gated anything.
+     */
+    public function test_a_cabang_without_cards_disables_the_deposit_while_the_same_config_stays_on_for_one_with_them(): void
+    {
+        $config = ['rules_config' => [
+            'deposit' => ['amount' => 500000, 'yellow_deduction' => 50000, 'red_deduction' => 150000],
+        ]];
+
+        $carded = $this->event($config);
+        $this->team($carded, 'Garuda FC', ['Budi']);
+
+        $cardless = $this->event([...$config, 'sport_type' => 'basketball']);
+        $this->team($cardless, 'Elang BC', ['Dimas']);
+
+        $this->assertTrue($this->deposits($carded)['enabled']);
+
+        $payload = $this->deposits($cardless);
+        $this->assertFalse(
+            $payload['enabled'],
+            'basketball has no card column, so there is nothing a deposit could be deducted by',
+        );
+        // The teams list has to go empty with it: a full balance printed beside
+        // two columns that can only ever read 0 is the table this gate removes.
+        $this->assertSame([], $payload['teams']);
+        $this->assertSame(0, $payload['amount']);
+    }
 }

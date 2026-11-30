@@ -336,7 +336,10 @@ class PublicEventController extends Controller
 
         $players = $match->stats
             ->where('team_id', $team->id)
-            ->filter(fn ($s) => $s->player !== null && $s->value > 0)
+            // `!= 0`, not `> 0`: a −4 efisiensi is a number the panitia typed,
+            // and dropping it here hides the row from the match detail while the
+            // editor that wrote it keeps showing it.
+            ->filter(fn ($s) => $s->player !== null && $s->value != 0)
             ->groupBy('player_id')
             ->map(fn ($rows) => [
                 'id' => $rows->first()->player->id,

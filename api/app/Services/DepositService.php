@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Event;
+use App\Support\DisciplineRules;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -12,6 +13,12 @@ use Illuminate\Support\Facades\DB;
  * `events.rules_config['deposit']`, applied the same to every team. Unlike
  * DisciplineRules there is no sport/platform layer to fall back to: an empty
  * config just means the feature is off for this event, not "inherit".
+ *
+ * It *is* gated on DisciplineRules::enabled, though, and that is the one
+ * question it borrows: the whole deduction is a function of cards, so a sport
+ * with no card column (basketball, volleyball) answers `enabled: false` no
+ * matter what amount an organizer typed. Asking the stat catalogue rather than
+ * a list of slugs is what keeps this in step with the suspension engine.
  *
  * Everything here is derived on every read, the same reasoning as
  * DisciplineService: MatchController::saveMatchStats() deletes and recreates
@@ -31,7 +38,14 @@ class DepositService
         $yellowDeduction = (int) ($config['yellow_deduction'] ?? 0);
         $redDeduction = (int) ($config['red_deduction'] ?? 0);
 
-        if ($amount <= 0) {
+        // A jaminan is drawn down by cards, so a sport that books nobody has
+        // nothing on either side of the calculation: basketball and volleyball
+        // field squads yet have no card column, and the table there was a full
+        // balance beside two columns that could only ever read 0. Read off the
+        // stat catalogue (DisciplineRules::enabled), never a slug — an admin who
+        // gives basketball a card tomorrow gets the feature without a deploy,
+        // and this cannot drift from the gate the suspension engine runs on.
+        if ($amount <= 0 || ! DisciplineRules::forSport($event->sport_type)->enabled) {
             return [
                 'enabled' => false,
                 'amount' => 0,

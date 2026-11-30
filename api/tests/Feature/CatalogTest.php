@@ -49,6 +49,13 @@ class CatalogTest extends TestCase
         // Nothing is played, so there is no duration to default.
         $this->assertSame(0, collect($data['sports'])->firstWhere('slug', 'fun_run')['default_match_minutes']);
 
+        // Which columns run both ways travels with the sport too, and is
+        // compared across two columns of the same one: a build that publishes
+        // the flag as a sport-wide fact passes a lone "efisiensi allows it".
+        $basketStats = collect(collect($data['sports'])->firstWhere('slug', 'basketball')['stats']);
+        $this->assertTrue($basketStats->firstWhere('key', 'efficiency')['allows_negative']);
+        $this->assertFalse($basketStats->firstWhere('key', 'rebounds')['allows_negative']);
+
         // Entrant shapes travel with the sport: racket sports field a lone
         // player, a pair, or a squad; everything else only ever a squad.
         $this->assertSame(['team'], collect($data['sports'])->firstWhere('slug', 'volleyball')['participant_modes']);

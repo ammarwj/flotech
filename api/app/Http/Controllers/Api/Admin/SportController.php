@@ -102,6 +102,10 @@ class SportController extends Controller
             'stats.*.label' => ['required', 'string', 'max:60'],
             'stats.*.short' => ['required', 'string', 'max:6'],
             'stats.*.role' => ['nullable', Rule::in(SportStat::ROLES)],
+            // Per column, never per sport: basketball's efisiensi is
+            // legitimately −4 while the rebound column beside it must keep
+            // refusing −3. Catalog::statFloor() is what reads it back.
+            'stats.*.allows_negative' => ['nullable', 'boolean'],
             'stats.*.fair_play_weight' => ['nullable', 'integer', 'min:0', 'max:10'],
         ]);
 
@@ -116,6 +120,7 @@ class SportController extends Controller
                     'label' => $stat['label'],
                     'short' => $stat['short'],
                     'role' => $stat['role'] ?? null,
+                    'allows_negative' => $stat['allows_negative'] ?? false,
                     'fair_play_weight' => $stat['fair_play_weight'] ?? 0,
                     'sort_order' => $order,
                 ],

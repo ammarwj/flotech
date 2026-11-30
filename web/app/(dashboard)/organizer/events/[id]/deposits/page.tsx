@@ -6,6 +6,7 @@ import { Wallet } from "lucide-react";
 
 import { getEvent, getEventDeposits } from "@/lib/api/events";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
+import { tracksDiscipline } from "@/lib/scoring";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
@@ -23,9 +24,11 @@ export default function EventDepositsPage() {
   });
 
   // The only page here that did not already load the event, and it needs it for
-  // one reason: a deposit is posted by a competing squad, and a fun run has
-  // none. Shares the `["event", …]` key with every other page, so this costs
-  // nothing on arrival from the event list.
+  // two reasons now: a deposit is posted by a competing squad (a fun run has
+  // none), and it is drawn down by cards (a cabang without them has nothing to
+  // deduct — which is what the empty state below has to say instead of pointing
+  // at a form field that cabang does not render). Shares the `["event", …]` key
+  // with every other page, so this costs nothing on arrival from the event list.
   const eventQuery = useQuery({
     queryKey: ["event", orgId, params.id],
     queryFn: () => getEvent(orgId!, params.id),
@@ -53,14 +56,31 @@ export default function EventDepositsPage() {
         <p className="text-sm text-[var(--danger)]">Gagal memuat data jaminan.</p>
       )}
 
+      {/* Two reasons for an empty state, and they need different words: a
+          cabang without cards has nothing to deduct, so sending its organizer
+          to a form field that is not rendered there (see EventForm) would be
+          directions to a door that does not exist. The sport is asked through
+          `tracksDiscipline`, the same answerer the form and DepositService use. */}
       {query.data && !query.data.enabled && (
         <Card className="flex flex-col items-center gap-2 p-10 text-center">
           <Wallet className="h-8 w-8 text-muted-foreground" />
-          <p className="font-semibold">Jaminan belum diaktifkan</p>
-          <p className="text-sm text-muted-foreground">
-            Atur nominal jaminan dan potongan kartu di halaman Edit Event untuk mulai memantau
-            saldo tiap tim.
-          </p>
+          {eventQuery.data && !tracksDiscipline(eventQuery.data.sport) ? (
+            <>
+              <p className="font-semibold">Jaminan tidak berlaku di cabang ini</p>
+              <p className="text-sm text-muted-foreground">
+                {eventQuery.data.sport?.name ?? "Cabang ini"} tidak mencatat kartu kuning atau
+                kartu merah, jadi tidak ada potongan yang bisa dihitung dari jaminan.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">Jaminan belum diaktifkan</p>
+              <p className="text-sm text-muted-foreground">
+                Atur nominal jaminan dan potongan kartu di halaman Edit Event untuk mulai memantau
+                saldo tiap tim.
+              </p>
+            </>
+          )}
         </Card>
       )}
 

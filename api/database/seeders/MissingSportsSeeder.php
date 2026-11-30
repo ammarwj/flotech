@@ -72,6 +72,10 @@ class MissingSportsSeeder extends Seeder
                     ['stat_key' => 'rebounds', 'label' => 'Rebound', 'short' => 'REB'],
                     ['stat_key' => 'steals', 'label' => 'Steal', 'short' => 'STL'],
                     ['stat_key' => 'blocks', 'label' => 'Blok', 'short' => 'BLK'],
+                    // Typed, not derived, and both run negative — see the note
+                    // on these two in SportSeeder.
+                    ['stat_key' => 'efficiency', 'label' => 'Efisiensi', 'short' => 'EFF', 'allows_negative' => true],
+                    ['stat_key' => 'index_rating', 'label' => 'Index', 'short' => 'IDX', 'allows_negative' => true],
                 ],
                 'positions' => [
                     ['position_key' => 'point_guard', 'label' => 'Point Guard'],
@@ -111,6 +115,7 @@ class MissingSportsSeeder extends Seeder
                         'label' => $stat['label'],
                         'short' => $stat['short'],
                         'role' => $stat['role'] ?? null,
+                        'allows_negative' => $stat['allows_negative'] ?? false,
                         'fair_play_weight' => $stat['fair_play_weight'] ?? 0,
                         'sort_order' => $statOrder,
                     ],

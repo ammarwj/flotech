@@ -572,6 +572,8 @@ export interface SportStatDef {
    * rename keys from /admin/sports.
    */
   role: "goal" | "assist" | "yellow" | "red" | null;
+  /** Whether this column accepts a negative value (efisiensi, index). */
+  allows_negative: boolean;
   /** Weight in the fair-play tiebreaker (yellow 1, red 3). 0 = not misconduct. */
   fair_play_weight: number;
 }
@@ -1168,6 +1170,12 @@ export interface StatColumn {
   short: string;
   /** What the stat means: 'goal' is the scoreline, 'assist' can't exceed it. */
   role?: "goal" | "assist" | null;
+  /**
+   * Whether this column may be typed below zero — basketball's efisiensi and
+   * index are, nothing else is. Read through `statFloor()`, never by key: an
+   * admin renames keys from /admin/sports.
+   */
+  allows_negative?: boolean;
   fair_play_weight?: number;
 }
 

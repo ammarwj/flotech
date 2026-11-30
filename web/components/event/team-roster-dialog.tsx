@@ -295,8 +295,9 @@ function PersonCard({
   onDetail: (person: PersonDetail) => void;
 }) {
   // Only the stat kinds this player actually recorded — a row of zeroes says
-  // nothing, and most of a roster has never been booked.
-  const scored = columns.filter((c) => (stats?.[c.key] ?? 0) > 0);
+  // nothing, and most of a roster has never been booked. `!== 0` rather than
+  // `> 0`: basketball's efisiensi runs both ways, and a −4 is as recorded as a 4.
+  const scored = columns.filter((c) => (stats?.[c.key] ?? 0) !== 0);
 
   const open = () => onDetail({ name, photo, badge, role, answers, stats, columns });
 
@@ -441,7 +442,9 @@ function PersonDetailSheet({
   onClose: () => void;
 }) {
   const { name, photo, badge, role, answers, stats, columns } = person;
-  const scored = columns.filter((c) => (stats?.[c.key] ?? 0) > 0);
+  // Same test as the card above, and it has to stay the same: a column one
+  // surface prints and the other drops reads as a number that moved.
+  const scored = columns.filter((c) => (stats?.[c.key] ?? 0) !== 0);
 
   return (
     <div

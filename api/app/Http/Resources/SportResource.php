@@ -45,6 +45,7 @@ class SportResource extends JsonResource
                 'label' => $s->label,
                 'short' => $s->short,
                 'role' => $s->role,
+                'allows_negative' => $s->allowsNegative(),
                 'fair_play_weight' => (int) $s->fair_play_weight,
                 'sort_order' => (int) $s->sort_order,
             ])),

@@ -160,6 +160,14 @@ class SportSeeder extends Seeder
                     ['stat_key' => 'rebounds', 'label' => 'Rebound', 'short' => 'REB'],
                     ['stat_key' => 'steals', 'label' => 'Steal', 'short' => 'STL'],
                     ['stat_key' => 'blocks', 'label' => 'Blok', 'short' => 'BLK'],
+                    // The two columns that run both ways: a bad night really is
+                    // −4, and `allows_negative` is what lets it be stored. Both
+                    // are typed by the panitia rather than derived — the real
+                    // EFF/PIR formulas need missed shots and turnovers, which
+                    // this catalogue has no column for, so anything computed
+                    // here would disagree with every league table in print.
+                    ['stat_key' => 'efficiency', 'label' => 'Efisiensi', 'short' => 'EFF', 'allows_negative' => true],
+                    ['stat_key' => 'index_rating', 'label' => 'Index', 'short' => 'IDX', 'allows_negative' => true],
                 ],
                 'positions' => [
                     ['position_key' => 'point_guard', 'label' => 'Point Guard'],
@@ -209,6 +217,7 @@ class SportSeeder extends Seeder
                         'label' => $stat['label'],
                         'short' => $stat['short'],
                         'role' => $stat['role'] ?? null,
+                        'allows_negative' => $stat['allows_negative'] ?? false,
                         'fair_play_weight' => $stat['fair_play_weight'] ?? 0,
                         'sort_order' => $statOrder,
                     ],

@@ -196,6 +196,27 @@ img { max-width: 100%; display: block; }
   .section-sub { font-size: 16px; }
 }
 
+/* ---- number inputs without their stepper ----
+
+   A `type="number"` spinner is a layout box pinned to the inline end, not an
+   overlay, so a centred value is centred in whatever the arrows leave behind —
+   the digits sit a few pixels left of the box, and a grid of them (the match
+   stat editor's seven columns) reads as crooked rather than as one choice.
+
+   Applied by `Input` itself, and only to a centred number field: elsewhere the
+   value is flush left and the arrows cost it nothing. Both engines are needed —
+   WebKit/Blink draw the stepper as a pseudo-element, Firefox as a property —
+   and neither removes a thing the keyboard or `min`/`max` still provide. */
+.stepper-none::-webkit-outer-spin-button,
+.stepper-none::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.stepper-none {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* ---- buttons ---- */
 .btn {
   display: inline-flex;
@@ -1626,3 +1647,4 @@ img { max-width: 100%; display: block; }
   height: 0;
   pointer-events: none;
 }
+

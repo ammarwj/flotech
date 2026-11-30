@@ -1,5 +1,5 @@
 import { IconBallFootball, IconShoe } from "@tabler/icons-react";
-import { RectangleVertical, Shield, Target, Trophy, Zap } from "lucide-react";
+import { Gauge, RectangleVertical, Shield, Sigma, Target, Trophy, Zap } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
 /**
@@ -41,6 +41,10 @@ const STAT_ICONS: Record<string, StatIcon> = {
   yellow_cards: { Icon: RectangleVertical, color: "#FACC15", filled: true },
   red_cards: { Icon: RectangleVertical, color: "var(--danger)", filled: true },
   points: { Icon: Target },
+  // The two that can read negative. No colour: a sign is not a severity, and
+  // the number beside the glyph already carries it.
+  efficiency: { Icon: Gauge },
+  index_rating: { Icon: Sigma },
   aces: { Icon: Zap },
   blocks: { Icon: Shield },
   winners: { Icon: Trophy },

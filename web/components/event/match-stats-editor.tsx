@@ -8,6 +8,7 @@ import type { MatchStatEntry, OfficialStatEntry } from "@/lib/api/matches";
 import type { MatchStatsGateway } from "@/lib/match-doors";
 import { parseApiError } from "@/lib/api/errors";
 import { useCatalog } from "@/lib/hooks/use-catalog";
+import { statFloor } from "@/lib/scoring";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,10 @@ import type { Match, MatchRoster, SportDef, StatColumn } from "@/types/api";
  *
  * Two surfaces mount it — the organizer's schedule and the match staff's — so it
  * knows nothing about which one it is on beyond the gateway handed to it.
+ *
+ * A column's floor is the server's (`statFloor`), not a flat zero: basketball's
+ * efisiensi and index run both ways, and the rebound column beside them must
+ * keep refusing a minus sign.
  *
  * Each squad is followed by its bench, and the bench gets **only** the card
  * columns — `card_columns` from the server, never a filter written here. A coach
@@ -74,6 +79,19 @@ export function MatchStatsEditor({
   const setBenchValue = (oid: string, key: string, v: number) =>
     setBenchEdits((s) => ({ ...s, [`${oid}:${key}`]: v }));
 
+  /**
+   * What a typed box means as a number.
+   *
+   * A lone "-" is what the browser hands over mid-typing in a column that
+   * accepts a minus sign, and `Number("-")` is NaN — stored as-is it reaches the
+   * payload and the whole save 422s on a field the person is still filling in.
+   * Read as 0 it simply stays empty until the digit arrives.
+   */
+  const typed = (raw: string) => {
+    const n = Number(raw);
+    return raw === "" || Number.isNaN(n) ? 0 : n;
+  };
+
   const save = useMutation({
     mutationFn: () => {
       const players = [
@@ -84,7 +102,11 @@ export function MatchStatsEditor({
       for (const p of players) {
         for (const c of columns) {
           const v = valueFor(p.id, c.key);
-          if (v > 0) entries.push({ player_id: p.id, stat_key: c.key, value: v });
+          // `!== 0`, not `> 0`: an emptied box is a row to drop, but −4
+          // efisiensi is a number somebody typed — and the old test dropped it
+          // on the way out, so the save reported success and stored nothing.
+          // The bench keeps `> 0` below: a card never runs negative.
+          if (v !== 0) entries.push({ player_id: p.id, stat_key: c.key, value: v });
         }
       }
 
@@ -244,9 +266,7 @@ export function MatchStatsEditor({
                       type="number"
                       min={0}
                       value={benchValueFor(o.id, c.key) || ""}
-                      onChange={(e) =>
-                        setBenchValue(o.id, c.key, e.target.value ? Number(e.target.value) : 0)
-                      }
+                      onChange={(e) => setBenchValue(o.id, c.key, typed(e.target.value))}
                       className="h-8 w-11 px-1 text-center"
                       aria-label={`${c.label} ${o.full_name}`}
                     />
@@ -275,7 +295,7 @@ export function MatchStatsEditor({
               <tr className="text-[11px] uppercase text-muted-foreground">
                 <th className="pb-1 text-left font-medium">Pemain</th>
                 {cols.map((c) => (
-                  <th key={c.key} title={c.label} className="w-10 px-0.5 pb-1 text-center font-medium">
+                  <th key={c.key} title={c.label} className="w-12 px-0.5 pb-1 text-center font-medium">
                     {c.short}
                   </th>
                 ))}
@@ -292,10 +312,13 @@ export function MatchStatsEditor({
                     <td key={c.key} className="px-0.5 py-1">
                       <Input
                         type="number"
-                        min={0}
+                        // Per column, from the server's own flag — a flat 0
+                        // would refuse a real −4 efisiensi, and a flat negative
+                        // one would accept −3 rebounds next to it.
+                        min={statFloor(c)}
                         value={valueFor(p.id, c.key) || ""}
-                        onChange={(e) => setValue(p.id, c.key, e.target.value ? Number(e.target.value) : 0)}
-                        className="h-8 w-11 px-1 text-center"
+                        onChange={(e) => setValue(p.id, c.key, typed(e.target.value))}
+                        className="h-8 w-12 px-1 text-center"
                         aria-label={`${c.label} ${p.full_name}`}
                       />
                     </td>

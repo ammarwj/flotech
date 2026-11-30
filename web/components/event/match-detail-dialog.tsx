@@ -352,10 +352,12 @@ function SideStats({
   // Only the stat kinds this team actually recorded, so a football match with
   // no cards doesn't render three empty columns. Both lists feed it: a fixture
   // whose only red went to the coach still needs the red column.
+  // `!== 0`, not `> 0`: basketball's efisiensi runs both ways, and a column
+  // filtered out here takes a −4 somebody typed off the screen with it.
   const used = columns.filter(
     (c) =>
-      side.players.some((p) => (p.stats[c.key] ?? 0) > 0) ||
-      officials.some((o) => (o.stats[c.key] ?? 0) > 0),
+      side.players.some((p) => (p.stats[c.key] ?? 0) !== 0) ||
+      officials.some((o) => (o.stats[c.key] ?? 0) !== 0),
   );
 
   /** The pills, identical for both kinds — a card means the same thing either way. */

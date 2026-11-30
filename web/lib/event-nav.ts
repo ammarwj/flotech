@@ -19,6 +19,7 @@ import {
 
 import { canAccessCategory, isOrgMember, type OperatorCategory } from "@/lib/event-operator-permissions";
 import { hasFixtures, isRaceEvent } from "@/lib/race";
+import { tracksDiscipline } from "@/lib/scoring";
 import type { EventOperatorPermissions, SportDef, SportEvent } from "@/types/api";
 
 /**
@@ -48,6 +49,17 @@ export type EventNavItem = {
   icon: LucideIcon;
   gate: Gate;
   rail: Rail;
+  /**
+   * Only for a cabang that books players.
+   *
+   * A third axis rather than a narrower `rail`, because it asks a different
+   * question: the rail is about the shape of the event (fixtures vs runners),
+   * this is about the sport's stat columns. Jaminan is the one destination that
+   * needs it — basketball and volleyball field teams, so the rail keeps them,
+   * yet neither has a card column and the page there can only ever answer "not
+   * enabled" (DepositService::forEvent() refuses it for exactly this reason).
+   */
+  cards?: true;
 };
 
 /**
@@ -124,6 +136,7 @@ export const EVENT_NAV: EventNavItem[] = [
     icon: Banknote,
     gate: "org",
     rail: "competition",
+    cards: true,
   },
   { segment: "stats", label: "Statistik", icon: BarChart3, gate: "org", rail: "both" },
   { segment: "race-refunds", label: "Refund", icon: Undo2, gate: "org", rail: "race" },
@@ -183,6 +196,14 @@ export function eventNavFor(
 
   return EVENT_NAV.filter((item) => {
     if (item.gate === "org" ? !isOrgMember(perm) : !canAccessCategory(perm, item.gate)) return false;
+
+    // Fails *open* while the event is loading, the same call the rail axis
+    // makes next door and for the same reason: `tracksDiscipline(undefined)` is
+    // false, so asking it before `sport` lands would hide Jaminan and then pop
+    // it in. The page behind it renders its own "belum diaktifkan" state for a
+    // cabang without cards, so a tab kept one render too long is harmless —
+    // whereas a tab that appears late reads as a menu that lost a page.
+    if (item.cards && event.sport && !tracksDiscipline(event.sport)) return false;
 
     // Read off the two helpers rather than one negated flag: they disagree on
     // purpose while the event is still loading, and that is what keeps the

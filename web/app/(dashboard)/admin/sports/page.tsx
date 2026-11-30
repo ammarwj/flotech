@@ -89,6 +89,7 @@ const EMPTY_STAT: AdminSportStat = {
   label: "",
   short: "",
   role: null,
+  allows_negative: false,
   fair_play_weight: 0,
 };
 
@@ -753,11 +754,13 @@ export default function AdminSportsPage() {
                     Baris pertama adalah statistik utama (dipakai leaderboard). Role
                     &quot;gol&quot; dicocokkan dengan skor pertandingan, &quot;assist&quot; tidak
                     boleh melebihi gol. Bobot fair play &gt; 0 menjadikan statistik itu
-                    pelanggaran (kartu kuning 1, merah 3).
+                    pelanggaran (kartu kuning 1, merah 3). Centang &quot;Minus&quot; hanya
+                    untuk kolom yang memang bisa bernilai negatif (efisiensi, index) —
+                    kolom lain menolaknya supaya salah ketik tidak tersimpan.
                   </p>
 
                   {stats.map((stat, i) => (
-                    <div key={i} className="grid gap-2 md:grid-cols-[1fr_1fr_5rem_8rem_7rem_auto]">
+                    <div key={i} className="grid gap-2 md:grid-cols-[1fr_1fr_5rem_8rem_7rem_6rem_auto]">
                       <Input
                         value={stat.stat_key}
                         onChange={(e) => setStat(i, { stat_key: e.target.value })}
@@ -803,6 +806,21 @@ export default function AdminSportsPage() {
                         }
                         aria-label="Bobot fair play"
                       />
+                      {/* Per column, and that is the whole point: efisiensi
+                          basket is legitimately −4, while −3 rebound in the
+                          column beside it is a typo nobody can spot afterwards.
+                          Catalog::statFloor() reads this back, and the stat
+                          editor's input takes its `min` from the same answer. */}
+                      <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <input
+                          type="checkbox"
+                          className="h-3.5 w-3.5 accent-[var(--brand-600)]"
+                          checked={stat.allows_negative}
+                          onChange={(e) => setStat(i, { allows_negative: e.target.checked })}
+                          aria-label={`Boleh minus — ${stat.label || stat.stat_key || "kolom baru"}`}
+                        />
+                        Minus
+                      </label>
                       <Button
                         type="button"
                         size="sm"

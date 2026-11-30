@@ -60,6 +60,7 @@ class Catalog
                         'label' => $stat->label,
                         'short' => $stat->short,
                         'role' => $stat->role,
+                        'allows_negative' => $stat->allowsNegative(),
                         'fair_play_weight' => $stat->fair_play_weight,
                     ])->values()->all(),
                     'positions' => $s->positions->map(fn ($position) => [
@@ -111,11 +112,32 @@ class Catalog
     /**
      * The stat columns of a sport, primary first. Empty for an unknown sport.
      *
-     * @return array<int, array{key: string, label: string, short: string, role: ?string, fair_play_weight: int}>
+     * @return array<int, array{key: string, label: string, short: string, role: ?string, allows_negative: bool, fair_play_weight: int}>
      */
     public static function statColumns(?string $slug): array
     {
         return self::sport($slug)['stats'] ?? [];
+    }
+
+    /**
+     * The lowest value a stat may be typed as: 0 normally, −999 for the few
+     * that run both ways (basketball's efisiensi, index).
+     *
+     * The one answerer, read off the catalog's own flag rather than a stat_key
+     * literal — an admin renames keys from /admin/sports, and a sport whose
+     * column is called `efisiensi_tim` would silently lose its minus sign. The
+     * write door and the editor both ask this, so the floor the form offers
+     * cannot differ from the floor the API enforces.
+     */
+    public static function statFloor(?string $slug, string $key): int
+    {
+        foreach (self::statColumns($slug) as $stat) {
+            if ($stat['key'] === $key) {
+                return ($stat['allows_negative'] ?? false) ? -999 : 0;
+            }
+        }
+
+        return 0;
     }
 
     /**

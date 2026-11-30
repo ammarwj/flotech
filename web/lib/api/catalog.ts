@@ -25,6 +25,12 @@ export interface AdminSportStat {
   label: string;
   short: string;
   role: "goal" | "assist" | "yellow" | "red" | null;
+  /**
+   * Whether this column accepts a negative value — efisiensi and index do, and
+   * nothing else so far. Per column rather than per sport: the rebound column
+   * beside them has to keep refusing a minus sign.
+   */
+  allows_negative: boolean;
   fair_play_weight: number;
   sort_order?: number;
 }

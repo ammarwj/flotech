@@ -15,6 +15,15 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           // own red border (event-form's `cls`) stay unchanged: identical
           // declarations.
           "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
+          // A number input's spinner is a real layout box pinned to the inline
+          // end, so `text-center` centres the value in what the arrows leave
+          // behind — the digits sit visibly left of the box, and a stat grid of
+          // them reads as crooked. Dropped only where the caller asked for
+          // centring: elsewhere the value is flush left and the arrows cost it
+          // nothing, and a grid whose cells have no room for a spinner is
+          // exactly where losing it hurts least (the number is typed, and
+          // `min`/`max` still hold).
+          type === "number" && className?.includes("text-center") && "stepper-none",
           className
         )}
         ref={ref}
