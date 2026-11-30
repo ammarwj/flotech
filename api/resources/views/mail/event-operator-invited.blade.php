@@ -21,8 +21,6 @@ masuk ke event ini — tidak ada langkah lain.
 @component('mail::button', ['url' => $url])
 Buat Password & Mulai
 @endcomponent
-
-Akunmu memakai alamat **{{ $invite->email }}**.
 @else
 Kamu sudah punya akun dengan email ini. Buka tautan di bawah, masuk seperti
 biasa, dan undangannya langsung diterima.
