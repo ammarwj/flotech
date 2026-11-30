@@ -18,6 +18,18 @@ export const apiClient = axios.create({
 
 // ---- Attach the in-memory access token to every request ----
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  // An Authorization passed by the call site wins, and that precedence is
+  // load-bearing rather than politeness. Both impersonation mint paths (the 401
+  // branch below and AuthGate on boot) have to send the *admin's* freshly
+  // refreshed token while the store still holds the impersonation token the
+  // mint exists to replace. Overriding it here sent the dead token to
+  // `users/{id}/impersonate`, which answered 401 — read by the branch below as
+  // a refusal, so every impersonation ended on its own one JWT_TTL after it
+  // started. AuthGate only escaped it because the store is empty at boot.
+  if (config.headers.has("Authorization")) {
+    return config;
+  }
+
   const token = useAuthStore.getState().accessToken;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -54,6 +66,37 @@ export function refreshAccessToken(): Promise<string | null> {
   return refreshPromise;
 }
 
+let mintPromise: Promise<string> | null = null;
+
+/**
+ * Single-flight re-entry into impersonation, for the same reason
+ * `refreshAccessToken()` is single-flight: a dashboard page fires several
+ * queries at once, so one expiry answers 401 on all of them and each would
+ * otherwise mint its own token. They would all work — minting leaves no
+ * server-side state — but the last one to land wins the store while the others
+ * have already retried against a token nobody holds, and the next expiry
+ * repeats it N times over. One mint, shared.
+ */
+function mintImpersonationToken(targetId: string, adminToken: string): Promise<string> {
+  mintPromise ??= (async () => {
+    const { impersonateAdminUser } = await import("./admin");
+    const res = await impersonateAdminUser(targetId, {
+      // The store still holds the dead impersonation token; the request
+      // interceptor defers to an explicit Authorization precisely for this.
+      headers: { Authorization: `Bearer ${adminToken}` },
+      // Without this the mint itself re-enters the 401 branch, finds the same
+      // pending id, and mints forever.
+      _retry: true,
+    } as RetryConfig);
+    useAuthStore.getState().startImpersonation(res.access_token, res.user);
+    return res.access_token;
+  })().finally(() => {
+    mintPromise = null;
+  });
+
+  return mintPromise;
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -76,19 +119,10 @@ apiClient.interceptors.response.use(
         const targetId = readPendingImpersonation();
         if (targetId) {
           try {
-            const { impersonateAdminUser } = await import("./admin");
-            const res = await impersonateAdminUser(targetId, {
-              // The store still holds the dead token, so the request
-              // interceptor would override this one — say so explicitly.
-              headers: { Authorization: `Bearer ${newToken}` },
-              // Without this the mint itself re-enters this branch on a 401,
-              // finds the same id, and mints forever.
-              _retry: true,
-            } as RetryConfig);
-            useAuthStore.getState().startImpersonation(res.access_token, res.user);
+            const freshToken = await mintImpersonationToken(targetId, newToken);
             original.headers = {
               ...original.headers,
-              Authorization: `Bearer ${res.access_token}`,
+              Authorization: `Bearer ${freshToken}`,
             };
             return apiClient(original);
           } catch (mintError) {
