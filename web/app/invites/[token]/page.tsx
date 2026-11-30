@@ -16,6 +16,7 @@ import {
   grantedCategories,
 } from "@/lib/event-operator-permissions";
 import { useOptionalSession } from "@/components/auth/use-optional-session";
+import { operatorLandingHref } from "@/lib/event-nav";
 import { useLogout } from "@/lib/hooks/use-logout";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,32 @@ export default function InvitePage() {
     retry: false,
   });
 
+  /**
+   * Where a freshly-minted operator lands.
+   *
+   * `/organizer/events/{id}` has no page of its own, so a sub-page has to be
+   * named — and it must not be `/edit`, which is org-only (its plan panel
+   * reads an `org.admin` route while the page loads). Both paths through this
+   * page used to name one separately, and the accept path named `/edit`,
+   * dropping the one account it serves onto a 403 on arrival.
+   *
+   * Read off the invite rather than the signed-in user: `user.operating`
+   * carries only `event_id`, while the categories that decide which tab opens
+   * are right here in the preview. `operatorLandingHref()` is the same
+   * answerer the operator picker uses, so the two cannot disagree. The picker
+   * is the fallback for the real case where the granted categories open
+   * nothing on this event — tickets and fixtures are both competition-only.
+   */
+  const landingFor = (eventId: string) => {
+    const invite = previewQuery.data?.invite;
+    if (!invite) return "/organizer/operating";
+
+    return (
+      operatorLandingHref({ ...invite, event: { id: eventId, sport: null } }) ??
+      "/organizer/operating"
+    );
+  };
+
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [claimErrors, setClaimErrors] = useState<FieldErrors>({});
@@ -66,7 +93,7 @@ export default function InvitePage() {
       setAccessToken(access_token);
       setAuth(access_token, await me());
       toast.success("Selamat datang");
-      router.replace(`/organizer/events/${event_id}/schedule`);
+      router.replace(landingFor(event_id));
     },
     onError: (err) => {
       const parsed = parseApiError(err, "Gagal menyiapkan akun.");
@@ -94,11 +121,7 @@ export default function InvitePage() {
         const freshUser = await me();
         setAuth(accessToken, freshUser);
       }
-      // `/organizer/events/{id}` has no page of its own — every route under
-      // it is a sub-page (`edit`, `schedule`, …). `edit` is the event's own
-      // detail/overview page, same destination the "Kelola" link on the
-      // events list points at.
-      router.push(`/organizer/events/${event_id}/edit`);
+      router.push(landingFor(event_id));
     },
     onError: (err) => toast.error(parseApiError(err, "Gagal menerima undangan.").message),
   });
@@ -111,11 +134,18 @@ export default function InvitePage() {
   const matchesInvite =
     !!user && !!preview && user.email.toLowerCase() === preview.invite.email.toLowerCase();
 
+  // Not after a claim. Claiming already accepted the invite and then signed
+  // the browser in, which is exactly the state this effect waits for — so it
+  // fired on an invite that was `accepted` a tick earlier, and `accept()`
+  // refuses those. The request succeeded, the toast said it had expired, and
+  // both appeared on screen at once.
+  const claimed = claim.isSuccess || claim.isPending;
+
   useEffect(() => {
-    if (isAuthenticated && matchesInvite && preview?.usable && accept.isIdle) {
+    if (isAuthenticated && matchesInvite && preview?.usable && accept.isIdle && !claimed) {
       accept.mutate();
     }
-  }, [isAuthenticated, matchesInvite, preview?.usable, accept]);
+  }, [isAuthenticated, matchesInvite, preview?.usable, accept, claimed]);
 
   if (previewQuery.isLoading || !ready) {
     return (
