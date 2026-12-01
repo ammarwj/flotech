@@ -118,6 +118,44 @@ export function statFloor(column: Pick<StatColumn, "allows_negative">): number {
 }
 
 /**
+ * What one side's recorded stats add up to on the scoreboard, and how many
+ * assists that leaves room for.
+ *
+ * Mirrors `App\Support\GoalTally`, and exists for the reason that class does:
+ * an own goal is the one stat whose value counts for the **other** team, so a
+ * 2-1 in which one came off a defender's shin is one goal by the home squad and
+ * one own goal by the away squad. Two readers have to cross those over — the
+ * write door's assist ceiling and the chips in this editor — and a second copy
+ * of the arithmetic drifts into a form that reports "2/3 gol" over a payload the
+ * API is perfectly happy with.
+ *
+ * One number does both halves, which is why it is one argument: the own goals
+ * the **opponent** recorded are added to this side's scoreline and taken off
+ * its assist ceiling, because they are exactly the goals credited here that no
+ * player of this side scored. A side's *own* own-goals never touch its own
+ * numbers at all — they are the opponent's `opponentOwnGoals`.
+ */
+export function goalTally({
+  scored,
+  opponentOwnGoals,
+  score,
+}: {
+  /** Goals this side's own players recorded. */
+  scored: number;
+  /** Own goals the opposition recorded, i.e. gifted to this side. */
+  opponentOwnGoals: number;
+  /** The ratified scoreline, or null while the match is unfinished. */
+  score: number | null;
+}): { credited: number; assistCeiling: number } {
+  return {
+    credited: scored + opponentOwnGoals,
+    // Unfinished match: the scoreline is not yet the truth, so the recorded
+    // scorers are — exactly as before own goals existed.
+    assistCeiling: score === null ? scored : Math.max(0, score - opponentOwnGoals),
+  };
+}
+
+/**
  * The only shape `tracksDiscipline` needs. Kept this narrow so the admin sports
  * page — whose rows spell the key `stat_key`, not `key` — can ask the same
  * question as the organizer pages instead of writing its own copy of the rule.

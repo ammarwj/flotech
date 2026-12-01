@@ -44,6 +44,12 @@ class MatchReportService
      * column starts wrapping every row; basket's fifth (blok) is the one that
      * falls off. The app's own stat editor is where a full tally is read — this
      * is a sheet for a clipboard.
+     *
+     * Football's fifth is now Gol Bunuh Diri, and it falling off the squad table
+     * costs nothing: it has a filing table of its own below, which is where a
+     * reader looks for it anyway. Leave the cap where it is rather than widening
+     * it for one column — the name would start wrapping on every row of both
+     * squads.
      */
     protected const MAX_STAT_COLUMNS = 4;
 
@@ -492,15 +498,33 @@ class MatchReportService
      */
     protected function incidents(GameMatch $match, ?string $sport, Collection $stats, Collection $officialStats): array
     {
+        // An own goal gets a list of its own rather than a line in "Daftar
+        // Pencetak Gol": the sheet is read to find out who scored for whom, and
+        // a defender's name under that heading claims a goal they scored
+        // against themselves. It is also why the roles are listed here rather
+        // than derived from "every stat column" — three of the five columns
+        // football now has belong on a filing table, and the other two do not.
         $lists = [];
 
-        foreach ([['yellow', 'Daftar Kartu Kuning'], ['red', 'Daftar Kartu Merah'], ['goal', 'Daftar Pencetak Gol']] as [$role, $title]) {
+        foreach ([
+            ['yellow', 'Daftar Kartu Kuning'],
+            ['red', 'Daftar Kartu Merah'],
+            ['goal', 'Daftar Pencetak Gol'],
+            ['own_goal', 'Daftar Gol Bunuh Diri'],
+        ] as [$role, $title]) {
             // The card lists carry the bench, so their second column holds a
             // shirt number *or* a role and the heading has to say so. Printing a
             // jabatan under "NPG" is the same lie as "Nomor rekening" above a
             // phone number — the reader goes looking for a number that is not
             // one.
-            $benchListed = $role !== 'goal';
+            //
+            // Spelled as the two card roles rather than `!== 'goal'`: a coach
+            // cannot put the ball in their own net either, and the negation
+            // quietly handed the own-goal list a bench the write door refuses to
+            // fill — a heading promising a jabatan column that can never hold
+            // one. Same asymmetry MatchStatService::cardKeys() enforces, read
+            // off the same two roles.
+            $benchListed = in_array($role, ['yellow', 'red'], true);
             $key = Catalog::statKeyForRole($sport, $role);
 
             if (! $key) {

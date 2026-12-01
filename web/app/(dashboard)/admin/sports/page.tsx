@@ -752,8 +752,9 @@ export default function AdminSportsPage() {
                 <div className="mt-4 grid gap-3 border-t border-border pt-4">
                   <p className="text-xs text-muted-foreground">
                     Baris pertama adalah statistik utama (dipakai leaderboard). Role
-                    &quot;gol&quot; dicocokkan dengan skor pertandingan, &quot;assist&quot; tidak
-                    boleh melebihi gol. Bobot fair play &gt; 0 menjadikan statistik itu
+                    &quot;gol&quot; dicocokkan dengan skor pertandingan, &quot;gol bunuh
+                    diri&quot; dihitung untuk tim lawan, dan &quot;assist&quot; tidak
+                    boleh melebihi gol tim sendiri. Bobot fair play &gt; 0 menjadikan statistik itu
                     pelanggaran (kartu kuning 1, merah 3). Centang &quot;Minus&quot; hanya
                     untuk kolom yang memang bisa bernilai negatif (efisiensi, index) —
                     kolom lain menolaknya supaya salah ketik tidak tersimpan.
@@ -788,6 +789,11 @@ export default function AdminSportsPage() {
                       >
                         <option value="">— tanpa role —</option>
                         <option value="goal">Gol (= skor)</option>
+                        {/* Nilainya dihitung untuk tim LAWAN — penyilangannya
+                          hidup di satu tempat (GoalTally / goalTally), jadi
+                          editor statistik dan API tidak bisa berselisih soal
+                          gol itu milik siapa. */}
+                        <option value="own_goal">Gol bunuh diri (= skor lawan)</option>
                         <option value="assist">Assist</option>
                         {/* What the suspension engine looks for. It reads the
                           role, never the key, so a sport may name its cards

@@ -22,8 +22,13 @@ class SportStat extends Model
      * stat_key literal, because an admin can rename keys from /admin/sports and
      * a sport whose card is called `kartu_kuning` would silently lose the
      * feature. A sport with neither simply doesn't book players.
+     *
+     * 'own_goal' is the one role whose value counts for the *other* team, and
+     * that crossing-over lives in App\Support\GoalTally so the write door and
+     * the editor cannot disagree about it. It is a role rather than a key for
+     * the same reason the cards are: the column may be named anything.
      */
-    public const ROLES = ['goal', 'assist', 'yellow', 'red'];
+    public const ROLES = ['goal', 'own_goal', 'assist', 'yellow', 'red'];
 
     /**
      * Whether this stat may be typed below zero.

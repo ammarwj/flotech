@@ -31,6 +31,11 @@ export type StatIcon = {
  */
 const STAT_ICONS: Record<string, StatIcon> = {
   goals: { Icon: IconBallFootball },
+  // The same ball, turned against its own net. Red rather than uncoloured: this
+  // is the one stat here that costs the team it is recorded against, and an
+  // identical ball beside the scorers' would read as a goal for them. It leans
+  // on the label the way the cards do — the glyph alone cannot say "bunuh diri".
+  own_goals: { Icon: IconBallFootball, color: "var(--danger)" },
   // No icon set has a real "assist" glyph — a boot is the usual stand-in for
   // the pass. It leans on the label like the cards do.
   assists: { Icon: IconShoe },

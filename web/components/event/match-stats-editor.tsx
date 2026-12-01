@@ -8,7 +8,7 @@ import type { MatchStatEntry, OfficialStatEntry } from "@/lib/api/matches";
 import type { MatchStatsGateway } from "@/lib/match-doors";
 import { parseApiError } from "@/lib/api/errors";
 import { useCatalog } from "@/lib/hooks/use-catalog";
-import { statFloor } from "@/lib/scoring";
+import { goalTally, statFloor } from "@/lib/scoring";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -19,8 +19,14 @@ import type { Match, MatchRoster, SportDef, StatColumn } from "@/types/api";
  *
  * For goal-based sports it keeps the scorers honest against the scoreline: each
  * squad shows how many of its goals are already accounted for, and a mismatch is
- * called out. It's a warning, not a block — an own goal legitimately leaves a
- * goal with no scorer on that side.
+ * called out. It stays a warning rather than a block even now that an own goal
+ * has a column of its own — a sport whose admin never added that column still
+ * has no way to account for one, and the shootout is not in these rows either.
+ *
+ * The crossing-over an own goal needs — its value counts for the *other* squad,
+ * and assists nothing — comes from `goalTally()`, the mirror of the server's
+ * GoalTally. Spelling it here as well is what would let these chips report a
+ * mismatch on a payload the API accepts.
  *
  * Two surfaces mount it — the organizer's schedule and the match staff's — so it
  * knows nothing about which one it is on beyond the gateway handed to it.
@@ -154,6 +160,9 @@ export function MatchStatsEditor({
   // admin adds — not just football.
   const goalColumn = columns.find((c) => c.role === "goal")?.key ?? null;
   const assistColumn = columns.find((c) => c.role === "assist")?.key ?? null;
+  // The column whose value counts for the *other* squad. Found by role, never by
+  // key, the same way the cards are: an admin renames keys from /admin/sports.
+  const ownGoalColumn = columns.find((c) => c.role === "own_goal")?.key ?? null;
 
   const hasAssists = assistColumn !== null;
 
@@ -164,8 +173,24 @@ export function MatchStatsEditor({
   const scoreOf = (side: "home" | "away") =>
     match && match.status === "finished" ? match[`${side}_score`] : null;
 
-  const homeGoals = goalColumn ? totalOf(data?.home_team ?? null, goalColumn) : 0;
-  const awayGoals = goalColumn ? totalOf(data?.away_team ?? null, goalColumn) : 0;
+  const scoredBy = (side: "home" | "away") =>
+    goalColumn ? totalOf(data?.[`${side}_team`] ?? null, goalColumn) : 0;
+  const ownGoalsBy = (side: "home" | "away") =>
+    ownGoalColumn ? totalOf(data?.[`${side}_team`] ?? null, ownGoalColumn) : 0;
+
+  /**
+   * One squad's numbers, through the shared answerer — so the chips below can
+   * never disagree with the API about whose goal an own goal is.
+   */
+  const tallyOf = (side: "home" | "away") =>
+    goalTally({
+      scored: scoredBy(side),
+      opponentOwnGoals: ownGoalsBy(side === "home" ? "away" : "home"),
+      score: scoreOf(side),
+    });
+
+  const homeTally = tallyOf("home");
+  const awayTally = tallyOf("away");
   const homeScore = scoreOf("home");
   const awayScore = scoreOf("away");
 
@@ -174,17 +199,16 @@ export function MatchStatsEditor({
 
   const mismatch =
     goalColumn !== null &&
-    ((homeScore !== null && homeGoals !== homeScore) ||
-      (awayScore !== null && awayGoals !== awayScore));
+    ((homeScore !== null && homeTally.credited !== homeScore) ||
+      (awayScore !== null && awayTally.credited !== awayScore));
 
-  // A goal carries at most one assist, so a squad can never assist more than it
-  // scored. Unlike the scorer mismatch (own goals), this is simply impossible —
-  // so it blocks saving.
-  const goalCeiling = (score: number | null, scored: number) => score ?? scored;
+  // A goal carries at most one assist, so a squad can never assist more than its
+  // own players scored — an own goal gifted by the opposition adds to the
+  // scoreline and assists nothing, which is why the ceiling is not the score.
+  // Unlike the scorer mismatch, this is simply impossible, so it blocks saving.
   const tooManyAssists =
     hasAssists &&
-    (homeAssists > goalCeiling(homeScore, homeGoals) ||
-      awayAssists > goalCeiling(awayScore, awayGoals));
+    (homeAssists > homeTally.assistCeiling || awayAssists > awayTally.assistCeiling);
 
   /** Small tally chip, e.g. "2/3 gol" — green when it adds up, else amber. */
   const chip = (label: string, ok: boolean) => (
@@ -204,15 +228,21 @@ export function MatchStatsEditor({
   );
 
   const tallies = (side: "home" | "away") => {
-    const goals = side === "home" ? homeGoals : awayGoals;
+    const tally = side === "home" ? homeTally : awayTally;
     const score = side === "home" ? homeScore : awayScore;
     const assists = side === "home" ? homeAssists : awayAssists;
-    const ceiling = goalCeiling(score, goals);
 
     return (
       <>
-        {goalColumn && score !== null && chip(`${goals}/${score} gol`, goals === score)}
-        {hasAssists && assists > 0 && chip(`${assists}/${ceiling} assist`, assists <= ceiling)}
+        {/* The credited figure, not the squad's own goals: an own goal by the
+            opposition is part of this scoreline, and a chip that left it out
+            would report a mismatch on a sheet that adds up. */}
+        {goalColumn &&
+          score !== null &&
+          chip(`${tally.credited}/${score} gol`, tally.credited === score)}
+        {hasAssists &&
+          assists > 0 &&
+          chip(`${assists}/${tally.assistCeiling} assist`, assists <= tally.assistCeiling)}
       </>
     );
   };
@@ -349,13 +379,16 @@ export function MatchStatsEditor({
       <div className="mt-3 flex flex-wrap items-center justify-end gap-3">
         {tooManyAssists ? (
           <p className="mr-auto text-xs font-medium text-destructive">
-            Assist tidak boleh lebih banyak dari gol tim — satu gol maksimal satu assist.
+            Assist tidak boleh lebih banyak dari gol tim — satu gol maksimal satu assist. Gol
+            bunuh diri lawan tidak dihitung.
           </p>
         ) : (
           mismatch && (
             <p className="mr-auto text-xs text-[var(--warning)]">
-              Pencetak gol belum cocok dengan skor {homeScore}–{awayScore}. Abaikan jika selisihnya
-              gol bunuh diri.
+              Pencetak gol belum cocok dengan skor {homeScore}–{awayScore}.
+              {ownGoalColumn
+                ? " Gol bunuh diri diisi di kolom GBD tim yang mencetaknya."
+                : " Abaikan jika selisihnya gol bunuh diri."}
             </p>
           )
         )}

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\GameMatch;
+use App\Support\GoalTally;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
@@ -316,6 +317,14 @@ class MatchStatService
      * assists than it scored. The scoreline is the source of truth when the
      * match is finished; otherwise the recorded scorers are.
      *
+     * An own goal is deliberately **not** part of the ceiling: nobody sets up a
+     * goal against their own keeper, so the room for assists is the goals this
+     * side's own players scored, not the number beside its name on the
+     * scoreboard. Reading the scoreline raw would hand a team one extra assist
+     * for every own goal the opposition gave it — accepted without error, on a
+     * goal no teammate touched. GoalTally owns that arithmetic; see its
+     * docblock for why it is not spelled out twice.
+     *
      * @param  array<int, array{player_id: string, stat_key: string, value: int}>  $stats
      * @param  Collection<string, array{player_id: string, team_id: string}>  $roster
      * @return string|null the error message, or null when the stats are sound
@@ -325,6 +334,10 @@ class MatchStatService
         $sport = $match->event->sport_type;
         $goalKey = Catalog::statKeyForRole($sport, 'goal');
         $assistKey = Catalog::statKeyForRole($sport, 'assist');
+        // Null for every sport that has no such column, which is what makes the
+        // crossing-over below collapse back to the arithmetic this method had
+        // before own goals existed.
+        $ownGoalKey = Catalog::statKeyForRole($sport, 'own_goal');
 
         if ($goalKey === null || $assistKey === null) {
             return null; // sport doesn't track both
@@ -348,10 +361,27 @@ class MatchStatService
 
         foreach ($totals as $teamId => $tally) {
             $assists = $tally[$assistKey] ?? 0;
-            $goals = $match->isFinished() ? (int) ($scores[$teamId] ?? 0) : ($tally[$goalKey] ?? 0);
+
+            // The own goals the OPPOSITION recorded: the part of this side's
+            // scoreline no player of theirs scored, and so the part that leaves
+            // no room for an assist.
+            $opponentId = $teamId === $match->home_team_id ? $match->away_team_id : $match->home_team_id;
+            $conceded = $ownGoalKey === null ? 0 : (int) ($totals[$opponentId][$ownGoalKey] ?? 0);
+
+            $goals = GoalTally::assistCeiling(
+                scored: (int) ($tally[$goalKey] ?? 0),
+                score: $match->isFinished() ? (int) ($scores[$teamId] ?? 0) : null,
+                conceded: $conceded,
+            );
 
             if ($assists > $goals) {
-                return "Assist ({$assists}) tidak boleh lebih banyak dari gol tim ({$goals}) — satu gol maksimal satu assist.";
+                // The reason the ceiling is lower than the scoreline is named,
+                // because the organizer can act on the difference: a sheet that
+                // just says "more than 3 goals" above a 4-3 win reads as a bug
+                // in the app rather than as a gifted goal nobody assisted.
+                $because = $conceded > 0 ? " Gol bunuh diri lawan ({$conceded}) tidak dihitung." : '';
+
+                return "Assist ({$assists}) tidak boleh lebih banyak dari gol tim ({$goals}) — satu gol maksimal satu assist.".$because;
             }
         }
 

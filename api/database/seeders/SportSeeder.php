@@ -26,6 +26,14 @@ class SportSeeder extends Seeder
             // retuning the weight must not change who is allowed to play.
             ['stat_key' => 'yellow_cards', 'label' => 'Kartu Kuning', 'short' => 'KK', 'role' => 'yellow', 'fair_play_weight' => 1],
             ['stat_key' => 'red_cards', 'label' => 'Kartu Merah', 'short' => 'KM', 'role' => 'red', 'fair_play_weight' => 3],
+            // Last, and that placement is deliberate twice over. The lowest
+            // sort_order is the stat the leaderboard ranks by, so anything
+            // slipped ahead of Gol re-ranks every football table in flight; and
+            // the add-own-goals migration appends it the same way, so a freshly
+            // seeded database and a migrated one order their columns alike.
+            // Its value counts for the OTHER team — GoalTally owns that
+            // crossing-over, and the role is what both readers look for.
+            ['stat_key' => 'own_goals', 'label' => 'Gol Bunuh Diri', 'short' => 'GBD', 'role' => 'own_goal'],
         ];
 
         // A bench looks the same in every sport, so this list is shared rather

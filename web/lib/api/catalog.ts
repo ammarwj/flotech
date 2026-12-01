@@ -24,7 +24,7 @@ export interface AdminSportStat {
   stat_key: string;
   label: string;
   short: string;
-  role: "goal" | "assist" | "yellow" | "red" | null;
+  role: "goal" | "own_goal" | "assist" | "yellow" | "red" | null;
   /**
    * Whether this column accepts a negative value — efisiensi and index do, and
    * nothing else so far. Per column rather than per sport: the rebound column

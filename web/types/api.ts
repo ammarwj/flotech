@@ -570,8 +570,11 @@ export interface SportStatDef {
    * can't outnumber the goals, and 'yellow'/'red' are what the suspension
    * engine reads — it may not look for a stat key by name, since an admin can
    * rename keys from /admin/sports.
+   *
+   * 'own_goal' is the one whose value counts for the **other** team; the
+   * crossing-over lives in `goalTally()`, never in a component.
    */
-  role: "goal" | "assist" | "yellow" | "red" | null;
+  role: "goal" | "own_goal" | "assist" | "yellow" | "red" | null;
   /** Whether this column accepts a negative value (efisiensi, index). */
   allows_negative: boolean;
   /** Weight in the fair-play tiebreaker (yellow 1, red 3). 0 = not misconduct. */
@@ -1180,8 +1183,12 @@ export interface StatColumn {
   key: string;
   label: string;
   short: string;
-  /** What the stat means: 'goal' is the scoreline, 'assist' can't exceed it. */
-  role?: "goal" | "assist" | null;
+  /**
+   * What the stat means: 'goal' is the scoreline, 'assist' can't exceed it, and
+   * 'own_goal' is credited to the **other** side — crossed over by
+   * `goalTally()`, never in a component.
+   */
+  role?: "goal" | "own_goal" | "assist" | null;
   /**
    * Whether this column may be typed below zero — basketball's efisiensi and
    * index are, nothing else is. Read through `statFloor()`, never by key: an
