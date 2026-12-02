@@ -1,23 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
-import { id as idLocale } from "date-fns/locale/id";
 import { Users, Monitor } from "lucide-react";
 
 import { getActiveSessions } from "@/lib/api/admin";
-import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { OnlineBadge } from "@/components/shared/online-badge";
 import type { ActiveSession } from "@/types/api";
 
 const dateTime = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—";
-
-const relative = (iso: string | null) =>
-  iso ? formatDistanceToNow(new Date(iso), { addSuffix: true, locale: idLocale }) : "belum pernah";
 
 const roleLabel = (role: string) =>
   role === "super_admin" ? "Super Admin" : "Pengguna";
@@ -149,26 +144,5 @@ function SessionCard({ user }: { user: ActiveSession }) {
         </ul>
       </div>
     </Card>
-  );
-}
-
-function OnlineBadge({ online, lastSeen }: { online: boolean; lastSeen: string | null }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
-        online
-          ? "bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-[var(--success)]"
-          : "bg-[var(--surface-2)] text-muted-foreground"
-      )}
-    >
-      <span
-        className={cn(
-          "h-1.5 w-1.5 rounded-full",
-          online ? "bg-[var(--success)]" : "bg-muted-foreground/60"
-        )}
-      />
-      {online ? "Online" : `Aktif ${relative(lastSeen)}`}
-    </span>
   );
 }

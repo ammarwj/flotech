@@ -36,6 +36,7 @@ import { dialogConsequences } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionHeader } from "@/components/event/section-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { OnlineBadge } from "@/components/shared/online-badge";
 import { InviteOperatorDialog } from "@/components/event/invite-operator-dialog";
 import { EditOperatorPermissionsDialog } from "@/components/event/edit-operator-permissions-dialog";
 import type { EventOperator, EventOperatorInvite, EventOperatorInviteStatus } from "@/types/api";
@@ -90,6 +91,11 @@ export default function EventOperatorsPage() {
     queryKey: ["event-operators", orgId, eventId],
     queryFn: () => getEventOperators(orgId!, eventId),
     enabled: !!orgId,
+    // Presence goes stale on its own — the server decides it from
+    // `last_seen_at`, so without a poll the badge freezes at whatever it said
+    // when the page loaded and claims someone is online long after they left.
+    // Same interval as /admin/active-sessions, which reads the same threshold.
+    refetchInterval: 20000,
   });
 
   const invitesQuery = useQuery({
@@ -182,7 +188,7 @@ export default function EventOperatorsPage() {
         <SectionHeader
           icon={Users}
           title="Operator Aktif"
-          description="Akun yang sudah menerima undangan dan punya akses ke event ini."
+          description="Akun yang sudah menerima undangan dan punya akses ke event ini. Badge Online berarti aktif dalam 5 menit terakhir."
         />
         <CardContent className="grid gap-3">
           {operatorsQuery.isLoading && <Skeleton className="h-20 w-full rounded-lg" />}
@@ -199,7 +205,10 @@ export default function EventOperatorsPage() {
               className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border bg-card p-4"
             >
               <div className="min-w-[13rem] flex-1">
-                <p className="font-semibold">{op.user.full_name}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-semibold">{op.user.full_name}</p>
+                  <OnlineBadge online={op.user.online} lastSeen={op.user.last_seen_at} />
+                </div>
                 <p className="text-sm text-muted-foreground">{op.user.email}</p>
                 <div className="mt-2">
                   <PermissionBadges permissions={op} />

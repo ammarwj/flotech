@@ -3669,6 +3669,12 @@ export interface EventOperator extends EventOperatorPermissions {
     id: string;
     full_name: string;
     email: string;
+    /**
+     * Decided by the server (`App\Support\Presence`), never derived in the
+     * client from `last_seen_at` — see `OnlineBadge`.
+     */
+    online: boolean;
+    last_seen_at: string | null;
   };
   invited_by: string | null;
   created_at: string;

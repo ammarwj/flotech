@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\User;
+use App\Support\Presence;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,19 +16,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class ActiveSessionResource extends JsonResource
 {
-    /** A user counts as "online" if seen within this many minutes. */
-    private const ONLINE_MINUTES = 5;
-
     /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
-        // last_seen_at is per-user, not per-device: JWT access tokens are stateless,
-        // so there is no per-token last-used timestamp. The Online badge therefore
-        // reflects the user, not one specific session.
-        $online = $this->last_seen_at !== null
-            && $this->last_seen_at->gt(now()->subMinutes(self::ONLINE_MINUTES));
+        // Threshold lives in Presence, not here: EventOperatorResource reads
+        // the same one, and two spellings of "online" would let this page and
+        // the organizer's operators page disagree about the same person.
+        $online = Presence::isOnline($this->resource);
 
         // Collapse token churn into real devices: rotation and repeated logins
         // (without logout) leave many active tokens for the same browser/IP. Keep

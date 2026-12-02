@@ -781,6 +781,104 @@ class EventOperatorTest extends TestCase
         $this->assertTrue($operator->fresh()->can_ticketing);
     }
 
+    // ---- Presence ----
+
+    /**
+     * > **Invariant: presence is DERIVED, and the window is spelled once.**
+     * > Compared across three operators in ONE response — just seen, seen
+     * > half an hour ago, and never seen at all. Asserting a single operator
+     * > reads `online: true` passes just as well on a build that hardcodes
+     * > the flag, and asserting a single `false` passes on a build where
+     * > nobody is ever online. `last_seen_at` ships beside the flag only for
+     * > the relative wording, so it is checked for presence, not for being
+     * > the thing the badge reads.
+     */
+    public function test_operator_list_marks_recently_active_accounts_online(): void
+    {
+        $owner = User::factory()->create();
+        $org = $this->org($owner);
+        $event = $this->event($org);
+
+        $fresh = User::factory()->create(['last_seen_at' => now()->subMinute()]);
+        $stale = User::factory()->create(['last_seen_at' => now()->subMinutes(30)]);
+        $never = User::factory()->create(['last_seen_at' => null]);
+
+        foreach ([$fresh, $stale, $never] as $user) {
+            $this->makeOperator($event, $user, ['can_ticketing' => true]);
+        }
+
+        $response = $this->actingAs($owner, 'api')
+            ->getJson("/api/v1/organizations/{$org->id}/events/{$event->id}/operators")
+            ->assertOk();
+
+        $byId = collect($response->json('data'))->keyBy('user.id');
+
+        $this->assertTrue($byId[$fresh->id]['user']['online']);
+        $this->assertFalse($byId[$stale->id]['user']['online']);
+        $this->assertFalse($byId[$never->id]['user']['online']);
+
+        $this->assertNotNull($byId[$stale->id]['user']['last_seen_at']);
+        $this->assertNull($byId[$never->id]['user']['last_seen_at']);
+    }
+
+    /**
+     * The window itself, at both edges — an account seen one minute inside
+     * `Presence::ONLINE_MINUTES` is online, one minute outside is not. Pinned
+     * to the constant rather than to the literal 5, so widening the window
+     * does not need this test rewritten; what it protects is that there IS a
+     * boundary, which a build returning a constant flag has no notion of.
+     */
+    public function test_presence_window_has_both_edges(): void
+    {
+        $owner = User::factory()->create();
+        $org = $this->org($owner);
+        $event = $this->event($org);
+
+        $inside = User::factory()->create([
+            'last_seen_at' => now()->subMinutes(\App\Support\Presence::ONLINE_MINUTES - 1),
+        ]);
+        $outside = User::factory()->create([
+            'last_seen_at' => now()->subMinutes(\App\Support\Presence::ONLINE_MINUTES + 1),
+        ]);
+
+        $this->makeOperator($event, $inside, ['can_ticketing' => true]);
+        $this->makeOperator($event, $outside, ['can_ticketing' => true]);
+
+        $byId = collect(
+            $this->actingAs($owner, 'api')
+                ->getJson("/api/v1/organizations/{$org->id}/events/{$event->id}/operators")
+                ->assertOk()
+                ->json('data')
+        )->keyBy('user.id');
+
+        $this->assertTrue($byId[$inside->id]['user']['online']);
+        $this->assertFalse($byId[$outside->id]['user']['online']);
+    }
+
+    /**
+     * An operator's own request is what stamps `last_seen_at` — `track.seen`
+     * wraps the operator route group, and the badge is worthless if it does
+     * not. **Compared** against the same account before the request, so a
+     * build where the group sits outside `track.seen` (operators forever
+     * "belum pernah" while they are working) fails here rather than reading
+     * as a quiet null.
+     */
+    public function test_an_operator_request_stamps_last_seen(): void
+    {
+        $owner = User::factory()->create();
+        $org = $this->org($owner);
+        $event = $this->event($org);
+
+        $user = User::factory()->create(['last_seen_at' => null]);
+        $this->makeOperator($event, $user, ['can_ticketing' => true]);
+
+        $this->actingAs($user, 'api')
+            ->getJson("/api/v1/organizations/{$org->id}/events/{$event->id}")
+            ->assertOk();
+
+        $this->assertNotNull($user->fresh()->last_seen_at);
+    }
+
     // ---- Cascade on event deletion ----
 
     public function test_deleting_a_draft_event_cascades_operators_and_invites(): void
