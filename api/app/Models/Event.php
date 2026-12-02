@@ -84,6 +84,9 @@ class Event extends Model
         'description',
         'banner_url',
         'rules_config',
+        // Bentuk nomor sertifikat yang diterbitkan event ini; null = default
+        // platform. See App\Support\CertificateNumber.
+        'certificate_number_format',
         'registration_form',
     ];
 
@@ -131,6 +134,26 @@ class Event extends Model
         return Attribute::set(fn (?string $value) => [
             'description' => self::cleanDescription($value),
         ]);
+    }
+
+    /**
+     * One spelling of "inherit the platform default", and it is null.
+     *
+     * An emptied input posts `''`, not null, and the two are indistinguishable
+     * on screen while behaving differently everywhere a reader asks "does this
+     * event set its own format?". `CertificateNumber::formatFor()` already
+     * trims before testing, so `''` would work today — and that is exactly the
+     * kind of agreement that quietly breaks when a second reader appears.
+     * Attached to the attribute rather than to the controller for the reason
+     * written on `description` above: the column has several writers.
+     */
+    protected function certificateNumberFormat(): Attribute
+    {
+        return Attribute::set(function (?string $value) {
+            $trimmed = $value === null ? null : trim($value);
+
+            return ['certificate_number_format' => $trimmed === '' ? null : $trimmed];
+        });
     }
 
     /**

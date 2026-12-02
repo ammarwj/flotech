@@ -13,6 +13,22 @@ return [
     // the slashes used for invoices — this number goes in a URL and a filename.
     'number_prefix' => env('CERTIFICATE_PREFIX', 'CERT'),
 
+    /*
+     * The shape an event numbers its certificates in when it has not set one of
+     * its own (`events.certificate_number_format` null).
+     *
+     * Spelled as a template rather than built in code so there is exactly one
+     * grammar: an organizer typing `{SEQ:3}/JUARA/{MONTH_ROMAN}/{YYYY}` on their
+     * event and the platform default go through the same parser, so the default
+     * cannot quietly behave in a way no organizer's format can reproduce. The
+     * tokens are catalogued in App\Support\CertificateNumber::TOKENS.
+     *
+     * This value renders exactly the `CERT-2026-12-0001` numbers issued before
+     * the column existed — which is what makes the migration's "null, no
+     * backfill" the correct production state rather than a change in behaviour.
+     */
+    'number_format' => env('CERTIFICATE_NUMBER_FORMAT', '{PREFIX}-{YYYY}-{MM}-{SEQ:4}'),
+
     // Where the QR on the PDF points. The web app serves /verify/{number}.
     'verify_url' => rtrim(env('FRONTEND_URL', 'http://localhost:3000'), '/').'/verify',
 

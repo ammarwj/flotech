@@ -581,6 +581,10 @@ export function EventForm({
     courts: initial?.courts ?? [],
     description: initial?.description ?? "",
     banner_url: initial?.banner_url ?? "",
+    // No `certificate_number_format`: it is edited on
+    // /organizer/certificates?tab=settings, and leaving it out of this state is
+    // what keeps it out of the payload — `updateEvent` PATCHes, so a field this
+    // form never sends is a field this form can never overwrite.
   });
 
   // Card thresholds, held as strings so a cleared field stays cleared. Empty
@@ -1872,6 +1876,17 @@ export function EventForm({
             </CardContent>
           </Card>
           )}
+
+          {/* Certificate numbering is NOT here. It lives on
+          /organizer/certificates?tab=settings, next to the templates and the
+          issued list — which is where somebody is standing when they think
+          about it, and this form is not. Deliberately one door and not two: the
+          column has a single writer, so no screen can show a format another
+          screen has already replaced.
+
+          `certificate_number_format` is still absent from this form's payload
+          rather than sent as null, so saving the event here leaves whatever was
+          configured there untouched. */}
 
           <Card>
             <SectionHeader

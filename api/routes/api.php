@@ -203,7 +203,15 @@ Route::prefix('v1')->group(function () {
     Route::get('public/organizations/{orgSlug}', [PublicOrganizationController::class, 'show']);
 
     // Certificate verification — what the QR printed on every certificate opens.
-    Route::get('public/certificates/{number}', [PublicCertificateController::class, 'show']);
+    //
+    // `{number}` is spelled catch-all because a certificate number legitimately
+    // contains slashes: `001/JUARA/XII/2026` is the shape Indonesian paperwork
+    // uses, and organizers can now set it (see App\Support\CertificateNumber).
+    // Without `.*` the segment stops at the first slash, so every QR printed
+    // with such a number 404s — on the one surface whose entire job is to prove
+    // the document is real.
+    Route::get('public/certificates/{number}', [PublicCertificateController::class, 'show'])
+        ->where('number', '.*');
 
     // ID card verification — what the QR printed on a card opens. Its own route
     // rather than one endpoint branching on the number's prefix: the two prove
@@ -752,6 +760,11 @@ Route::prefix('v1')->group(function () {
             Route::middleware('event.perm.documents')->group(function () {
                 Route::get('certificate-recipients', [CertificateController::class, 'recipients']);
                 Route::post('certificates', [CertificateController::class, 'generate']);
+                // What a number format would produce, for the form being typed.
+                // Behind the same permission as issuing because that is who the
+                // answer is for; it reads nothing but the catalogue and the
+                // event's own slug.
+                Route::post('certificate-number-preview', [CertificateController::class, 'numberPreview']);
                 Route::get('id-card-recipients', [IdCardController::class, 'recipients']);
                 Route::post('id-cards', [IdCardController::class, 'generate']);
                 Route::post('id-cards/send', [IdCardController::class, 'send']);
@@ -821,6 +834,11 @@ Route::prefix('v1')->group(function () {
         });
         Route::middleware('event.perm.documents:certificate,App\Models\Certificate')->group(function () {
             Route::get('certificates/{certificate}/download', [CertificateController::class, 'download']);
+            // Correcting a hand-typed number. Alongside download/destroy rather
+            // than in the `{event}` group above because this route carries no
+            // `{event}` segment — the middleware resolves it through the
+            // certificate itself.
+            Route::patch('certificates/{certificate}', [CertificateController::class, 'update']);
             Route::post('certificates/{certificate}/send', [CertificateController::class, 'send']);
             Route::delete('certificates/{certificate}', [CertificateController::class, 'destroy']);
         });

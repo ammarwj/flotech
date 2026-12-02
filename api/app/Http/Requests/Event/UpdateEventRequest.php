@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Event;
 
 use App\Services\Catalog;
+use App\Support\CertificateNumber;
 use App\Support\DisciplineRules;
 use App\Support\MatchClockRules;
 use App\Support\SquadRules;
@@ -51,6 +52,8 @@ class UpdateEventRequest extends FormRequest
             'rules_config' => ['sometimes', 'nullable', 'array'],
             'rules_config.discipline' => ['sometimes', 'nullable', 'array'],
             ...DisciplineRules::validationRules('rules_config.discipline.'),
+            // Satu ejaan untuk kedua pintu — lihat catatan di store request.
+            ...CertificateNumber::validationRules(),
 
             // Berapa babak dan berapa lama, di atas default cabangnya. Field yang
             // dikosongkan datang absen (bukan null), dan MatchClockRules::clean()

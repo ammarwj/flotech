@@ -56,6 +56,10 @@ export type EventInput = Partial<
     | "description"
     | "banner_url"
     | "rules_config"
+    // Own column, not a `rules_config` namespace: that one holds match rulebooks
+    // that merge per namespace and fall back to a sport layer, while this is one
+    // string inherited from nothing but the platform default.
+    | "certificate_number_format"
   >
 > & {
   slug?: string;

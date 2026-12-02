@@ -11,10 +11,12 @@ import {
   Building2,
   Download,
   FileArchive,
+  Hash,
   LayoutTemplate,
   Loader2,
   Mail,
   Plus,
+  Search,
   Trash2,
   Users,
 } from "lucide-react";
@@ -28,6 +30,7 @@ import {
   getCertificateTemplates,
   getCertificateZipBatch,
   sendCertificate,
+  updateCertificateNumber,
   zipCertificates,
 } from "@/lib/api/certificates";
 import { getEvents } from "@/lib/api/events";
@@ -36,11 +39,15 @@ import { anyEventAllows } from "@/lib/plan";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { usePrompt } from "@/components/shared/confirm-provider";
+import { CertificateNumberSettingsPanel } from "@/components/certificate/number-settings-panel";
+import type { Certificate } from "@/types/api";
 import { cn } from "@/lib/utils";
 
 const fmtDate = (iso: string | null) =>
@@ -50,16 +57,24 @@ function CertificatesPage() {
   const router = useRouter();
   const params = useSearchParams();
   const queryClient = useQueryClient();
+  const prompt = usePrompt();
   const { org, orgId, hasNoOrg, isLoading: orgLoading } = useActiveOrg();
 
-  const tab = params.get("tab") === "templates" ? "templates" : "issued";
+  const tabParam = params.get("tab");
+  const tab =
+    tabParam === "templates" || tabParam === "settings" ? tabParam : "issued";
   const eventFilter = params.get("event_id") ?? "";
+  // In the URL beside the event filter, for the same reason: the two narrow the
+  // same list, and a term held in component state would survive a
+  // back-navigation that changed the filter under it.
+  const q = params.get("q") ?? "";
   // In the URL alongside the filter it belongs to, not component state: the
   // filter already lives there, and a page number held locally would survive a
   // back-navigation that changed the filter under it.
   const page = Math.max(1, Number(params.get("page")) || 1);
 
   const [batchId, setBatchId] = useState<string | null>(null);
+  const [search, setSearch] = useState(q);
 
   const eventsQuery = useQuery({
     queryKey: ["events", orgId],
@@ -74,8 +89,9 @@ function CertificatesPage() {
   const canEmail = anyEventAllows(eventsQuery.data, "certificate_email");
 
   const certificatesQuery = useQuery({
-    queryKey: ["certificates", orgId, eventFilter, page],
-    queryFn: () => getCertificates(orgId!, { eventId: eventFilter || undefined, page }),
+    queryKey: ["certificates", orgId, eventFilter, q, page],
+    queryFn: () =>
+      getCertificates(orgId!, { eventId: eventFilter || undefined, q: q || undefined, page }),
     enabled: !!orgId && enabled,
     // Keeps the rows on screen while the next page loads, so paging does not
     // collapse the list to a skeleton and jump the scroll position.
@@ -97,6 +113,56 @@ function CertificatesPage() {
     },
     onError: () => toast.error("Gagal mengirim sertifikat."),
   });
+
+  /**
+   * Correcting a number after the fact, which hand-typed numbers make
+   * inevitable. The API re-renders the PDF — the number is printed on the
+   * document and encoded in its QR — so the row's `has_pdf`/download both
+   * change and the list has to be refetched, not patched in place.
+   */
+  const renumber = useMutation({
+    mutationFn: ({ id, number }: { id: string; number: string }) =>
+      updateCertificateNumber(orgId!, id, number),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["certificates", orgId] });
+      toast.success("Nomor sertifikat diperbarui dan PDF diterbitkan ulang.");
+    },
+    // The 422 that matters here is "number already used", and it names the
+    // field — so the message is the useful half, not a generic failure.
+    onError: (err) => toast.error(parseApiError(err).message),
+  });
+
+  const editNumber = async (cert: Certificate) => {
+    const next = await prompt({
+      title: "Ubah nomor sertifikat",
+      // `usePrompt`, not window.prompt: the consequence below is the part an
+      // organizer does not expect, and a browser prompt has nowhere to say it.
+      description: `Nomor yang tercetak di sertifikat ${cert.recipient_name}.`,
+      label: "Nomor sertifikat",
+      defaultValue: cert.certificate_number,
+      placeholder: "001/JUARA/XII/2026",
+      confirmLabel: "Simpan & terbitkan ulang",
+      requiredMessage: "Nomor sertifikat tidak boleh kosong.",
+      consequences: (
+        <>
+          PDF-nya diterbitkan ulang dengan nomor baru, dan QR di sertifikat akan
+          menunjuk ke halaman verifikasi nomor baru itu. Salinan lama yang sudah
+          diunduh atau dikirim lewat email tetap memuat nomor yang lama.
+        </>
+      ),
+    });
+
+    if (!next) return;
+
+    const trimmed = next.trim();
+
+    // No request for an unchanged number: the API answers 200 without
+    // re-rendering, but asking at all would show a success toast for a save
+    // nobody made.
+    if (trimmed === "" || trimmed === cert.certificate_number) return;
+
+    renumber.mutate({ id: cert.id, number: trimmed });
+  };
 
   const removeCertificate = useMutation({
     mutationFn: (id: string) => deleteCertificate(orgId!, id),
@@ -133,7 +199,10 @@ function CertificatesPage() {
   const zipping = !!batch && batch.status !== "done" && batch.status !== "failed";
 
   const buildZip = useMutation({
-    mutationFn: () => zipCertificates(orgId!, eventFilter || undefined),
+    // Both filters, because the button's label and `disabled` read the total
+    // over both. See zipCertificates().
+    mutationFn: () =>
+      zipCertificates(orgId!, { eventId: eventFilter || undefined, q: q || undefined }),
     onSuccess: (result) => {
       setBatchId(result.batch_id);
       toast.success(`${result.total} sertifikat sedang dikemas.`);
@@ -157,6 +226,30 @@ function CertificatesPage() {
       scroll: false,
     });
   };
+
+  /**
+   * Debounce the box so the server is not asked per keystroke.
+   *
+   * The equality guard is load-bearing: on mount the box is seeded from the
+   * URL, and writing that same value back would drop `page` on every refresh —
+   * so a shared link to page 3 would land on page 1. `page: undefined` when it
+   * really does change, because page 3 of the unfiltered list is usually past
+   * the end of a search's results, and what comes back is an empty table on a
+   * filter that has rows.
+   *
+   * `setBatchId(null)` for the reason the event filter already does it: the zip
+   * on screen was packed from the old term, and leaving its download live hands
+   * over a file that no longer matches what the page says.
+   */
+  useEffect(() => {
+    if (search === q) return;
+    const t = setTimeout(() => {
+      setBatchId(null);
+      setParam({ q: search || undefined, page: undefined });
+    }, 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, q]);
 
   // Deleting the last row of the last page leaves the URL pointing past the end:
   // Laravel answers an out-of-range page with an empty `items` and a `last_page`
@@ -251,18 +344,26 @@ function CertificatesPage() {
                 {eventFilter ? "Unduh event ini (.zip)" : "Unduh semua (.zip)"}
               </Button>
             )}
-            <Button asChild variant="outline">
-              <Link href="/organizer/certificates/templates/new">
-                <LayoutTemplate className="h-4 w-4" />
-                Template baru
-              </Link>
-            </Button>
-            <Button asChild disabled={!templates?.length}>
-              <Link href="/organizer/certificates/generate">
-                <Plus className="h-4 w-4" />
-                Terbitkan
-              </Link>
-            </Button>
+            {/* Both hidden on "Pengaturan": that tab is about how numbers are
+                shaped, and its own Save is the only thing on it to press. A
+                primary "Terbitkan" beside an unsaved format is an invitation to
+                leave without saving it. */}
+            {tab !== "settings" && (
+              <>
+                <Button asChild variant="outline">
+                  <Link href="/organizer/certificates/templates/new">
+                    <LayoutTemplate className="h-4 w-4" />
+                    Template baru
+                  </Link>
+                </Button>
+                <Button asChild disabled={!templates?.length}>
+                  <Link href="/organizer/certificates/generate">
+                    <Plus className="h-4 w-4" />
+                    Terbitkan
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
         }
       />
@@ -272,6 +373,7 @@ function CertificatesPage() {
           [
             ["issued", "Diterbitkan"],
             ["templates", "Template"],
+            ["settings", "Pengaturan"],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -328,8 +430,16 @@ function CertificatesPage() {
             </Card>
           )}
 
-          <div className="mb-4 max-w-xs">
+          {/* Event picker left, search right — the two ends of one row, so the
+              browse control and the find control do not read as a pair of
+              fields to fill in. Each is capped rather than `1fr`: at full width
+              a select holding "Semua event" is mostly empty box, and the two
+              would drift apart as the viewport grows.
+              `flex-wrap` + `w-full` is what puts them on their own lines on a
+              phone, where the right-hand end is the next line down. */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <Select
+              className="w-full sm:w-56"
               value={eventFilter}
               onChange={(e) => {
                 // The zip on screen was packed from the old filter. Leaving its
@@ -351,6 +461,17 @@ function CertificatesPage() {
                 </option>
               ))}
             </Select>
+
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari nomor, nama, tim…"
+                className="pl-9"
+                aria-label="Cari sertifikat"
+              />
+            </div>
           </div>
 
           {certificatesQuery.isLoading ? (
@@ -359,6 +480,32 @@ function CertificatesPage() {
                 <Skeleton key={i} className="h-[76px] w-full rounded-xl" />
               ))}
             </div>
+          ) : certMeta?.total === 0 && (q || eventFilter) ? (
+            /* A filtered miss is not "belum ada sertifikat": the action on that
+               branch is "terbitkan yang pertama", which is wrong advice for an
+               organizer who has hundreds and mistyped a number. The way out is
+               to widen the filter, so that is the button. */
+            <EmptyState
+              icon={Search}
+              title="Tidak ada sertifikat yang cocok"
+              description={
+                q
+                  ? `Tidak ada sertifikat dengan nomor, nama, tim, atau penghargaan yang memuat “${q}”.`
+                  : "Event ini belum punya sertifikat terbit."
+              }
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearch("");
+                    setBatchId(null);
+                    setParam({ q: undefined, event_id: undefined, page: undefined });
+                  }}
+                >
+                  Hapus filter
+                </Button>
+              }
+            />
           ) : certMeta?.total === 0 ? (
             <EmptyState
               icon={Award}
@@ -451,6 +598,16 @@ function CertificatesPage() {
                     <Button
                       size="sm"
                       variant="ghost"
+                      aria-label={`Ubah nomor sertifikat ${cert.recipient_name}`}
+                      title="Ubah nomor sertifikat"
+                      disabled={renumber.isPending}
+                      onClick={() => editNumber(cert)}
+                    >
+                      <Hash className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
                       aria-label={`Hapus sertifikat ${cert.recipient_name}`}
                       onClick={() => removeCertificate.mutate(cert.id)}
                     >
@@ -491,6 +648,8 @@ function CertificatesPage() {
             </div>
           )}
         </>
+      ) : tab === "settings" ? (
+        <CertificateNumberSettingsPanel orgId={orgId} />
       ) : templatesQuery.isLoading ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (

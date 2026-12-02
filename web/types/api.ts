@@ -1438,6 +1438,15 @@ export interface SportEvent {
   /** Competition rules the organizer set, namespaced. {} when never configured. */
   rules_config: EventRulesConfig;
   /**
+   * How this event numbers the certificates it issues, e.g.
+   * `{SEQ:3}/JUARA/{MONTH_ROMAN}/{YYYY}`. `null` means "inherit the platform
+   * default" and is sent raw — never pre-filled with that default, which would
+   * freeze today's value into the row the next time the form saves (the same
+   * reason `derivedSwissRounds()` is only ever a placeholder). What it produces
+   * comes from `previewCertificateNumber()`, never assembled here.
+   */
+  certificate_number_format: string | null;
+  /**
    * Documents and custom fields this event collects at registration. Always all
    * four lists; empty ones mean the form asks for nothing extra. Read it through
    * schemaOf() — never branch on the raw shape.
@@ -3095,6 +3104,52 @@ export interface Certificate {
   has_pdf: boolean;
   issued_at: string;
   sent_at: string | null;
+}
+
+/**
+ * What `POST certificate-number-preview` answers for a format being typed.
+ *
+ * Every field is the server's answer, including `has_sequence` and
+ * `unknown_tokens` — the grammar is spelled once, in
+ * App\Support\CertificateNumber, and a copy in the browser would drift into
+ * promising a shape the API refuses.
+ */
+export interface CertificateNumberPreview {
+  /** The format actually resolved — the platform default when the field is blank. */
+  format: string;
+  /**
+   * The platform's own scheme, whether or not it is the one in use.
+   *
+   * The form offers "otomatis dari sistem" and "format sendiri" side by side,
+   * and each needs a real number under it before either is chosen — so this is
+   * resolved alongside rather than waiting for the field to be cleared. From
+   * the server for the same reason `format` is: a literal in the card would
+   * drift from `config('certificate.number_format')`.
+   */
+  default_format: string;
+  default_samples: string[];
+  /**
+   * Three consecutive numbers, not one: a format that forgot `{SEQ}` looks fine
+   * on a single sample and looks like what it is on three.
+   */
+  samples: string[];
+  has_sequence: boolean;
+  /**
+   * How many times the sequence appears. The count and not just the boolean,
+   * because two is its own mistake: `parse()` splits on the first, so the
+   * second falls through to the literals and prints with its braces intact.
+   */
+  sequence_count: number;
+  /**
+   * The sequence token as actually written (`"{SEQ:3}"`), or null when the
+   * format has none. It is what the width control displays: a value kept
+   * locally would be a second answer to "how wide is the number", and the one
+   * on screen is the one people act on.
+   */
+  sequence_token: string | null;
+  /** Token names the catalogue does not know, e.g. `["TAHUN"]`. */
+  unknown_tokens: string[];
+  tokens: { token: string; description: string }[];
 }
 
 export interface CertificateRecipientTeam {

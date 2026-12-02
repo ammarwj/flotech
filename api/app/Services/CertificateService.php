@@ -7,6 +7,7 @@ use App\Models\CertificateTemplate;
 use App\Models\Event;
 use App\Models\Player;
 use App\Models\Team;
+use App\Support\CertificateNumber;
 use App\Support\QrImage;
 use App\Support\TemplateFields;
 use App\Support\TextFit;
@@ -82,7 +83,11 @@ class CertificateService
      * than failing the batch — re-running after adding a team is a normal thing
      * for an organizer to do, and the unique index would otherwise blow up.
      *
-     * @param  array<int, array{type: string, id: string}>  $recipients
+     * A recipient may carry its own `number`, which is then used verbatim; the
+     * rest are minted from the event's format. One door, not two modes — see
+     * nextNumber().
+     *
+     * @param  array<int, array{type: string, id: string, number?: ?string}>  $recipients
      * @return Collection<int, Certificate>
      */
     public function issueBatch(
@@ -124,7 +129,13 @@ class CertificateService
                 'organization_id' => $event->organization_id,
                 'event_id' => $event->id,
                 'certificate_template_id' => $template->id,
-                'certificate_number' => $this->nextNumber(),
+                // Typed number wins; blank falls through to the event's format.
+                // Read per row rather than as a batch mode so one batch can mix
+                // a hand-numbered "Juara 1" with two hundred auto-numbered
+                // participants — which is what an organizer actually does.
+                'certificate_number' => trim((string) ($recipient['number'] ?? '')) !== ''
+                    ? trim((string) $recipient['number'])
+                    : $this->nextNumber($event, $award),
                 'recipient_type' => $recipient['type'],
                 'recipient_id' => $id,
                 'recipient_name' => $recipient['type'] === 'player' ? $subject->full_name : $subject->name,
@@ -367,31 +378,93 @@ class CertificateService
     }
 
     /**
-     * Next certificate number for the current month, e.g. CERT-2026-07-0001.
-     * Concurrent batches are serialized by locking the month's rows; the unique
-     * index on the column is the backstop.
+     * Next certificate number for an event, in the shape that event asks for —
+     * `CERT-2026-12-0001` by default, `001/JUARA/XII/2026` if that is what the
+     * organizer's paperwork already uses.
      *
-     * Separated by dashes, not the slashes used for invoices: this number is a
-     * URL segment (the QR points at /verify/{number}) and a PDF filename.
+     * Concurrent batches are serialized by locking the series' highest row; the
+     * unique index on the column is the backstop.
+     *
+     * The sequence is DERIVED, never stored: the rendered literals around
+     * `{SEQ}` are the series, so what a format mentions is what the numbering
+     * restarts on, with no second rule to keep in step. The full invariant is
+     * written out on App\Support\CertificateNumber.
+     *
+     * Beware the pair `likePattern()` makes with `sequenceIn()`: LIKE is a cheap
+     * net that can catch a number of a *different* series whose literals happen
+     * to collide, so the sequence a row really carries is read back by
+     * `sequenceIn()` and a row that is not of this series is skipped. Taking the
+     * LIKE match's digits on trust is how one hand-typed oddity sends the whole
+     * series off to a random number.
      */
-    public function nextNumber(): string
+    public function nextNumber(?Event $event = null, string $award = ''): string
     {
-        $prefix = config('certificate.number_prefix', 'CERT');
-        $period = Carbon::now()->format('Y-m');
+        $series = CertificateNumber::parse(CertificateNumber::formatFor($event), $event, $award);
 
-        return DB::transaction(function () use ($prefix, $period) {
+        return DB::transaction(function () use ($series) {
             // Postgres rejects FOR UPDATE alongside an aggregate, so take the
-            // highest row and lock *that* rather than locking a max().
-            // Sequences are zero-padded, so lexical order is numeric order.
-            $last = Certificate::where('certificate_number', 'like', "{$prefix}-{$period}-%")
+            // highest rows and lock *those* rather than locking a max().
+            // Sequences are zero-padded, so lexical order is numeric order —
+            // but only among numbers of the same width, which is why the scan
+            // walks down a few rows instead of trusting the first.
+            $candidates = Certificate::query()
+                // `whereRaw`, because Eloquent's fourth argument is the boolean
+                // and not an escape character: the ESCAPE clause has to be
+                // spelled here. It is not cosmetic — SQLite has no default
+                // escape at all, so a format containing `_` (and some do) would
+                // match a neighbouring series and continue its sequence from a
+                // number that is not its own. The pattern is a binding; only the
+                // escape character itself is literal.
+                ->whereRaw(
+                    'certificate_number like ? escape \''.CertificateNumber::LIKE_ESCAPE.'\'',
+                    [$series->likePattern()],
+                )
                 ->orderByDesc('certificate_number')
                 ->lockForUpdate()
-                ->value('certificate_number');
+                ->limit(50)
+                ->pluck('certificate_number');
 
-            $seq = $last ? ((int) Str::afterLast($last, '-')) + 1 : 1;
+            $seq = 0;
 
-            return sprintf('%s-%s-%04d', $prefix, $period, $seq);
+            foreach ($candidates as $number) {
+                $found = $series->sequenceIn((string) $number);
+
+                if ($found !== null && $found > $seq) {
+                    $seq = $found;
+                }
+            }
+
+            return $series->format($seq + 1);
         });
+    }
+
+    /**
+     * Give an already-issued certificate a different number, and re-render it.
+     *
+     * The re-render is the whole point and is not optional: the number is
+     * printed on the document AND encoded in its QR (see
+     * Certificate::verifyUrl()), so writing the column alone leaves the paper in
+     * somebody's hand disagreeing with the record it is supposed to prove — the
+     * same class of split as a stored ban outliving the card that caused it.
+     *
+     * The old object is overwritten rather than kept: `pdf_key` is the row's id,
+     * so there is no second file to leak, and a stale PDF under a number nobody
+     * holds is a document claiming to be current.
+     */
+    public function renumber(Certificate $certificate, string $number): Certificate
+    {
+        $certificate->update(['certificate_number' => $number]);
+
+        $template = $certificate->template;
+
+        if ($template) {
+            // Re-resolved from the template, not from the stored PDF: the QR has
+            // to be regenerated for the new verify URL, and `values()` reads
+            // `field_values`, so everything else the document said stays frozen.
+            $this->store($certificate, $template);
+        }
+
+        return $certificate;
     }
 
     /**

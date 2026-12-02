@@ -48,7 +48,10 @@ class CertificateZipTest extends TestCase
      * An issued certificate whose PDF really sits on the disk, which is the
      * state `CertificateService::store()` leaves behind.
      */
-    private function certificate(Organization $org, Event $event, string $number, bool $withPdf = true): Certificate
+    /**
+     * @param  array<string, mixed>  $attrs
+     */
+    private function certificate(Organization $org, Event $event, string $number, bool $withPdf = true, array $attrs = []): Certificate
     {
         $certificate = Certificate::create([
             'organization_id' => $org->id,
@@ -59,6 +62,7 @@ class CertificateZipTest extends TestCase
             'recipient_name' => 'Ahmad Fauzi',
             'award_title' => 'Juara 1',
             'issued_at' => now(),
+            ...$attrs,
         ]);
 
         if ($withPdf) {
@@ -70,11 +74,14 @@ class CertificateZipTest extends TestCase
         return $certificate;
     }
 
-    private function zip(User $user, Organization $org, ?string $eventId = null): TestResponse
+    private function zip(User $user, Organization $org, ?string $eventId = null, ?string $q = null): TestResponse
     {
         return $this->actingAs($user, 'api')->postJson(
             "/api/v1/organizations/{$org->id}/certificates/zip",
-            $eventId ? ['event_id' => $eventId] : [],
+            array_filter([
+                'event_id' => $eventId,
+                'q' => $q,
+            ]),
         );
     }
 
@@ -404,6 +411,87 @@ class CertificateZipTest extends TestCase
             ->getJson("/api/v1/organizations/{$org->id}/certificates")
             ->assertOk()
             ->assertJsonPath('data.meta.total', 3);
+    }
+
+    /**
+     * The search box, over all four columns it claims to cover.
+     *
+     * Every case compares a hit against a miss in the same request: a build
+     * whose `when()` never fires answers 3 to everything and would satisfy any
+     * single "the row is there" assertion.
+     */
+    public function test_the_search_term_narrows_the_list(): void
+    {
+        $user = User::factory()->create();
+        $org = $this->orgFor($user);
+        $event = $this->eventOn($org);
+
+        $this->certificate($org, $event, 'CERT-2026-07-0300', attrs: [
+            'recipient_name' => 'Ahmad Fauzi',
+            'team_name' => 'Garuda FC',
+            'award_title' => 'Juara 1',
+        ]);
+        $this->certificate($org, $event, 'MANTAP-0042', attrs: [
+            'recipient_name' => 'Budi Santoso',
+            'team_name' => 'Rajawali',
+            'award_title' => 'Juara 2',
+        ]);
+        $this->certificate($org, $event, 'CERT-2026-07-0302', attrs: [
+            'recipient_name' => 'Citra Dewi',
+            'team_name' => 'Rajawali',
+            'award_title' => 'Juara 3',
+        ]);
+
+        $total = function (string $term) use ($user, $org): int {
+            $response = $this->actingAs($user, 'api')
+                ->getJson("/api/v1/organizations/{$org->id}/certificates?q=".urlencode($term))
+                ->assertOk();
+
+            return (int) $response->json('data.meta.total');
+        };
+
+        // The number: the form the question actually arrives in — somebody
+        // reads it off the paper they are holding.
+        $this->assertSame(1, $total('MANTAP-0042'));
+        // Case-insensitively, which a plain LIKE would get wrong on Postgres
+        // only — green on sqlite, broken in production.
+        $this->assertSame(1, $total('mantap'));
+        $this->assertSame(1, $total('budi'));
+        $this->assertSame(2, $total('Rajawali'));
+        $this->assertSame(1, $total('Juara 1'));
+        $this->assertSame(0, $total('tidak ada'));
+
+        // `%` is text, not a pattern. Without ESCAPE it matches everything,
+        // which reads on screen exactly like the filter being broken.
+        $this->assertSame(0, $total('%'));
+    }
+
+    public function test_the_zip_honours_the_search_term(): void
+    {
+        $user = User::factory()->create();
+        $org = $this->orgFor($user);
+        $event = $this->eventOn($org);
+
+        $wanted = $this->certificate($org, $event, 'MANTAP-0042');
+        $this->certificate($org, $event, 'CERT-2026-07-0310');
+        $this->certificate($org, $event, 'CERT-2026-07-0311');
+
+        // Both halves: the button's label and `disabled` read `meta.total`,
+        // which is the count over the term. A zip that ignored it would hand
+        // over the whole history from a screen showing one row.
+        $response = $this->zip($user, $org, q: 'mantap')
+            ->assertAccepted()
+            ->assertJsonPath('data.total', 1);
+
+        $this->assertSame(
+            ['MANTAP-0042.pdf'],
+            $this->entriesOf($user, $org, $response->json('data.batch_id')),
+        );
+        $this->assertNotNull($wanted->fresh()->pdf_key);
+
+        $this->zip($user, $org)
+            ->assertAccepted()
+            ->assertJsonPath('data.total', 3);
     }
 
     public function test_the_cap_bounds_one_batch(): void

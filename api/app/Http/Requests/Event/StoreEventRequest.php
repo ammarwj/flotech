@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Event;
 
 use App\Services\Catalog;
+use App\Support\CertificateNumber;
 use App\Support\DisciplineRules;
 use App\Support\MatchClockRules;
 use App\Support\SquadRules;
@@ -57,6 +58,11 @@ class StoreEventRequest extends FormRequest
             'rules_config' => ['sometimes', 'nullable', 'array'],
             'rules_config.discipline' => ['sometimes', 'nullable', 'array'],
             ...DisciplineRules::validationRules('rules_config.discipline.'),
+            // Bentuk nomor sertifikat event ini. Kolom sendiri, BUKAN namespace
+            // di `rules_config`: yang itu aturan pertandingan yang di-merge per
+            // namespace dan punya lapis default cabang, sementara ini satu
+            // string yang tidak diwarisi dari mana pun selain default platform.
+            ...CertificateNumber::validationRules(),
 
             // Berapa babak dan berapa lama, di atas default cabangnya. Field yang
             // dikosongkan datang absen (bukan null), dan MatchClockRules::clean()

@@ -98,6 +98,14 @@ class EventResource extends JsonResource
             // event that has never been configured binds as {} rather than [].
             // Organizer-only: the public resource has no business carrying it.
             'rules_config' => (object) ($this->rules_config ?? []),
+            // Bentuk nomor sertifikat event ini; null = ikut default platform.
+            // Dikirim MENTAH (null tetap null, bukan dijatuhkan ke default di
+            // sini) karena form membedakan keduanya: kosong berarti "warisi",
+            // dan default yang dituliskan ke dalam input membekukan nilai hari
+            // ini ke dalam baris — kesalahan yang sama dengan
+            // `derivedSwissRounds()` yang sengaja cuma placeholder. Pratinjau
+            // nomornya datang dari endpointnya sendiri, bukan dirangkai klien.
+            'certificate_number_format' => $this->certificate_number_format,
             // What the registration form asks entrants for. Unlike rules_config
             // this one is also public — the public register page renders itself
             // from it — which is why it is its own column and not a namespace

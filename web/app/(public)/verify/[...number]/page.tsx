@@ -17,14 +17,29 @@ const fmtDate = (iso: string | null) =>
 /**
  * What the QR printed on every certificate opens. Anyone holding the paper can
  * check it against the issuer's record — no login, nothing to install.
+ *
+ * `[...number]`, not `[number]`: a certificate number legitimately contains
+ * slashes now that organizers set their own format (`001/JUARA/XII/2026` is the
+ * shape Indonesian paperwork uses — see App\Support\CertificateNumber). A single
+ * dynamic segment stops at the first slash, so every QR printed with such a
+ * number would 404 on the one page whose job is to prove the document is real.
+ * The API route is spelled catch-all for the same reason.
  */
 export default function VerifyCertificatePage() {
-  const { number } = useParams<{ number: string }>();
+  const params = useParams<{ number: string | string[] }>();
+
+  // Re-joined with the slashes Next split it on, so the number sent to the API
+  // is the number printed on the paper. Still a plain string for a one-segment
+  // number — which is every certificate issued before formats existed.
+  const number = Array.isArray(params.number)
+    ? params.number.join("/")
+    : (params.number ?? "");
 
   const query = useQuery({
     queryKey: ["verify-certificate", number],
     queryFn: () => verifyCertificate(number),
     retry: false,
+    enabled: number !== "",
   });
 
   const cert = query.data;
