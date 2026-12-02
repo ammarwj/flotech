@@ -331,10 +331,66 @@ class Catalog
      * players at all. Both gates that were written that way now read `scoring`
      * positively instead (see MatchClockRules and SquadRules), and this is where
      * the next one lands rather than growing a third copy of the negation.
+     *
+     * **Not the ticket gate.** It was, for as long as there were only twelve
+     * sports — see sellsTickets() below for why that stopped being true.
      */
     public static function isCompetitive(?string $slug): bool
     {
         return in_array(self::scoringOf($slug), ['goal', 'set'], true);
+    }
+
+    /**
+     * Whether this sport may sell spectator tickets.
+     *
+     * A second question, and keeping it separate from isCompetitive() above is
+     * load-bearing: the two were one function until `scoring: 'ticket'` existed,
+     * agreeing for every sport because none of them could answer them
+     * differently. A fun run has nothing to schedule *and* no gated venue to
+     * sell a seat to — its runners carry their own QR, minted by markPaid() and
+     * scanned at /race-scan. An Acara Umum has nothing to schedule either, and
+     * tickets are the entire event.
+     *
+     * Folded back together, the ticket gate would 422 the one kind of event
+     * whose whole purpose is the ticket gate — with a message pointing at a
+     * Peserta Lomba page it does not have.
+     *
+     * Spelled as a positive list for the reason the docblock above gives: the
+     * negation (`!== 'none'`) would have admitted `ticket` silently, and will
+     * admit whatever the fifth value turns out to be.
+     */
+    public static function sellsTickets(?string $slug): bool
+    {
+        return in_array(self::scoringOf($slug), ['goal', 'set', 'ticket'], true);
+    }
+
+    /**
+     * Whether anybody registers for this sport at all.
+     *
+     * The third question, and the three are genuinely independent rather than a
+     * flag and its two negations: a competition answers yes to all of them, a
+     * fun run takes entrants and sells no ticket, and an Acara Umum sells
+     * tickets and takes no entrant. Each pair of sports agrees on two of the
+     * three, which is why one gate could stand in for another for twelve sports
+     * and then quietly stop.
+     *
+     * Read by **both** halves of the pair the public page needs —
+     * `Event::registrationIsPubliclyOpen()` and the
+     * `online_registration_enabled` flag in PublicEventResource — so an event
+     * nobody can register for never advertises a form and never announces one as
+     * closed either. One reader was not enough, and the gap was visible on the
+     * page: with only the first, an Acara Umum printed "Pendaftaran ditutup"
+     * over a door that never existed. Both reading this function is what keeps
+     * them from disagreeing about whether there is a door at all.
+     *
+     * The window columns are untouched for every kind: this says the door does
+     * not exist, not that it is shut. The organizer's own entry path
+     * (`isRegistrationOpen()`) stays open, the same asymmetry
+     * `online_registration` already documents.
+     */
+    public static function takesEntrants(?string $slug): bool
+    {
+        return in_array(self::scoringOf($slug), ['goal', 'set', 'none'], true);
     }
 
     /**

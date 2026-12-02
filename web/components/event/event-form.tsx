@@ -11,6 +11,7 @@ import {
   MapPin,
   Plus,
   RectangleVertical,
+  Ticket,
   Timer,
   Trash2,
   Trophy,
@@ -45,6 +46,7 @@ import {
   tracksClock,
   tracksDiscipline,
 } from "@/lib/scoring";
+import { eventKindOfSport } from "@/lib/event-kind";
 import { isRaceSport } from "@/lib/race";
 import { compressToWebp } from "@/lib/image";
 import {
@@ -132,19 +134,21 @@ function EventSummary({
   categories,
   banner,
   days,
-  isRace,
+  showCategories,
 }: {
   v: EventInput;
   categories: CategoryDraft[];
   banner: string | null;
   days: number | null;
   /**
-   * A race's categories live in `race_categories`, so the drafts below are
-   * empty for it and the block would read "0 kategori" over an event whose
-   * categories are simply somewhere else — the same misreading the event list
-   * avoids by hiding its own count.
+   * Whether the category block is worth rendering at all.
+   *
+   * A race's categories live in `race_categories` and an Acara Umum's in
+   * `ticket_categories`, so the drafts below are empty for both and the block
+   * would read "0 kategori" over an event whose categories are simply somewhere
+   * else — the same misreading the event list avoids by hiding its own count.
    */
-  isRace: boolean;
+  showCategories: boolean;
 }) {
   const { sportLabel, sportColor: colorOf, formatLabel } = useCatalog();
   const sport = v.sport_type ?? "";
@@ -201,7 +205,7 @@ function EventSummary({
             )}
           </SummaryRow>
         </div>
-        {!isRace && (
+        {showCategories && (
         <div className="space-y-2 border-t border-border pt-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {categories.length} kategori
@@ -778,6 +782,24 @@ export function EventForm({
    * an admin adds another non-competitive sport.
    */
   const isRace = isRaceSport(selectedSport);
+  /**
+   * Whether this sport holds competition categories at all — the gate for every
+   * block about teams, courts, rosters and jaminan.
+   *
+   * **Most of the eight places that read `isRace` actually meant this**, and
+   * they were the same answer for as long as a fun run was the only sport
+   * without fixtures. An Acara Umum has no entrant whatsoever, so an
+   * `isRace`-gated form would have offered it a competition category editor, a
+   * court list `ScheduleService` never reads, a roster-completeness toggle over
+   * teams that cannot exist, and a jaminan held against them. Spelled as a
+   * positive membership test for the reason `lib/event-kind.ts` documents: the
+   * negation is what let `"ticket"` through everywhere when it was added.
+   *
+   * `isRace` is kept for the one question that is genuinely about a race — which
+   * card replaces the category editor, since a fun run has a race setup panel to
+   * point at and an Acara Umum has nothing to set up at all.
+   */
+  const isCompetition = eventKindOfSport(selectedSport) === "competition";
   // What this sport's cards are actually called, and what it defaults to —
   // both shown as placeholders so a blank field reads as "inherited", not "0".
   const sportCards = disciplineStatDefs(selectedSport);
@@ -835,9 +857,10 @@ export function EventForm({
     setClientErrors(next);
 
     const catNext: Record<string, string | undefined> = {};
-    // Skipped for a race: the drafts below are never rendered and never sent,
-    // so validating them would block a save on a field nobody can see.
-    if (!isRace) {
+    // Skipped for a sport without competition categories: the drafts below are
+    // never rendered and never sent, so validating them would block a save on a
+    // field nobody can see.
+    if (isCompetition) {
       for (const c of categories) {
         if (!c.name?.trim()) catNext[c._key] = "Nama kategori wajib diisi.";
       }
@@ -872,11 +895,10 @@ export function EventForm({
 
     // `undefined`, not `[]`: the request treats an absent key as "do not touch
     // the stored categories" and an empty array as "delete them all", and a
-    // race event has none either way. Sending `[]` would also trip the
-    // `min:1` rule the create request still carries.
-    const cleanedCategories: EventCategoryInput[] | undefined = isRace
-      ? undefined
-      : categories.map((c) => ({
+    // sport without competition categories has none either way. Sending `[]`
+    // would also trip the `min:1` rule the create request still carries.
+    const cleanedCategories: EventCategoryInput[] | undefined = isCompetition
+      ? categories.map((c) => ({
           id: c.id,
           name: c.name!.trim(),
           participant_type: c.participant_type ?? "team",
@@ -886,7 +908,8 @@ export function EventForm({
           registration_fee: c.registration_fee ?? 0,
           max_teams: c.max_teams ?? null,
           bracket_config: c.bracket_config ?? null,
-        }));
+        }))
+      : undefined;
 
     // Drop blank court rows so an empty input never becomes a nameless court.
     const cleanedCourts = (v.courts ?? []).map((c) => c.trim()).filter(Boolean);
@@ -915,17 +938,17 @@ export function EventForm({
         // selisihnya baru terlihat saat admin menambah cabang baru.
         ...(namesSquad(selectedSport) ? { squad: cleanedSquad } : {}),
         // Same reasoning again, and the same two halves the card below is gated
-        // on: a race has no teams to hold a jaminan against and a cardless
-        // cabang has nothing to deduct, so the key is left out instead of being
-        // posted as zeroes. Leaving it out keeps a stored deposit dormant, which
-        // is what the other three rulebooks do and what the per-namespace merge
-        // in EventController::update() is there for — an event switched to
+        // on: a sport without competition categories has no teams to hold a
+        // jaminan against, and a cardless cabang has nothing to deduct, so the
+        // key is left out instead of being posted as zeroes. Leaving it out
+        // keeps a stored deposit dormant, which is what the other three
+        // rulebooks do and what the per-namespace merge in
+        // EventController::update() is there for — an event switched to
         // basketball and back keeps the nominal it had.
-        ...(isRace || !tracksDiscipline(selectedSport) ? {} : { deposit }),
-        // Applies to every team sport the same way, race included at the
-        // type level — but a race has no squad teams to gate either, so this
-        // just never fires there in practice. No gate needed, unlike the
-        // three above.
+        ...(isCompetition && tracksDiscipline(selectedSport) ? { deposit } : {}),
+        // Applies to every team sport the same way. A fun run and an Acara Umum
+        // have no squad teams to gate either, so this just never fires there in
+        // practice. No gate needed, unlike the three above.
         registration: registrationReq,
       },
     });
@@ -1110,12 +1133,16 @@ export function EventForm({
             </CardContent>
           </Card>
 
+          {/* Three arms, because "what does this event sell?" has three
+              answers and each points somewhere different. The slot is the same
+              one in all three — the reading order is name the event, then say
+              what it sells — but an Acara Umum cannot borrow the race card:
+              there is no price list to come back and fill in, and telling
+              somebody to set up categories after saving would send them looking
+              for a panel that is not there. */}
           {isRace ? (
             /* The live editor when the caller has one to give — the edit page
-               does — and otherwise a card saying why there is nothing here yet.
-               Both land in the slot the competition category editor occupies,
-               because for a race the one replaces the other and the reading
-               order is the same: name the event, then say what it sells. */
+               does — and otherwise a card saying why there is nothing here yet. */
             (raceSetup ?? (
               <Card>
                 <SectionHeader
@@ -1132,6 +1159,21 @@ export function EventForm({
                 </CardContent>
               </Card>
             ))
+          ) : !isCompetition ? (
+            <Card>
+              <SectionHeader
+                icon={Ticket}
+                title="Tiket Penonton"
+                description="Acara umum tidak punya pertandingan maupun pendaftaran peserta — yang dijual tiketnya."
+              />
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Kategori tiket (mis. Reguler, VIP), harga, dan kuotanya diatur
+                  di halaman Tiket setelah event ini disimpan. QR tiap tiket
+                  dipindai di halaman Scan Tiket pada hari H.
+                </p>
+              </CardContent>
+            </Card>
           ) : (
           <Card>
             <SectionHeader
@@ -1695,7 +1737,7 @@ export function EventForm({
         asks the stat catalogue, so a cabang an admin gives cards to tomorrow
         gets this back without a deploy, and it cannot drift from the gate
         DepositService::forEvent() now runs on. */}
-          {!isRace && tracksDiscipline(selectedSport) && (
+          {isCompetition && tracksDiscipline(selectedSport) && (
           <Card>
             <SectionHeader
               icon={Wallet}
@@ -1773,10 +1815,10 @@ export function EventForm({
 
           {/* Squad-type entries only — singles/doubles already have a
           mandatory, exact-sized roster via EventCategory::rosterSize(),
-          which this toggle doesn't touch. Gated on `isRace` for the same
-          reason the Jaminan card above is: a race has no squad teams to
-          require a roster from either. */}
-          {!isRace && (
+          which this toggle doesn't touch. Gated on `isCompetition` for the same
+          reason the Jaminan card above is: neither a fun run nor an Acara Umum
+          has squad teams to require a roster from. */}
+          {isCompetition && (
           <Card>
             <SectionHeader
               icon={Users}
@@ -1854,12 +1896,13 @@ export function EventForm({
               </div>
 
               {/* Courts are read by exactly one thing — ScheduleService, which
-              spreads fixtures across lanes. A race reaches it never, so the
-              rows would be a list of venues nothing ever assigns. The stored
-              value is still posted back untouched (the state is seeded from
-              `initial` and nothing here edits it), so a sport switched back to
-              a competition one finds its lanes where it left them. */}
-              {!isRace && (
+              spreads fixtures across lanes. A sport without fixtures reaches it
+              never, so the rows would be a list of venues nothing ever assigns.
+              The stored value is still posted back untouched (the state is
+              seeded from `initial` and nothing here edits it), so a sport
+              switched back to a competition one finds its lanes where it left
+              them. */}
+              {isCompetition && (
               <div className="grid gap-2">
                 <Label className="font-semibold">Lapangan</Label>
                 {(v.courts ?? []).length > 0 && (
@@ -2024,7 +2067,7 @@ export function EventForm({
             categories={categories}
             banner={bannerShown}
             days={days}
-            isRace={isRace}
+            showCategories={isCompetition}
           />
         </aside>
       </div>

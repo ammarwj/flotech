@@ -10,7 +10,7 @@ import { getEvents } from "@/lib/api/events";
 import { downloadTicketPoster } from "@/lib/api/tickets";
 import { parseApiError } from "@/lib/api/errors";
 import { isTicketingEnabled } from "@/lib/plan";
-import { isRaceEvent } from "@/lib/race";
+import { sellsTickets } from "@/lib/event-kind";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -66,9 +66,15 @@ export default function TicketsOverviewPage() {
   // plan note on each row below is a different kind of refusal, one an upgrade
   // can answer; this one it cannot, so the row would be a dead end.
   //
+  // Asked through `sellsTickets()` rather than `!isRaceEvent()`, which is what
+  // this read until there was a third kind of event. The two agree here — an
+  // Acara Umum belongs on this page, and the negation would have kept it — but
+  // only by luck: it is the same spelling that put Jadwal and Klasemen on an
+  // event with no fixtures, and the next value will not be so kind.
+  //
   // Filtered here and not in `getEvents()` — that call feeds the event list,
   // the certificate picker and more, each of which decides for itself.
-  const events = eventsQuery.data?.filter((ev) => !isRaceEvent(ev));
+  const events = eventsQuery.data?.filter(sellsTickets);
 
   return (
     <div>

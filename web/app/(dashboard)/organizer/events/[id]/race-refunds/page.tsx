@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { dialogConsequences } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/shared/page-header";
-import { RaceRouteGuard } from "@/components/event/race-route-guard";
+import { EventKindGuard } from "@/components/event/event-kind-guard";
 import type { RaceEntry } from "@/types/api";
 
 /**
@@ -188,7 +188,7 @@ export default function RaceRefundsPage() {
         }
       />
 
-      <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="race">
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["race"]}>
         {query.isPending && (
           <div className="grid gap-3">
             {[0, 1].map((i) => (
@@ -357,7 +357,7 @@ export default function RaceRefundsPage() {
             </div>
           </section>
         )}
-      </RaceRouteGuard>
+      </EventKindGuard>
 
       {/* Confirmed before it runs, because it is three irreversible things at
           once — and the one organizers do not expect is the third. Spelled out

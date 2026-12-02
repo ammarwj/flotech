@@ -24,8 +24,8 @@ import { parseApiError } from "@/lib/api/errors";
 import { PAYMENT_METHOD_LABELS, rupiah } from "@/lib/labels";
 import { getEvent } from "@/lib/api/events";
 import { isExportEnabled, isTicketingEnabled } from "@/lib/plan";
-import { isRaceEvent } from "@/lib/race";
-import { RaceRouteGuard } from "@/components/event/race-route-guard";
+import { sellsTickets } from "@/lib/event-kind";
+import { EventKindGuard } from "@/components/event/event-kind-guard";
 import { ExportButtons } from "@/components/event/export-buttons";
 import { ParticipantDocumentButtons } from "@/components/payment/document-buttons";
 import { CopyLinkButton } from "@/components/shared/copy-link-button";
@@ -75,7 +75,7 @@ function TicketBuyersPage() {
   const ticketing = isTicketingEnabled(eventQuery.data);
   // Same pair as the tickets page: a race has no spectator ticket to have a
   // buyer of, and that is the sport, not the plan.
-  const isRace = isRaceEvent(eventQuery.data);
+  const ticketed = sellsTickets(eventQuery.data);
   const canExport = isExportEnabled(eventQuery.data);
 
   // The whole filter row lives in the query string: this page is the one an
@@ -120,7 +120,7 @@ function TicketBuyersPage() {
         q: q || undefined,
         page,
       }),
-    enabled: !!orgId && ticketing && !isRace,
+    enabled: !!orgId && ticketing && ticketed,
     // The list keeps the previous page on screen while the next one loads —
     // without it every filter change blanks the page back to skeletons, and the
     // filter row jumps as the summary cards unmount under it.
@@ -181,9 +181,10 @@ function TicketBuyersPage() {
   const pick = (patch: Record<string, string | undefined>) =>
     setParams({ ...patch, page: undefined });
 
-  // `!isRace` for the reason the tickets page gives: both are true for a fun
-  // run on a plan without tickets, and the upgrade is the one that cannot help.
-  if (eventQuery.data && !ticketing && !isRace) {
+  // Both halves, for the reason the tickets page gives: a fun run on a plan
+  // without tickets fails both, and the plan notice is the one that cannot
+  // help — the EventKindGuard below says the useful thing instead.
+  if (eventQuery.data && !ticketing && ticketed) {
     return (
       <div>
         <PageHeader
@@ -218,7 +219,7 @@ function TicketBuyersPage() {
         backLabel="Tiket"
         actions={
           // Nothing to export from a list that cannot exist.
-          isRace ? undefined : (
+          !ticketed ? undefined : (
           <ExportButtons
             orgId={orgId ?? undefined}
             eventId={eventId}
@@ -230,7 +231,7 @@ function TicketBuyersPage() {
         }
       />
 
-      <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="competition">
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition", "general"]}>
 
       {ordersQuery.isLoading ? (
         <div className="grid gap-3">
@@ -395,7 +396,7 @@ function TicketBuyersPage() {
           )}
         </>
       )}
-      </RaceRouteGuard>
+      </EventKindGuard>
     </div>
   );
 }

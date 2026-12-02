@@ -84,17 +84,20 @@ class StoreEventRequest extends FormRequest
             'rules_config.registration.require_officials' => ['sometimes', 'nullable', 'boolean'],
             // Format, bracket config, fee and team cap live on each category.
             // `required` normally, because a competition event with no
-            // category is an event nothing can be entered in — but a fun run
-            // has no competition categories at all (its own live in
-            // `race_categories`), so demanding one would make the sport
-            // impossible to create.
+            // category is an event nothing can be entered in — but two sports
+            // have no competition categories at all: a fun run's own live in
+            // `race_categories`, and an Acara Umum takes no entrant whatsoever.
+            // Demanding one would make both impossible to create.
             //
-            // Read off the payload rather than a stored row: this is the create
-            // path, there is no event yet, and `sport_type` is required above
-            // so it is always there to read. `Catalog::scoringOf()` is the same
-            // single reader every gate uses — see MatchClockRules.
+            // Asked through `Catalog::isCompetitive()` rather than
+            // `scoringOf() === 'none'`, which is what this read until there was
+            // a fourth value: that spelling is the negation its docblock warns
+            // about, and it would have demanded a competition category from an
+            // event that can never have one. Read off the payload rather than a
+            // stored row — this is the create path, there is no event yet, and
+            // `sport_type` is required above so it is always there to read.
             ...EventCategoryRules::make(
-                Catalog::scoringOf($this->input('sport_type')) === 'none' ? 'nullable' : 'required',
+                Catalog::isCompetitive($this->input('sport_type')) ? 'required' : 'nullable',
             ),
         ];
     }

@@ -24,7 +24,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/shared/page-header";
-import { RaceRouteGuard } from "@/components/event/race-route-guard";
+import { EventKindGuard } from "@/components/event/event-kind-guard";
 import type { ScanResponse, ScanResult } from "@/types/api";
 
 type Feedback = {
@@ -168,7 +168,7 @@ export default function ScanPage() {
            one row higher. */
       />
 
-      <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="competition">
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition"]}>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card className="overflow-hidden p-0">
@@ -297,7 +297,7 @@ export default function ScanPage() {
           </Card>
         </div>
       </div>
-      </RaceRouteGuard>
+      </EventKindGuard>
     </div>
   );
 }

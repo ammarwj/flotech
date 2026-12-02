@@ -26,18 +26,23 @@ class CatalogTest extends TestCase
 
         // A literal, not Sport::count(): the number is here so that adding a
         // sport makes someone read this test rather than let the catalog drift
-        // away from what it claims to ship. Nine from SportSeeder plus fun_run,
-        // which is seeded by its own migration rather than by the seeder — see
-        // seed_fun_run_sport for why.
-        $this->assertCount(10, $data['sports']);
+        // away from what it claims to ship. Nine from SportSeeder plus fun_run
+        // and general_event, each seeded by its own migration rather than by the
+        // seeder — see seed_fun_run_sport for why.
+        $this->assertCount(11, $data['sports']);
         $this->assertSame('football', $data['sports'][0]['slug']);
         $this->assertSame('goal', $data['sports'][0]['stats'][0]['role']);
         $this->assertSame('set', collect($data['sports'])->firstWhere('slug', 'volleyball')['scoring']);
 
-        // All three scoring values reach the client, compared rather than
-        // checked one at a time: `none` says the sport holds no matches at all,
-        // and asserting it alone would pass even if every sport reported it.
+        // All four scoring values reach the client, compared rather than checked
+        // one at a time: two of them say the sport holds no matches at all, and
+        // asserting either alone would pass even if every sport reported it.
+        // What separates those two is who pays — a fun run's entrants register,
+        // an Acara Umum's audience buys a ticket — which is why they are two
+        // values and not one `is_competitive: false`. GeneralEventTest holds the
+        // matrix of the three gates that read them.
         $this->assertSame('none', collect($data['sports'])->firstWhere('slug', 'fun_run')['scoring']);
+        $this->assertSame('ticket', collect($data['sports'])->firstWhere('slug', 'general_event')['scoring']);
         // And it carries no stored rulebook — same as volleyball, which is the
         // point: an empty config is NOT what switches these features off. That
         // is `scoring`, which is why the two sports look identical here and

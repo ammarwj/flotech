@@ -199,13 +199,17 @@ class TicketCategoryController extends Controller
      * swallowed into a plan toast it would send somebody to buy an upgrade that
      * cannot change the answer.
      *
-     * Asked through `Catalog::isCompetitive()`, whose docblock names itself the
-     * landing place for exactly this gate — the alternative is a third copy of
-     * the `scoring` negation it exists to prevent.
+     * Asked through `Catalog::sellsTickets()`, **not** `isCompetitive()`. They
+     * were the same function here until `scoring: 'ticket'` existed, and the
+     * difference is the whole reason it was split: an Acara Umum schedules
+     * nothing, so `isCompetitive()` refuses it — yet tickets are the entire
+     * event. The refusal below would have fired on the one kind of event this
+     * controller exists for, and said "mendaftar lewat halaman Peserta Lomba"
+     * about a page it does not have.
      */
     protected function ensureTicketsEnabled(Event $event): ?JsonResponse
     {
-        if (! Catalog::isCompetitive($event->sport_type)) {
+        if (! Catalog::sellsTickets($event->sport_type)) {
             return ApiResponse::error(
                 'Cabang ini tidak menjual tiket penonton. Peserta lomba mendaftar lewat halaman Peserta Lomba dan sudah membawa QR-nya sendiri.',
                 null,

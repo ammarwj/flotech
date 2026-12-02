@@ -668,15 +668,21 @@ export interface SportDef {
   color: string;
   icon: string | null;
   /**
-   * How a match is scored — and whether there is a match at all.
+   * How a match is scored — and, for two of the four values, whether there is a
+   * match at all. It says what *shape* of event the sport holds:
    *
-   * `"none"` is the third answer and is not a scoring style: it says this sport
-   * holds no fixtures, no table and no bracket (a fun run). `isRaceEvent()` in
-   * lib/race.ts is the single reader of it; the gates that ask "does this run on
-   * a clock?" read `=== "goal"` positively, never `!== "set"`, which would let
-   * `"none"` through as enabled.
+   * - `"goal"`/`"set"` — fixtures, a table, a bracket, team entries, tickets.
+   * - `"none"` — a fun run: no fixture, no table, no bracket. Its entrants are
+   *   runners carrying their own QR, so it sells no spectator tickets.
+   * - `"ticket"` — an Acara Umum: no fixture and no entrants either, spectator
+   *   tickets *are* the event (a closing ceremony, a gala).
+   *
+   * `lib/event-kind.ts` is the single reader. Every gate there is spelled as a
+   * **positive** list, never `!== "none"` — that negation is what admitted
+   * `"ticket"` as a competition event when it was added, switching on Jadwal,
+   * Klasemen and Pendaftaran over an event that can never have one.
    */
-  scoring: "goal" | "set" | "none";
+  scoring: "goal" | "set" | "none" | "ticket";
   /** Entrant shapes this sport can be run with. Squad-only for most sports. */
   participant_modes: ParticipantType[];
   default_match_minutes: number;

@@ -52,7 +52,7 @@ import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
-import { RaceRouteGuard } from "@/components/event/race-route-guard";
+import { EventKindGuard } from "@/components/event/event-kind-guard";
 import { EmptyState } from "@/components/shared/empty-state";
 import { RegistrationPaymentBadge, TeamStatusBadge } from "@/components/shared/status-badge";
 import { ManualTeamDialog } from "@/components/event/manual-team-dialog";
@@ -279,7 +279,7 @@ function RegistrationsPageInner() {
         }
       />
 
-      <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="competition">
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition"]}>
 
       {/* Receipts waiting on a verdict, with the link that casts it.
           Deliberately not a filter chip beside Menunggu/Disetujui/Ditolak:
@@ -502,7 +502,7 @@ function RegistrationsPageInner() {
         onClose={() => setImportOpen(false)}
         onImported={() => qc.invalidateQueries({ queryKey: ["registrations", orgId, eventId] })}
       />
-      </RaceRouteGuard>
+      </EventKindGuard>
     </div>
   );
 }

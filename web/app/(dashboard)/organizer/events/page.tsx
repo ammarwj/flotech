@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { EventStatusBadge } from "@/components/shared/status-badge";
 import { useCatalog } from "@/lib/hooks/use-catalog";
 import { EventQrDialog } from "@/components/event/event-qr-dialog";
-import { isRaceEvent } from "@/lib/race";
+import { eventKind } from "@/lib/event-kind";
 
 export default function EventsPage() {
   const { sportLabel, sportColor } = useCatalog();
@@ -93,7 +93,7 @@ export default function EventsPage() {
       <div className="grid grid-cols-1 gap-3">
         {events?.map((ev) => {
           const color = sportColor(ev.sport_type);
-          const isRace = isRaceEvent(ev);
+          const isCompetition = eventKind(ev) === "competition";
           return (
             <Card
               key={ev.id}
@@ -124,10 +124,11 @@ export default function EventsPage() {
                     {/* `categories` and `teams_count` are both competition
                         shapes: a fun run keeps its categories in
                         `race_categories` and its entrants in `race_entries`,
-                        so both would read 0 over a race that sold out. The
-                        numbers live on the race page, next to the quota that
-                        makes them mean something. */}
-                    {!isRace && (
+                        and an Acara Umum has a ticket price list and no
+                        entrants at all — so both numbers would read 0 over an
+                        event that sold out. They live on the page that holds
+                        the quota that makes them mean something. */}
+                    {isCompetition && (
                       <>
                         <span>{ev.categories.length} kategori</span>
                         <span className="inline-flex items-center gap-1">
@@ -144,7 +145,7 @@ export default function EventsPage() {
                   Jaminan, Pembayaran) now has a pill in the event menu that
                   renders on every one of those pages — see EventMenu. Keeping
                   them here duplicated that menu one route early, which is also
-                  why this card used to need `isRace` branching at all; one
+                  why this card used to need per-kind branching at all; one
                   entry point has nothing left to branch on. What survives is
                   what the menu doesn't carry: the public page (Lihat) and the
                   QR code, which has no page of its own to live on. */}

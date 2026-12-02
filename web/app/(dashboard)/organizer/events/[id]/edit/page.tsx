@@ -24,6 +24,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EventStatusPanel } from "@/components/event/event-status-panel";
 import { EventPlanPanel } from "@/components/event/event-plan-panel";
 import { RaceSetupPanel } from "@/components/event/race-setup-panel";
+import { eventKind } from "@/lib/event-kind";
 import { isRaceEvent } from "@/lib/race";
 import { useConfirm } from "@/components/shared/confirm-provider";
 import { isOrgMember } from "@/lib/event-operator-permissions";
@@ -127,16 +128,28 @@ export default function EditEventPage() {
   const ev = eventQuery.data;
 
   /**
-   * A fun run holds no fixtures and sells no spectator tickets, so two of the
+   * A fun run holds no fixtures and sells no spectator tickets, and an Acara Umum
+   * has neither fixtures nor entrants, so some of the
    * destinations below lead to pages that can never fill. Resolved once here so
    * the header and the form cannot disagree about it.
    *
    * Hiding a button is only half the job — every route still answers its own
-   * URL, so each of those pages carries its own `RaceRouteGuard`. The precedent
+   * URL, so each of those pages carries its own `EventKindGuard`. The precedent
    * is `/[orgSlug]/[eventSlug]/register`, where hiding the CTA left the URL open
    * to old tabs and the form 422'd on submit instead of saying so up front.
    */
   const isRace = isRaceEvent(ev);
+  /**
+   * Whether this event holds a competition at all.
+   *
+   * Beside `isRace` rather than replacing it, because the two questions here are
+   * genuinely different: `isRace` decides whether to hand the form a
+   * `RaceSetupPanel` (which only a fun run has), while this decides whether a
+   * sentence about competition categories is true. An Acara Umum answers no to
+   * both, and reading one as the negation of the other would have told somebody
+   * deleting a ticketed event that "0 kategori kompetisi" goes with it.
+   */
+  const isCompetition = eventKind(ev) === "competition";
 
   /**
    * Only a draft that nobody has touched may be deleted; the server refuses the
@@ -163,15 +176,18 @@ export default function EditEventPage() {
       confirmLabel: "Hapus event",
       consequences: (
         <ul className="grid gap-1">
-          {/* A race's categories live in `race_categories`, so `categories` is
-              empty for one and the line would read "0 kategori kompetisi" over
-              an event whose categories are real and about to go with it. Named
-              without a count rather than fetching one: this is a draft nobody
-              has entered, and the number that matters is the credit below. */}
+          {/* `categories` only holds competition categories, so the line would
+              read "0 kategori kompetisi" over an event whose categories are
+              real — in `race_categories` for a fun run, `ticket_categories` for
+              an Acara Umum — and about to go with it. Named without a count
+              rather than fetching one: this is a draft nobody has entered, and
+              the number that matters is the credit below. */}
           <li>
             {isRace
               ? "Kategori lomba & periode harganya"
-              : `${ev.categories.length} kategori kompetisi`}
+              : !isCompetition
+                ? "Kategori tiket & penjualannya"
+                : `${ev.categories.length} kategori kompetisi`}
           </li>
           <li>Foto galeri &amp; sponsor</li>
           <li className="text-[var(--success)]">

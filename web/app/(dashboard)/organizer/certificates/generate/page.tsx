@@ -14,7 +14,7 @@ import {
 import { getEvents } from "@/lib/api/events";
 import { parseApiError } from "@/lib/api/errors";
 import { isCertificateEmailEnabled } from "@/lib/plan";
-import { isRaceEvent } from "@/lib/race";
+import { eventKind } from "@/lib/event-kind";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
@@ -46,17 +46,22 @@ export default function GenerateCertificatesPage() {
   });
 
   /**
-   * Races are left out of the picker: CertificateService::recipients() reads
-   * `teams` and their active `players`, and a fun run has neither — picking one
-   * returns two empty lists and a page with nothing to tick, which reads as a
-   * loading failure rather than as an answer.
+   * Only events with teams are in the picker: CertificateService::recipients()
+   * reads `teams` and their active `players`, and neither a fun run nor an Acara
+   * Umum has any — picking one returns two empty lists and a page with nothing
+   * to tick, which reads as a loading failure rather than as an answer.
+   *
+   * Spelled as a positive test rather than `!isRaceEvent()`, which is what this
+   * read until a third kind of event existed: that negation would have offered
+   * an Acara Umum a recipient list it can never fill. Issuing certificates to
+   * runners or ticket holders would mean a third recipient type in that service
+   * plus a template that names one; that is a feature, not a gate, and nobody
+   * has asked for it.
    *
    * Filtered here rather than in `getEvents()`, which also feeds the event list
-   * and the ticket picker — each decides for itself. Issuing certificates to
-   * runners would mean a third recipient type in that service plus a template
-   * that names one; that is a feature, not a gate, and nobody has asked for it.
+   * and the ticket picker — each decides for itself.
    */
-  const events = eventsQuery.data?.filter((ev) => !isRaceEvent(ev));
+  const events = eventsQuery.data?.filter((ev) => eventKind(ev) === "competition");
 
   const templatesQuery = useQuery({
     queryKey: ["certificate-templates", orgId],
@@ -66,7 +71,7 @@ export default function GenerateCertificatesPage() {
 
   // Emailing is an entitlement of the event being generated for, not of the
   // organization — picking a different event can change the answer.
-  // Looked up in the filtered list, so a race id can never be the selection
+  // Looked up in the filtered list, so a non-competition id can never be the selection
   // even if one arrived from somewhere else.
   const selectedEvent = events?.find((e) => e.id === eventId);
   const canEmail = isCertificateEmailEnabled(selectedEvent);

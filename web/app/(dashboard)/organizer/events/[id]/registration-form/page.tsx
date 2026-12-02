@@ -22,6 +22,7 @@ import {
 } from "@/lib/api/events";
 import { parseApiError } from "@/lib/api/errors";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
+import { EventKindGuard } from "@/components/event/event-kind-guard";
 import { isRaceEvent } from "@/lib/race";
 import {
   ACCEPTS,
@@ -226,13 +227,20 @@ export default function RegistrationFormPage() {
   /**
    * A race keeps the two team sections and loses the four roster ones.
    *
-   * This page is deliberately NOT behind a RaceRouteGuard, unlike its four
-   * neighbours: a fun run's entry form reads the very lists edited here.
+   * This page's `EventKindGuard` admits a race, unlike its four neighbours': a
+   * fun run's entry form reads the very lists edited here.
    * PublicRaceController::assertFormComplete() validates every required
    * `team_fields` row and refuses the entry without it, cleanAnswers() filters
    * the stored answers to those same keys, and the public race form renders
    * both `team_fields` and `team_documents`. Gating the page shut left the one
    * screen that configures a live form unreachable for the sport using it.
+   *
+   * It does **not** admit an Acara Umum, and that is the whole reason the guard
+   * is here at all rather than absent: nobody registers for one, so every write
+   * path that reads this schema — the team form, the race form — is unreachable,
+   * and the editor would collect answers no door ever asks for. Hiding the
+   * `EVENT_NAV` row is half the job; the URL still answers, and a saved schema
+   * is worse than a bounced page because it looks like it worked.
    *
    * The four that go are the ones a runner has no counterpart for — there is no
    * roster and no bench to ask anything of, and PublicRaceController reads
@@ -254,6 +262,11 @@ export default function RegistrationFormPage() {
         }
       />
 
+      <EventKindGuard
+        event={eventQuery.data}
+        eventId={eventId}
+        allow={["competition", "race"]}
+      >
       <div className="grid gap-6">
         {/* The four fields the platform always asks for. Not a section of rows
             like the six below — there is nothing to add or remove, only the
@@ -450,6 +463,7 @@ export default function RegistrationFormPage() {
           </Button>
         </div>
       </div>
+      </EventKindGuard>
     </div>
   );
 }

@@ -51,6 +51,7 @@ import {
   crestGradient,
 } from "@/lib/bracket";
 import { showsPlayerStats } from "@/lib/scoring";
+import { eventKind } from "@/lib/event-kind";
 import { isRaceEvent } from "@/lib/race";
 import type { EventStatus, PublicEvent, PublicTeam } from "@/types/api";
 import "../../event-shell.css";
@@ -300,6 +301,20 @@ function PublicEventView() {
   // that publishes a name and nothing else.
   const isRace = isRaceEvent(ev);
 
+  /**
+   * Whether this event has fixtures, teams and competition categories — the
+   * gate for the five tabs beside Info and for everything that invites somebody
+   * to enter.
+   *
+   * **Not `!isRace`.** An Acara Umum has no fixture and no entrant either, so
+   * reading the page as a competition would offer it Jadwal, Tim Peserta and a
+   * "Daftar Tim Sekarang" button over an event where the only thing to do is buy
+   * a ticket. `hasFixtures()` fails *open* while loading, which is right for the
+   * dashboard strip but wrong here — this page has already returned early on an
+   * unloaded event, so `ev` is real and the question has a real answer.
+   */
+  const isCompetition = eventKind(ev) === "competition";
+
   // Fed by the query up beside the event one — see its docblock for why it
   // cannot live here.
   const raceCategories = raceQuery.data?.categories ?? [];
@@ -309,6 +324,11 @@ function PublicEventView() {
   // badge hero dan kartu "Kategori & Biaya". Dua salinan `isRace ? … : …` akan
   // menyimpang, dan penyimpangannya persis bug yang ada: badge berkata nol di
   // atas kartu yang mendaftar tiga.
+  //
+  // An Acara Umum answers **0**, and that is the honest number rather than a
+  // gap: its ticket categories are a price list, not categories somebody enters,
+  // and the hero badge that counts them is reading the competition the event
+  // does not hold. The surfaces that would print the zero are gated below.
   const categoryCount = isRace ? raceCategories.length : categories.length;
 
   // Which categories a panel can actually show anything for. An event may mix
@@ -328,12 +348,12 @@ function PublicEventView() {
   // Top-level tabs: Info + whichever match panels *any* category can fill.
   const tabs: [TabKey, string, typeof Info][] = [
     ["info", "Info", Info],
-    ...(isRace
-      ? []
-      : ([
+    ...(isCompetition
+      ? ([
           ["teams", "Tim Peserta", Users],
           ["schedule", "Jadwal", CalendarClock],
-        ] as [TabKey, string, typeof Info][])),
+        ] as [TabKey, string, typeof Info][])
+      : []),
     ...(categoriesFor("standings").length > 0
       ? ([["standings", "Klasemen", ListOrdered]] as [
           TabKey,
@@ -346,9 +366,10 @@ function PublicEventView() {
       : []),
     // Unlike the two above, this one is decided per event, not per category:
     // the sport lives on the event, so no category can bring the tab back.
-    // (Klasemen and Bracket need no race branch: a fun run has no
-    // `event_categories` at all, so `categoriesFor()` is empty for both.)
-    ...(playerStats && !isRace
+    // (Klasemen and Bracket need no such branch: neither a fun run nor an Acara
+    // Umum has any `event_categories` at all, so `categoriesFor()` is empty for
+    // both of them — structurally, with nothing here to keep in step.)
+    ...(playerStats && isCompetition
       ? ([["stats", "Statistik", Goal]] as [TabKey, string, typeof Info][])
       : []),
     // Last, and only once something has been won. Unlike the two above it this
@@ -365,14 +386,11 @@ function PublicEventView() {
   ];
   // The fallback has to be a tab that EXISTS, and it is still "schedule"
   // wherever there is one — a competition event's default landing tab must not
-  // move. On a fun run there is no schedule, so "teams" takes it: that is the
-  // panel holding the start list. Not `tabs[tabs.length - 1]`, which would be
-  // Statistik or Bracket on an ordinary event and quietly change where every
-  // stale link lands.
-  // Still "schedule" wherever there is one — a competition event's default
-  // landing tab must not move. A fun run has only Info, so that is where a
-  // stale `?tab=schedule` link lands instead of on an empty panel.
-  const fallbackTab: TabKey = isRace ? "info" : "schedule";
+  // move. Neither a fun run nor an Acara Umum has one, so Info takes it: that
+  // is where a stale `?tab=schedule` link lands instead of on an empty panel.
+  // Not `tabs[tabs.length - 1]`, which would be Statistik or Bracket on an
+  // ordinary event and quietly change where every stale link lands.
+  const fallbackTab: TabKey = isCompetition ? "schedule" : "info";
   const activeTab: TabKey = tabs.some(([k]) => k === tab) ? tab : fallbackTab;
 
   // The chips for this tab, and the category actually being shown. Switching to
@@ -405,6 +423,12 @@ function PublicEventView() {
   // for a solo entrant, and the `fun_run` branch covers a training run and a
   // charity walk as well as a race — so the neutral verb is used rather than a
   // second noun that would be wrong for two of the three.
+  //
+  // An Acara Umum needs no third label: `registration_is_open` is false for it
+  // by construction (`Event::registrationIsPubliclyOpen()` asks the sport), so
+  // every surface guarded by that flag is already silent — which is the right
+  // silence, since there is no form to name. That is also why this is the one
+  // place still keyed on `isRace` rather than on `isCompetition`.
   const registerLabel = isRace ? "Daftar Sekarang" : "Daftar Tim Sekarang";
   // Klasemen, bracket and the leaderboard are all per-category — a bracket
   // belongs to exactly one — so "Semua" is offered on the schedule alone.
@@ -526,12 +550,13 @@ function PublicEventView() {
                     {ev.location_name}
                   </span>
                 )}
-                {/* `approved_teams_count` counts `teams`, which a fun run has
-                    none of — the pill would read "0 tim" over an event that
-                    sold three hundred entries. Dropped rather than swapped for
-                    an entry count: that number is only meaningful next to a
-                    quota, and it belongs on the race form where the quota is. */}
-                {!isRace && (
+                {/* `approved_teams_count` counts `teams`, which neither a fun
+                    run nor an Acara Umum has any of — the pill would read "0
+                    tim" over an event that sold three hundred entries or
+                    tickets. Dropped rather than swapped for an entry count:
+                    that number is only meaningful next to a quota, and it
+                    belongs where the quota is. */}
+                {isCompetition && (
                   <span>
                     <Users />
                     {ev.approved_teams_count} tim

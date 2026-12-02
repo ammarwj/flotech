@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
-import { RaceRouteGuard } from "@/components/event/race-route-guard";
+import { EventKindGuard } from "@/components/event/event-kind-guard";
 import { SectionHeader } from "@/components/event/section-header";
 import {
   PersonnelEditor,
@@ -118,7 +118,7 @@ export default function EventPersonnelPage() {
         description="Wasit dan staf yang bertugas, di luar pemain tim mana pun."
       />
 
-      <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="competition">
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition"]}>
       <Card>
         <SectionHeader
           icon={ShieldCheck}
@@ -144,7 +144,7 @@ export default function EventPersonnelPage() {
           )}
         </CardContent>
       </Card>
-      </RaceRouteGuard>
+      </EventKindGuard>
     </div>
   );
 }

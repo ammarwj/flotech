@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Event;
+use App\Services\Catalog;
 use App\Services\PaymentRails;
 use App\Services\PlanGate;
 use App\Support\RegistrationForm;
@@ -60,7 +61,21 @@ class PublicEventResource extends JsonResource
             // best. Deriving this from the plan client-side is what the
             // `registration_is_open` docblock refuses; a second boolean the
             // server already knows is the cheaper answer.
-            'online_registration_enabled' => app(PlanGate::class)->allows($this->resource, 'online_registration'),
+            //
+            // **Two halves, and the sport is the one added last.** The plan
+            // alone answered this until `scoring: 'ticket'` existed, and it was
+            // the same answer for twelve sports — every one of them had some
+            // form for the plan to gate. An Acara Umum has none: no
+            // `event_categories`, no `race_categories`, nothing for
+            // `/register` to render. On a plan that grants
+            // `online_registration` the plan half says true, so the page put up
+            // "Pendaftaran ditutup" over an event that was never open and never
+            // could be — the exact noise this field exists to prevent, arriving
+            // through the field itself. `takesEntrants()` is the same reader
+            // `registrationIsPubliclyOpen()` uses, so the two cannot disagree
+            // about whether the door exists.
+            'online_registration_enabled' => Catalog::takesEntrants($this->sport_type)
+                && app(PlanGate::class)->allows($this->resource, 'online_registration'),
             // This event presents itself as its own site: the page drops the
             // "Didukung flo-event" back-link and the platform footer, and the
             // catalogue does not list it.

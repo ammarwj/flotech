@@ -17,8 +17,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { ALL_EVENT_KINDS, eventKind, type EventKind } from "@/lib/event-kind";
 import { canAccessCategory, isOrgMember, type OperatorCategory } from "@/lib/event-operator-permissions";
-import { hasFixtures, isRaceEvent } from "@/lib/race";
 import { tracksDiscipline } from "@/lib/scoring";
 import type { EventOperatorPermissions, SportDef, SportEvent } from "@/types/api";
 
@@ -34,13 +34,38 @@ import type { EventOperatorPermissions, SportDef, SportEvent } from "@/types/api
 type Gate = OperatorCategory | "org";
 
 /**
- * Which kind of event a destination belongs to.
+ * A destination open to every kind of event — spelled once so a row that means
+ * "all of them" cannot quietly mean "the two that existed when it was written".
  *
- * Mirrors the `requires` prop of the `RaceRouteGuard` the page already mounts,
- * so the menu and the guard cannot disagree about where a tab leads: a tab that
- * the strip offers and the guard then bounces is a dead end with extra steps.
+ * This replaced a `rail: "both"`, and the rename is the fix rather than cosmetic.
+ * The old axis had three values (`competition | race | both`) and `competition`
+ * carried two meanings that agreed only by accident: "needs fixtures" (Jadwal,
+ * Klasemen, Jaminan) and "needs a ticket gate" (Tiket, Scan Tiket). An Acara
+ * Umum splits them — it needs the second and must never see the first — so
+ * `"both"` would have had to become "all three", and every row already marked it
+ * would have been silently reclassified into a kind of event it was never
+ * checked against.
+ *
+ * Now each row lists the kinds that own it (`kinds: EventKind[]`), which is also
+ * the shape `EventKindGuard` takes, so the menu and the guard cannot disagree
+ * about where a tab leads: a tab the strip offers and the guard then bounces is
+ * a dead end with extra steps.
  */
-type Rail = "competition" | "race" | "both";
+const ANY_EVENT = ALL_EVENT_KINDS;
+
+/** Fixtures and a ticket gate — the twelve sports that predate Acara Umum. */
+const COMPETITION: EventKind[] = ["competition"];
+
+/** A fun run: runners, race pack, refunds. No fixture and no spectator ticket. */
+const RACE: EventKind[] = ["race"];
+
+/**
+ * The ticket gate, which two kinds of event have: a tournament selling seats to
+ * a venue, and an Acara Umum whose tickets are the whole event. Spelled as its
+ * own list rather than reusing `COMPETITION`, because that is precisely the
+ * conflation this axis was rebuilt to undo.
+ */
+const TICKETED: EventKind[] = ["competition", "general"];
 
 export type EventNavItem = {
   /** Path segment under `/organizer/events/{id}`; `""` is the event itself. */
@@ -48,16 +73,18 @@ export type EventNavItem = {
   label: string;
   icon: LucideIcon;
   gate: Gate;
-  rail: Rail;
+  /** Which kinds of event own this destination — see `ANY_EVENT` above. */
+  kinds: EventKind[];
   /**
    * Only for a cabang that books players.
    *
-   * A third axis rather than a narrower `rail`, because it asks a different
-   * question: the rail is about the shape of the event (fixtures vs runners),
-   * this is about the sport's stat columns. Jaminan is the one destination that
-   * needs it — basketball and volleyball field teams, so the rail keeps them,
-   * yet neither has a card column and the page there can only ever answer "not
-   * enabled" (DepositService::forEvent() refuses it for exactly this reason).
+   * A second axis rather than a narrower `kinds`, because it asks a different
+   * question: `kinds` is about the shape of the event (fixtures vs runners vs
+   * tickets alone), this is about the sport's stat columns. Jaminan is the one
+   * destination that needs it — basketball and volleyball field teams, so
+   * `kinds` keeps them, yet neither has a card column and the page there can
+   * only ever answer "not enabled" (DepositService::forEvent() refuses it for
+   * exactly this reason).
    */
   cards?: true;
 };
@@ -92,7 +119,7 @@ export type EventNavItem = {
  * ambiguous in a strip whose job is to answer exactly that.
  */
 export const EVENT_NAV: EventNavItem[] = [
-  { segment: "edit", label: "Pengaturan", icon: Settings, gate: "org", rail: "both" },
+  { segment: "edit", label: "Pengaturan", icon: Settings, gate: "org", kinds: ANY_EVENT },
 
   // --- Every day the event is live -------------------------------------------
   {
@@ -100,26 +127,28 @@ export const EVENT_NAV: EventNavItem[] = [
     label: "Jadwal & Klasemen",
     icon: CalendarClock,
     gate: "scheduling",
-    rail: "competition",
+    kinds: COMPETITION,
   },
   {
     segment: "registrations",
     label: "Pendaftaran",
     icon: ClipboardList,
     gate: "registration",
-    rail: "competition",
+    kinds: COMPETITION,
   },
-  { segment: "race", label: "Pendaftaran", icon: Flag, gate: "org", rail: "race" },
-  { segment: "tickets", label: "Tiket", icon: Ticket, gate: "ticketing", rail: "competition" },
-  { segment: "scan", label: "Scan Tiket", icon: QrCode, gate: "ticketing", rail: "competition" },
+  { segment: "race", label: "Pendaftaran", icon: Flag, gate: "org", kinds: RACE },
+  // The two rows that made `rail: "competition"` mean two things. An Acara Umum
+  // reaches both and nothing above them.
+  { segment: "tickets", label: "Tiket", icon: Ticket, gate: "ticketing", kinds: TICKETED },
+  { segment: "scan", label: "Scan Tiket", icon: QrCode, gate: "ticketing", kinds: TICKETED },
   {
     segment: "race-scan",
     label: "Pengambilan Race Pack",
     icon: QrCode,
     gate: "registration",
-    rail: "race",
+    kinds: RACE,
   },
-  { segment: "payments", label: "Pembayaran", icon: ReceiptText, gate: "org", rail: "both" },
+  { segment: "payments", label: "Pembayaran", icon: ReceiptText, gate: "org", kinds: ANY_EVENT },
 
   // --- Checked every few days -------------------------------------------------
   {
@@ -127,19 +156,19 @@ export const EVENT_NAV: EventNavItem[] = [
     label: "Petugas",
     icon: Users,
     gate: "documents",
-    rail: "competition",
+    kinds: COMPETITION,
   },
-  { segment: "media", label: "Galeri & Sponsor", icon: Images, gate: "documents", rail: "both" },
+  { segment: "media", label: "Galeri & Sponsor", icon: Images, gate: "documents", kinds: ANY_EVENT },
   {
     segment: "deposits",
     label: "Jaminan",
     icon: Banknote,
     gate: "org",
-    rail: "competition",
+    kinds: COMPETITION,
     cards: true,
   },
-  { segment: "stats", label: "Statistik", icon: BarChart3, gate: "org", rail: "both" },
-  { segment: "race-refunds", label: "Refund", icon: Undo2, gate: "org", rail: "race" },
+  { segment: "stats", label: "Statistik", icon: BarChart3, gate: "org", kinds: ANY_EVENT },
+  { segment: "race-refunds", label: "Refund", icon: Undo2, gate: "org", kinds: RACE },
 
   // --- Set up once, rarely revisited ------------------------------------------
   {
@@ -147,17 +176,26 @@ export const EVENT_NAV: EventNavItem[] = [
     label: "Kode Diskon",
     icon: TicketPercent,
     gate: "registration",
-    rail: "both",
+    // Both rails that charge a *participant* — registration fees and fun run
+    // entries — and deliberately NOT an Acara Umum. `event_discount_codes` does
+    // not cover spectator tickets at all (a basket holds N of them, so "off the
+    // total" and "off each ticket" are two questions `quantity` has never had to
+    // answer), so the page there would be a price list that can never apply to
+    // the only thing the event sells.
+    kinds: ["competition", "race"],
   },
   {
     segment: "registration-form",
     label: "Formulir",
     icon: ClipboardList,
     gate: "org",
-    rail: "both",
+    // Teams, players, officials, runners. An Acara Umum has none of them —
+    // nobody registers, they buy a ticket — so the editor would collect answers
+    // no write path ever reads.
+    kinds: ["competition", "race"],
   },
-  { segment: "operators", label: "Operator", icon: IdCard, gate: "org", rail: "both" },
-  { segment: "domain", label: "Domain", icon: Globe, gate: "org", rail: "both" },
+  { segment: "operators", label: "Operator", icon: IdCard, gate: "org", kinds: ANY_EVENT },
+  { segment: "domain", label: "Domain", icon: Globe, gate: "org", kinds: ANY_EVENT },
 ];
 
 /**
@@ -169,21 +207,20 @@ export const EVENT_NAV: EventNavItem[] = [
  *   `canAccessCategory()`/`isOrgMember()` already read as unrestricted, so an
  *   owner keeps every row. For an event operator only the granted categories
  *   survive. A row this drops would 403 if it were offered.
- * - **Rail.** A fun run has no fixtures and a tournament has no race pack, and
- *   the page behind each of those rows mounts a `RaceRouteGuard` that bounces
- *   the wrong one anyway.
+ * - **Kind.** A fun run has no fixtures, a tournament has no race pack, and an
+ *   Acara Umum has neither — the page behind each of those rows mounts an
+ *   `EventKindGuard` that bounces the wrong one anyway.
  *
- * **An absent `event` yields nothing**, and the asymmetry with `hasFixtures()`
- * next door is deliberate. `null` permissions mean "org member, unrestricted",
- * which is also what an unloaded event looks like — so reading the two as one
- * fails *open*: an operator's strip would render all seventeen pills, then
- * narrow to the two they hold once the event lands. Every pill in that gap is
- * clickable, and thirteen of them 403, which is the one thing this menu exists
- * to prevent. The rail axis may safely keep everything while loading (a
- * mismatch there is only a tab the `RaceRouteGuard` bounces), but permissions
- * cannot, so the answer while nothing is known is an empty strip — `EventMenu`
- * renders nothing for it, which is also what it shows an operator whose
- * categories open nothing.
+ * **An absent `event` yields nothing**, and the asymmetry with the kind filter
+ * below is deliberate. `null` permissions mean "org member, unrestricted", which
+ * is also what an unloaded event looks like — so reading the two as one fails
+ * *open*: an operator's strip would render every pill, then narrow to the two
+ * they hold once the event lands. Every pill in that gap is clickable, and most
+ * of them 403, which is the one thing this menu exists to prevent. The kind axis
+ * may safely keep everything while loading (a mismatch there is only a tab the
+ * `EventKindGuard` bounces), but permissions cannot, so the answer while nothing
+ * is known is an empty strip — `EventMenu` renders nothing for it, which is also
+ * what it shows an operator whose categories open nothing.
  */
 export function eventNavFor(
   event?: (Pick<SportEvent, "sport"> & { viewer_permissions?: EventOperatorPermissions | null }) | null,
@@ -191,26 +228,24 @@ export function eventNavFor(
   if (!event) return [];
 
   const perm = event.viewer_permissions ?? null;
-  const race = isRaceEvent(event);
-  const fixtures = hasFixtures(event);
+  const kind = eventKind(event);
 
   return EVENT_NAV.filter((item) => {
     if (item.gate === "org" ? !isOrgMember(perm) : !canAccessCategory(perm, item.gate)) return false;
 
-    // Fails *open* while the event is loading, the same call the rail axis
-    // makes next door and for the same reason: `tracksDiscipline(undefined)` is
-    // false, so asking it before `sport` lands would hide Jaminan and then pop
-    // it in. The page behind it renders its own "belum diaktifkan" state for a
-    // cabang without cards, so a tab kept one render too long is harmless —
-    // whereas a tab that appears late reads as a menu that lost a page.
+    // Fails *open* while the event is loading, the same call the kind axis makes
+    // below and for the same reason: `tracksDiscipline(undefined)` is false, so
+    // asking it before `sport` lands would hide Jaminan and then pop it in. The
+    // page behind it renders its own "belum diaktifkan" state for a cabang
+    // without cards, so a tab kept one render too long is harmless — whereas a
+    // tab that appears late reads as a menu that lost a page.
     if (item.cards && event.sport && !tracksDiscipline(event.sport)) return false;
 
-    // Read off the two helpers rather than one negated flag: they disagree on
-    // purpose while the event is still loading, and that is what keeps the
-    // strip from flickering.
-    if (item.rail === "competition") return fixtures;
-    if (item.rail === "race") return race;
-    return true;
+    // `null` keeps the row, which is the loading case failing open. Spelled on
+    // the resolved kind rather than on two booleans that disagree on purpose,
+    // because a row now names the kinds that own it and a membership test cannot
+    // be read two ways.
+    return kind === null || item.kinds.includes(kind);
   });
 }
 
@@ -242,30 +277,33 @@ export function activeEventNav(pathname: string, eventId: string): string {
  * *while the page loads* — so an operator sent there met a failure before
  * touching anything.
  *
- * Filters on the rail as well as the gate, and that needs the event's `sport`
+ * Filters on the kind as well as the gate, and that needs the event's `sport`
  * (which `GET my-operator-events` now carries for exactly this). Gates alone
  * are not enough: `EVENT_NAV` lists `registrations` before `race-scan`, so a
  * `registration` operator on a fun run would land on the team list — a page
- * whose `RaceRouteGuard` bounces them to an empty state whose only button
+ * whose `EventKindGuard` bounces them to an empty state whose only button
  * leads to an `org.admin` page. The guard catches the mismatch; its way out is
  * a dead end for this viewer, so the redirect has to be right in the first
  * place.
  *
+ * **Fails closed on an unknown kind**, the opposite of `eventNavFor()` above and
+ * for the opposite reason: this one does not render a menu, it picks a
+ * destination to send somebody to. A kept-too-long pill costs a render; a
+ * redirect into a page the guard then bounces costs the whole arrival.
+ *
  * `null` means these permissions open nothing on this event: possible, since
- * tickets and fixtures are both competition-only, and better said plainly than
- * redirected into a page that will bounce.
+ * fixtures are competition-only and a `registration` operator reaches nothing at
+ * all on an Acara Umum — better said plainly than redirected into a page that
+ * will bounce.
  */
 export function operatorLandingHref(
   assignment: EventOperatorPermissions & { event: { id: string; sport: SportDef | null } },
 ): string | null {
-  const race = isRaceEvent(assignment.event);
-  const fixtures = hasFixtures(assignment.event);
+  const kind = eventKind(assignment.event);
 
   const first = EVENT_NAV.find((item) => {
     if (item.gate === "org" || !canAccessCategory(assignment, item.gate)) return false;
-    if (item.rail === "competition") return fixtures;
-    if (item.rail === "race") return race;
-    return true;
+    return kind !== null && item.kinds.includes(kind);
   });
 
   return first ? `/organizer/events/${assignment.event.id}/${first.segment}` : null;

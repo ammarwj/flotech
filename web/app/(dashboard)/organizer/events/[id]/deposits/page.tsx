@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { DepositTable } from "@/components/event/deposit-table";
-import { RaceRouteGuard } from "@/components/event/race-route-guard";
+import { EventKindGuard } from "@/components/event/event-kind-guard";
 
 export default function EventDepositsPage() {
   const params = useParams<{ id: string }>();
@@ -42,7 +42,7 @@ export default function EventDepositsPage() {
         description="Saldo jaminan tiap tim, terpotong otomatis sesuai kartu yang mereka terima."
       />
 
-      <RaceRouteGuard event={eventQuery.data} eventId={params.id} requires="competition">
+      <EventKindGuard event={eventQuery.data} eventId={params.id} allow={["competition"]}>
 
       {query.isPending && (
         <div className="grid gap-3">
@@ -94,7 +94,7 @@ export default function EventDepositsPage() {
           />
         </Card>
       )}
-      </RaceRouteGuard>
+      </EventKindGuard>
     </div>
   );
 }

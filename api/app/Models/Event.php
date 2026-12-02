@@ -477,10 +477,20 @@ class Event extends Model
      * PaymentRails; PlanGate memoizes by plan id, so a page of events on one
      * plan costs one features query. Callers listing events should still
      * `->with('plan')` or the relation is lazy-loaded per row.
+     *
+     * The third half is the sport, and it is here for the same reason the plan
+     * is: an Acara Umum has no registration form at all — no `event_categories`
+     * and no `race_categories` — so an event in it would otherwise publish
+     * `registration_is_open: true` off its window columns alone, and every
+     * surface reading that flag would put up a "Daftar" button over a door that
+     * does not exist. Asked through `Catalog::takesEntrants()` rather than
+     * negating the ticket gate: they are three independent questions, and the
+     * negation is what let the new value through everywhere else.
      */
     public function registrationIsPubliclyOpen(): bool
     {
-        return $this->isRegistrationOpen()
+        return Catalog::takesEntrants($this->sport_type)
+            && $this->isRegistrationOpen()
             && app(PlanGate::class)->allows($this, 'online_registration');
     }
 }

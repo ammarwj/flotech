@@ -360,13 +360,17 @@ class EventController extends Controller
      */
     protected function syncCategories(Event $event, array $categories): void
     {
-        // A sport that holds no matches has no competition categories: its own
-        // live in `race_categories`, gated by RaceCategoryController. Returning
-        // early rather than letting the loop run over an empty list, because
-        // the delete sweep at the bottom would then be reached with an empty
-        // `$keep` — and on an event that somehow had categories it would drop
-        // every one of them.
-        if (Catalog::scoringOf($event->sport_type) === 'none') {
+        // A sport that holds no matches has no competition categories: a fun
+        // run's own live in `race_categories` (gated by RaceCategoryController)
+        // and an Acara Umum takes no entrant at all. Returning early rather
+        // than letting the loop run over an empty list, because the delete
+        // sweep at the bottom would then be reached with an empty `$keep` — and
+        // on an event that somehow had categories it would drop every one.
+        //
+        // `isCompetitive()` rather than `scoringOf() === 'none'`, which is what
+        // this read until there was a fourth value: the negation would have let
+        // `ticket` through to a loop that cannot mean anything for it.
+        if (! Catalog::isCompetitive($event->sport_type)) {
             return;
         }
 

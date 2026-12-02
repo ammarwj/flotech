@@ -89,7 +89,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUrlState } from "@/lib/hooks/use-url-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { RaceRouteGuard } from "@/components/event/race-route-guard";
+import { EventKindGuard } from "@/components/event/event-kind-guard";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StandingsTable } from "@/components/event/standings-table";
 import { GroupStandings } from "@/components/event/group-standings";
@@ -741,7 +741,7 @@ function ScheduleView() {
           }
         />
 
-        <RaceRouteGuard event={eventQuery.data} eventId={eventId} requires="competition">
+        <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition"]}>
 
         {categories.length > 1 && (
           <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -1244,7 +1244,7 @@ function ScheduleView() {
             onSwapSides={() => swapSides.mutate()}
           />
         )}
-        </RaceRouteGuard>
+        </EventKindGuard>
       </div>
     </EventTimezoneProvider>
   );

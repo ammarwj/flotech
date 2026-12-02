@@ -38,6 +38,7 @@ import type {
   DisciplineRuleValues,
   ParticipantType,
   PeriodConfigValues,
+  SportDef,
   SquadConfigValues,
 } from "@/types/api";
 
@@ -46,7 +47,8 @@ type SportForm = {
   name: string;
   color: string;
   icon: string;
-  scoring: "goal" | "set" | "none";
+  /** Read off `SportDef` so a value added there cannot be missing here. */
+  scoring: SportDef["scoring"];
   participant_modes: ParticipantType[];
   /**
    * Held as a string so the box can be *emptied while being retyped*. Folding a
@@ -342,18 +344,21 @@ export default function AdminSportsPage() {
               id="scoring"
               value={form.scoring}
               onChange={(e) =>
-                setForm({ ...form, scoring: e.target.value as "goal" | "set" | "none" })
+                setForm({ ...form, scoring: e.target.value as SportForm["scoring"] })
               }
             >
               <option value="goal">Gol / poin tunggal</option>
               <option value="set">Per set (voli, badminton, padel)</option>
               <option value="none">Tanpa pertandingan (fun run)</option>
+              <option value="ticket">Tiket saja (acara umum)</option>
             </Select>
             <p className="text-xs text-muted-foreground">
-              &quot;Tanpa pertandingan&quot; mematikan jadwal, klasemen, bracket, dan
-              statistik pemain untuk cabang ini — pesertanya mendaftar, membayar,
-              lalu menunjukkan kwitansinya di hari H. Kategori dan periode
-              harganya diatur per event, bukan di sini.
+              Dua pilihan terakhir mematikan jadwal, klasemen, bracket, dan
+              statistik pemain. Bedanya siapa yang membayar: di &quot;tanpa
+              pertandingan&quot; pesertanya mendaftar sendiri (kategori dan periode
+              harganya diatur per event), sementara &quot;tiket saja&quot; tidak punya
+              peserta sama sekali — yang dijual tiket penonton, untuk acara
+              seperti closing ceremony atau gala.
             </p>
           </div>
         </div>

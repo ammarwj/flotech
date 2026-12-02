@@ -18,20 +18,34 @@ class Sport extends Model
     /**
      * How a match is scored — and whether there is a match at all.
      *
-     * `none` is the third answer and it is not a scoring style: it says this
-     * sport holds no fixtures, no table and no bracket (a fun run, a charity
-     * ride). One column rather than a separate `is_competitive` boolean beside
-     * it, because a boolean would be a second reader of a question this column
-     * already answers, and the two would drift the way two readers of `stage`
-     * did. Every gate asking "is there anything to schedule here?" goes through
-     * Catalog::isCompetitive(); the ones asking "does this run on a clock?" read
-     * `=== 'goal'` positively — never `! isSetBased()`, which lets `none`
-     * through as enabled.
+     * Two of the four answers are not scoring styles, and that is the point of
+     * keeping this one column: it says what *shape* of event the sport holds.
+     *
+     * - `goal`/`set` — fixtures, a table, a bracket, team entries, tickets.
+     * - `none` — no fixture, no table, no bracket (a fun run, a charity ride).
+     *   Its entrants live in `race_categories`/`race_entries` and carry a QR of
+     *   their own, so it sells no spectator tickets at all.
+     * - `ticket` — no fixture and no entrants either: spectator tickets *are*
+     *   the whole event (a closing ceremony, a gala, a seminar).
+     *
+     * One column rather than a separate `is_competitive` boolean or an
+     * `events.event_kind` beside it, because either would be a second reader of
+     * a question this column already answers, and the two would drift the way
+     * two readers of `stage` did.
+     *
+     * Two gates read it, and `ticket` is the case that proved they are **two
+     * different questions**: `Catalog::isCompetitive()` answers "is there
+     * anything to schedule, rank or score here?" and `Catalog::sellsTickets()`
+     * answers "may this event sell spectator tickets?". They agreed for all
+     * twelve sports that predate `ticket`, which is exactly why folding them
+     * was safe until it wasn't. Every other gate reads `scoring` **positively**
+     * (`=== 'goal'` in MatchClockRules/SquadRules) — never `! isSetBased()` or
+     * `!== 'none'`, both of which let a new value through as enabled.
      *
      * SportRequest validates against this constant, so widening it here is the
      * whole of the server-side change.
      */
-    public const SCORING = ['goal', 'set', 'none'];
+    public const SCORING = ['goal', 'set', 'none', 'ticket'];
 
     /** What a single entrant is: one player, a pair, or a squad. */
     public const MODES = ['single', 'double', 'team'];
