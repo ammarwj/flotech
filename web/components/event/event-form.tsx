@@ -59,6 +59,7 @@ import {
   participantLabel,
   participantModes,
   standingsContextOf,
+  tightSetPointsOf,
 } from "@/lib/scoring";
 import { RubberFormatEditor } from "@/components/event/rubber-format-editor";
 import { RichTextEditor } from "@/components/shared/rich-text-editor";
@@ -274,8 +275,9 @@ function CategoryEditor({
   const { tournament_formats } = useCatalog();
   const free = !cat.registration_fee || cat.registration_fee <= 0;
   const modes = participantModes(sport);
-  // The category isn't saved yet, so the server hasn't derived this for us.
+  // The category isn't saved yet, so the server hasn't derived these for us.
   const context = standingsContextOf(cat, sport);
+  const tightSets = tightSetPointsOf(cat, sport);
 
   return (
     <div className="grid gap-4 rounded-lg border border-border p-3 sm:p-4">
@@ -377,6 +379,7 @@ function CategoryEditor({
         <HybridConfigCard
           value={cat.bracket_config}
           context={context}
+          tightSets={tightSets}
           onChange={(config) => onChange({ bracket_config: config })}
         />
       )}
@@ -388,6 +391,7 @@ function CategoryEditor({
         <LeagueConfigCard
           value={cat.bracket_config}
           context={context}
+          tightSets={tightSets}
           onChange={(config) => onChange({ bracket_config: config })}
         />
       )}
@@ -398,6 +402,7 @@ function CategoryEditor({
         <SwissConfigCard
           value={cat.bracket_config}
           context={context}
+          tightSets={tightSets}
           teams={cat._teamsCount ?? 0}
           onChange={(config) => onChange({ bracket_config: config })}
         />

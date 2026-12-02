@@ -193,14 +193,27 @@ export function LegsFields({
 /**
  * Points per result. A set-based category has no draw to award a point for, so
  * the middle field is not offered there at all.
+ *
+ * Volleyball gets two more: a win that went to the deciding set pays less than a
+ * straight one, and the loser of it still takes a point. Which categories those
+ * are is the category's own published answer (`tight_set_points`), never
+ * rebuilt here from the sport — a second reader of that rule would offer two
+ * fields the table does not read, or hide two it does.
+ *
+ * Whether a match *was* a deciding-set one is not configured at all: it is read
+ * off the margin (see MatchScoring::wentToDecider), so there is no best-of
+ * setting here that could disagree with the sets the organizer typed.
  */
 export function PointsSection({
   config,
   context,
+  tightSets = false,
   onChange,
 }: {
   config: HybridConfig;
   context: StandingsContext;
+  /** Whether this category pays less for a deciding-set win. */
+  tightSets?: boolean;
   onChange: (points: HybridConfig["points"]) => void;
 }) {
   const hasDraws = context !== "set";
@@ -209,7 +222,8 @@ export function PointsSection({
     <Sub title="Poin klasemen">
       <div className={`grid gap-4 ${hasDraws ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <NumField
-          label="Poin menang"
+          label={tightSets ? "Poin menang langsung" : "Poin menang"}
+          hint={tightSets ? "Menang tanpa set penentu, mis. 2-0 atau 3-1." : undefined}
           value={config.points.win}
           min={0}
           max={10}
@@ -225,13 +239,35 @@ export function PointsSection({
           />
         )}
         <NumField
-          label="Poin kalah"
+          label={tightSets ? "Poin kalah langsung" : "Poin kalah"}
+          hint={tightSets ? "Kalah tanpa set penentu." : undefined}
           value={config.points.lose}
           min={0}
           max={10}
           onChange={(lose) => onChange({ ...config.points, lose })}
         />
       </div>
+
+      {tightSets && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NumField
+            label="Poin menang di set penentu"
+            hint="Menang 2-1 atau 3-2."
+            value={config.points.win_tight}
+            min={0}
+            max={10}
+            onChange={(win_tight) => onChange({ ...config.points, win_tight })}
+          />
+          <NumField
+            label="Poin kalah di set penentu"
+            hint="Kalah 1-2 atau 2-3."
+            value={config.points.lose_tight}
+            min={0}
+            max={10}
+            onChange={(lose_tight) => onChange({ ...config.points, lose_tight })}
+          />
+        </div>
+      )}
     </Sub>
   );
 }
@@ -317,17 +353,21 @@ export function LeagueConfigCard({
   value,
   onChange,
   context = "goal",
+  tightSets = false,
 }: {
   value?: BracketConfig | null;
   onChange: (config: BracketConfig) => void;
   /** The standings shape this category will be ranked in. */
   context?: StandingsContext;
+  /** Whether a deciding-set win pays less here — the category's own answer. */
+  tightSets?: boolean;
 }) {
   const catalog = useCatalog();
   const c = hybridConfig(
     value,
     catalog.tiebreakersFor(context).map((t) => t.key),
     context,
+    tightSets,
   );
 
   const patch = (fields: Partial<BracketConfig>) => onChange({ ...(value ?? {}), ...fields });
@@ -349,7 +389,12 @@ export function LeagueConfigCard({
           </p>
         </Sub>
 
-        <PointsSection config={c} context={context} onChange={(points) => patch({ points })} />
+        <PointsSection
+          config={c}
+          context={context}
+          tightSets={tightSets}
+          onChange={(points) => patch({ points })}
+        />
         <TiebreakerSection config={c} onChange={(tiebreakers) => patch({ tiebreakers })} />
       </CardContent>
     </Card>

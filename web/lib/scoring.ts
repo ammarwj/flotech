@@ -272,6 +272,43 @@ export function standingsContextOf(
   return sport?.scoring === "set" ? "set" : "goal";
 }
 
+/**
+ * Whether a win in this category pays less when the match went to the deciding
+ * set — volleyball's 3/2/1/0 instead of a flat point per win.
+ *
+ * Mirrors `EventCategory::usesTightSetPoints()`, and prefers the server's own
+ * answer for the same reason `standingsContextOf` does: deriving it needs the
+ * sport's entrant shapes, and only the event form — editing a category that
+ * isn't saved yet — has to do that itself.
+ *
+ * Keyed on the entrant shapes rather than the slug `volleyball`, so a set-scored
+ * squad sport an admin adds tomorrow gets the scale without a deploy. Racket
+ * singles and doubles are out because 2-1 is the ordinary way a badminton match
+ * ends; a squad tie is out because its 3-2 is five matches, not a deciding set.
+ */
+export function tightSetPointsOf(
+  category:
+    | Partial<
+        Pick<
+          EventCategory,
+          | "tight_set_points"
+          | "standings_context"
+          | "uses_rubbers"
+          | "participant_type"
+          | "rubber_format"
+        >
+      >
+    | null
+    | undefined,
+  sport?: Pick<SportDef, "scoring" | "participant_modes"> | null
+): boolean {
+  if (category?.tight_set_points !== undefined) return category.tight_set_points;
+
+  return (
+    standingsContextOf(category, sport) === "set" && !participantModes(sport).includes("single")
+  );
+}
+
 /** One statistic column of a standings table. */
 export type StandingColumn = {
   key: string;

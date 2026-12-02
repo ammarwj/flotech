@@ -31,12 +31,15 @@ export function SwissConfigCard({
   value,
   onChange,
   context = "goal",
+  tightSets = false,
   teams = 0,
 }: {
   value?: BracketConfig | null;
   onChange: (config: BracketConfig) => void;
   /** The standings shape this category will be ranked in. */
   context?: StandingsContext;
+  /** Whether a deciding-set win pays less here — the category's own answer. */
+  tightSets?: boolean;
   /** Entrants approved so far — only used to show the derived round count. */
   teams?: number;
 }) {
@@ -45,6 +48,7 @@ export function SwissConfigCard({
     value,
     catalog.tiebreakersFor(context).map((t) => t.key),
     context,
+    tightSets,
   );
 
   // A patch, never the whole config: hybridConfig() fills in every
@@ -92,7 +96,12 @@ export function SwissConfigCard({
           </div>
         </Sub>
 
-        <PointsSection config={c} context={context} onChange={(points) => patch({ points })} />
+        <PointsSection
+          config={c}
+          context={context}
+          tightSets={tightSets}
+          onChange={(points) => patch({ points })}
+        />
         <TiebreakerSection config={c} onChange={(tiebreakers) => patch({ tiebreakers })} />
       </CardContent>
     </Card>

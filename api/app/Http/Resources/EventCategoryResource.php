@@ -29,6 +29,12 @@ class EventCategoryResource extends JsonResource
             // Which shape the table takes: goal | set | rubber. Same reason —
             // the client can't work it out without the sport.
             'standings_context' => $this->standingsContext(),
+            // Whether a win here pays less when it went to the deciding set —
+            // volleyball's 3/2/1/0. Published rather than rebuilt from
+            // scoring + participant_modes + rubber_format, the same reason
+            // `uses_rubbers` beside it is: two readers of one rule drift, and
+            // the form would offer two fields the table never reads.
+            'tight_set_points' => $this->usesTightSetPoints(),
             'roster_size' => $this->rosterSize(),
             'tournament_format' => $this->tournament_format,
             'engine' => $this->engine(),
@@ -73,6 +79,12 @@ class EventCategoryResource extends JsonResource
                 'win' => $config->pointsWin,
                 'draw' => $config->pointsDraw,
                 'lose' => $config->pointsLose,
+                // Always sent, even where they merely repeat win/lose: the form
+                // binds them, and a key present in one category's payload and
+                // absent in another's is a field that renders empty for half the
+                // events on the page.
+                'win_tight' => $config->pointsWinTight,
+                'lose_tight' => $config->pointsLoseTight,
             ];
         }
 

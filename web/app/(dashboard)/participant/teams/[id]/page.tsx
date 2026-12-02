@@ -129,6 +129,19 @@ export default function ManageTeamPage() {
 
   const teamMissing = missingFor(schema.team_fields, schema.team_documents, teamFields, docs);
 
+  // The organizer's opt-in, mirrored the same way the public register page and
+  // the manual dialog mirror it. TeamRosterService checks on EVERY sync, not
+  // just the first — requiring a roster at registration does not mean "unless
+  // the manager empties it out again from here next week" — so an editable form
+  // that lets Save stay clickable loses the whole page to a 422.
+  //
+  // A blank row nobody filled in doesn't count as "has a player". Singles and
+  // doubles are untouched: their roster is exact-sized regardless of the flag.
+  const needsPlayers =
+    !isFixed && !!schema.require_players && !players.some((p) => p.full_name.trim() !== "");
+  const needsOfficials =
+    !!schema.require_officials && !officials.some((o) => o.full_name.trim() !== "");
+
   // Seed the form once the team loads.
   useEffect(() => {
     if (!team) return;
@@ -546,8 +559,17 @@ export default function ManageTeamPage() {
                   : "Tambah, ubah, atau hapus pemain di roster."}
               </CardDescription>
               {players.length === 0 && (
-                <p className="mt-1 text-sm text-[var(--warning)]">
-                  Roster masih kosong — lengkapi sebelum turnamen dimulai.
+                // Two different sentences, because the reader can act on the
+                // difference: "sebelum turnamen dimulai" is advice, while a
+                // required roster blocks the very Save button below.
+                <p
+                  className={`mt-1 text-sm ${
+                    needsPlayers ? "text-destructive" : "text-[var(--warning)]"
+                  }`}
+                >
+                  {needsPlayers
+                    ? "Minimal 1 pemain wajib didaftarkan sebelum perubahan bisa disimpan."
+                    : "Roster masih kosong — lengkapi sebelum turnamen dimulai."}
                 </p>
               )}
             </div>
@@ -571,8 +593,15 @@ export default function ManageTeamPage() {
               <UserCog className="h-4 w-4" /> Pelatih &amp; Ofisial
             </CardTitle>
             <CardDescription>
-              Pelatih, manajer, dan ofisial tim. Opsional.
+              {schema.require_officials
+                ? "Pelatih, manajer, dan ofisial tim. Wajib diisi minimal 1."
+                : "Pelatih, manajer, dan ofisial tim. Opsional."}
             </CardDescription>
+            {needsOfficials && (
+              <p className="mt-1 text-sm text-destructive">
+                Minimal 1 ofisial wajib didaftarkan sebelum perubahan bisa disimpan.
+              </p>
+            )}
           </CardHeader>
           <CardContent>
             <OfficialEditor
@@ -651,7 +680,9 @@ export default function ManageTeamPage() {
                   logoUploading ||
                   teamMissing.length > 0 ||
                   hasIncompletePlayer(schema, players) ||
-                  hasIncompleteOfficial(schema, officials)
+                  hasIncompleteOfficial(schema, officials) ||
+                  needsPlayers ||
+                  needsOfficials
                 }
               >
                 {save.isPending ? "Menyimpan…" : "Simpan perubahan"}

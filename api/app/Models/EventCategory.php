@@ -153,6 +153,32 @@ class EventCategory extends Model
         return $this->isSetBased() ? 'set' : 'goal';
     }
 
+    /**
+     * Whether a win here is worth less when it went to the deciding set — the
+     * volleyball scale, 3/2/1/0 instead of a flat point per win.
+     *
+     * Deliberately *not* a fourth standings context. The shape of a volleyball
+     * table is the badminton one down to the column headings (game menang, then
+     * the raw points behind them), so a fourth context would have to be listed
+     * in every tiebreaker's `applies_to`, taught to Tiebreakers::EQUIVALENTS and
+     * mirrored in the client's union type, without any of them having a
+     * different answer to give. What differs is one thing — the points scale —
+     * so one question is asked about it.
+     *
+     * Derived from the catalog the way `usesRubbers()` is, never from a slug: a
+     * set-scored sport that cannot be entered by a lone player is the volleyball
+     * family, and one an admin adds tomorrow gets the scale without a deploy.
+     * Racket singles and doubles are excluded because 2-1 is the *normal* way a
+     * badminton match ends, and a squad tie is excluded because its scoreline
+     * counts partai — 3-2 there is five matches, not a deciding set.
+     */
+    public function usesTightSetPoints(): bool
+    {
+        return $this->isSetBased()
+            && ! $this->usesRubbers()
+            && ! in_array('single', Catalog::participantModes($this->sport_type), true);
+    }
+
     /** Catalog entry for the event's sport (name, colour, scoring, stats). */
     public function sportDefinition(): ?array
     {

@@ -724,7 +724,20 @@ export interface BracketConfig {
   teams_per_group?: number;
   home_away?: boolean;
   legs?: number;
-  points?: { win?: number; draw?: number; lose?: number };
+  /**
+   * `win_tight`/`lose_tight` are what a win and a loss pay when the match went
+   * to the deciding set — volleyball's 3/2/1/0. Equal to win/lose everywhere
+   * else, which is what lets the standings read them unconditionally; a
+   * category only *defaults* them apart when it publishes
+   * `tight_set_points`.
+   */
+  points?: {
+    win?: number;
+    draw?: number;
+    lose?: number;
+    win_tight?: number;
+    lose_tight?: number;
+  };
   qualification?: {
     top_per_group?: number;
     best_runners_up?: number;
@@ -1339,6 +1352,12 @@ export interface EventCategory {
   uses_rubbers: boolean;
   /** Which shape the table takes. Derived server-side for the same reason. */
   standings_context: StandingsContext;
+  /**
+   * Whether a win here pays less when the match went to the deciding set —
+   * volleyball's 3/2/1/0. Derived server-side like the two above, so the form
+   * cannot offer the fields on a category whose table never reads them.
+   */
+  tight_set_points: boolean;
   /** Players an entrant has: 1 tunggal, 2 ganda, null for a squad. */
   roster_size: number | null;
   tournament_format: TournamentFormat;

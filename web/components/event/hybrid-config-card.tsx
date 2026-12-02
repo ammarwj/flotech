@@ -42,17 +42,21 @@ export function HybridConfigCard({
   value,
   onChange,
   context = "goal",
+  tightSets = false,
 }: {
   value?: BracketConfig | null;
   onChange: (config: BracketConfig) => void;
   /** The standings shape this category will be ranked in. */
   context?: StandingsContext;
+  /** Whether a deciding-set win pays less here — the category's own answer. */
+  tightSets?: boolean;
 }) {
   const catalog = useCatalog();
   const c = hybridConfig(
     value,
     catalog.tiebreakersFor(context).map((t) => t.key),
     context,
+    tightSets,
   );
   const set = (patch: Partial<HybridConfig>) => onChange({ ...c, ...patch });
 
@@ -102,7 +106,12 @@ export function HybridConfigCard({
           </div>
         </Sub>
 
-        <PointsSection config={c} context={context} onChange={(points) => set({ points })} />
+        <PointsSection
+          config={c}
+          context={context}
+          tightSets={tightSets}
+          onChange={(points) => set({ points })}
+        />
 
         <Sub title="Aturan lolos">
           <div className="grid gap-4 sm:grid-cols-3">

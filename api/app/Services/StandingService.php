@@ -1012,8 +1012,20 @@ class StandingService
 
             $diff = $m->home_score - $m->away_score;
 
-            $out[$home]['points'] += $diff > 0 ? $config->pointsWin : ($diff === 0 ? $config->pointsDraw : $config->pointsLose);
-            $out[$away]['points'] += $diff < 0 ? $config->pointsWin : ($diff === 0 ? $config->pointsDraw : $config->pointsLose);
+            // The same deciding-set scale the main table is on. Not because a
+            // mini-league is a special case, but because it is the *same*
+            // question asked over fewer fixtures: a head-to-head block ranked on
+            // a flat point per win would separate two volleyball squads
+            // differently from the table it is breaking a tie in.
+            $tight = MatchScoring::wentToDecider(
+                max($m->home_score, $m->away_score),
+                min($m->home_score, $m->away_score),
+            );
+            $win = $tight ? $config->pointsWinTight : $config->pointsWin;
+            $lose = $tight ? $config->pointsLoseTight : $config->pointsLose;
+
+            $out[$home]['points'] += $diff > 0 ? $win : ($diff === 0 ? $config->pointsDraw : $lose);
+            $out[$away]['points'] += $diff < 0 ? $win : ($diff === 0 ? $config->pointsDraw : $lose);
             $out[$home]['diff'] += $diff;
             $out[$away]['diff'] -= $diff;
             $out[$home]['scored'] += $m->home_score;
@@ -1118,15 +1130,23 @@ class StandingService
         $row['goals_against'] += $against;
         $row['goal_diff'] = $row['goals_for'] - $row['goals_against'];
 
+        // Volleyball pays less for a win that went to the deciding set, and the
+        // tiers are read unconditionally rather than behind a context test: in
+        // every other shape the tight pair is equal to the plain one, so there
+        // is nothing to branch on. A second reader asking "is this volleyball?"
+        // here would be the second half of a rule whose first half already
+        // lives in HybridConfig — the shape of bug two readers of `stage` were.
+        $tight = MatchScoring::wentToDecider(max($for, $against), min($for, $against));
+
         if ($for > $against) {
             $row['won']++;
-            $row['points'] += $config->pointsWin;
+            $row['points'] += $tight ? $config->pointsWinTight : $config->pointsWin;
         } elseif ($for === $against) {
             $row['drawn']++;
             $row['points'] += $config->pointsDraw;
         } else {
             $row['lost']++;
-            $row['points'] += $config->pointsLose;
+            $row['points'] += $tight ? $config->pointsLoseTight : $config->pointsLose;
         }
     }
 }

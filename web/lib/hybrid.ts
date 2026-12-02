@@ -15,7 +15,7 @@ import type {
 export type HybridConfig = Required<
   Omit<BracketConfig, "points" | "qualification" | "knockout_start">
 > & {
-  points: { win: number; draw: number; lose: number };
+  points: { win: number; draw: number; lose: number; win_tight: number; lose_tight: number };
   qualification: { top_per_group: number; best_runners_up: number; best_thirds: number };
   knockout_start: KnockoutRound | null;
 };
@@ -26,7 +26,10 @@ export const DEFAULT_HYBRID: HybridConfig = {
   teams_per_group: 4,
   home_away: false,
   legs: 1,
-  points: { win: 3, draw: 1, lose: 0 },
+  // The deciding-set pair repeats win/lose wherever nothing pays differently
+  // for a close match, which is what lets the standings read it without asking
+  // whose table it is — see HybridConfig::$pointsWinTight on the API.
+  points: { win: 3, draw: 1, lose: 0, win_tight: 3, lose_tight: 0 },
   qualification: { top_per_group: 2, best_runners_up: 0, best_thirds: 0 },
   knockout_start: null,
   third_place: false,
@@ -41,21 +44,42 @@ export const DEFAULT_HYBRID: HybridConfig = {
 /**
  * A singles/doubles match cannot end level — there is no draw to award a point
  * for — so it defaults to a plain 1 per win. Squad ties *can* finish 1-1, so
- * they keep football's 3/1/0. Mirrors HybridConfig::fromArray() on the API.
+ * they keep football's 3/1/0. Volleyball is the third answer: it cannot draw
+ * either, but a win in the deciding set is worth less than a straight one, so it
+ * defaults to the FIVB scale. Mirrors HybridConfig::fromArray() on the API.
  */
-const defaultPoints = (context: StandingsContext) =>
-  context === "set" ? { win: 1, draw: 0, lose: 0 } : DEFAULT_HYBRID.points;
+const defaultPoints = (context: StandingsContext, tightSets: boolean) => {
+  if (tightSets) return { win: 3, draw: 0, lose: 0, win_tight: 2, lose_tight: 1 };
+  if (context === "set") return { win: 1, draw: 0, lose: 0, win_tight: 1, lose_tight: 0 };
+  return DEFAULT_HYBRID.points;
+};
+
+/**
+ * One step in from a plain win or loss, for a category where the deciding set
+ * pays differently — and the value itself everywhere else. Mirrors
+ * HybridConfig::tightOf() on the API.
+ *
+ * Derived rather than read from a second set of defaults, which is what makes it
+ * one rule instead of a list of scales to recognise: 3/0 becomes the FIVB 2/1
+ * and a chosen 2/0 becomes 1/1, without having to know which is which.
+ */
+const tightOf = (plain: number, step: -1 | 1, tightSets: boolean) =>
+  tightSets ? Math.max(0, plain + step) : plain;
 
 /**
  * @param raw the event's stored bracket_config
  * @param tiebreakers the catalog's tiebreaker keys *for this context*, used when
  *        the event has none — see useCatalog().tiebreakersFor()
  * @param context the standings shape, which decides the points defaults
+ * @param tightSets whether a win that went to the deciding set pays less here —
+ *        read from the category's published `tight_set_points`, never rebuilt
+ *        from the sport
  */
 export function hybridConfig(
   raw?: BracketConfig | null,
   tiebreakers: Tiebreaker[] = [],
-  context: StandingsContext = "goal"
+  context: StandingsContext = "goal",
+  tightSets = false
 ): HybridConfig {
   // The stored order, minus what this shape cannot compute. The API already
   // translates the keys it can (see Tiebreakers on the backend) and sends the
@@ -75,10 +99,23 @@ export function hybridConfig(
   // the API, which drops the same trio for the same reason.
   const points = context === "set" && (raw?.points?.draw ?? 0) > 0 ? undefined : raw?.points;
 
+  // A row that stores points but not the deciding-set pair predates it, so the
+  // pair is derived one step in from that row's own win/loss rather than taken
+  // from the catalog — pairing a stored scale with a default from somewhere else
+  // is how a form comes to pay more for the closer result. Mirrors
+  // HybridConfig::fromArray().
+  const legacy =
+    points && points.win_tight === undefined && points.win !== undefined
+      ? {
+          win_tight: tightOf(points.win, -1, tightSets),
+          lose_tight: tightOf(points.lose ?? 0, 1, tightSets),
+        }
+      : undefined;
+
   return {
     ...DEFAULT_HYBRID,
     ...raw,
-    points: { ...defaultPoints(context), ...points },
+    points: { ...defaultPoints(context, tightSets), ...legacy, ...points },
     qualification: { ...DEFAULT_HYBRID.qualification, ...raw?.qualification },
     knockout_start: raw?.knockout_start ?? null,
     swiss_rounds: raw?.swiss_rounds ?? null,

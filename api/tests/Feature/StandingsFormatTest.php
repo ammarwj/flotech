@@ -332,8 +332,13 @@ class StandingsFormatTest extends TestCase
             ->assertJsonPath('data.categories.0.bracket_config.tiebreakers', [
                 'head_to_head', 'game_difference', 'drawing_lots',
             ])
+            // The deciding-set pair is sent even here, where it merely repeats
+            // win/lose: a badminton 2-1 is the ordinary way the match ends, so
+            // nothing pays differently for it. Present in every payload because
+            // the form binds it — a key here for one category and missing for
+            // the next is a field that renders empty for half the page.
             ->assertJsonPath('data.categories.0.bracket_config.points', [
-                'win' => 1, 'draw' => 0, 'lose' => 0,
+                'win' => 1, 'draw' => 0, 'lose' => 0, 'win_tight' => 1, 'lose_tight' => 0,
             ])
             // Everything the organizer set that still applies rides along.
             ->assertJsonPath('data.categories.0.bracket_config.groups', 2);

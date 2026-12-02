@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { FieldError } from "@/components/ui/field-error";
 import { rupiah } from "@/lib/labels";
 import { nameInput } from "@/lib/name";
 import { phoneInput } from "@/lib/phone";
@@ -28,6 +29,9 @@ import {
   type RegistrationFormSchema,
 } from "@/lib/registration-form";
 import { participantLabel } from "@/lib/scoring";
+
+/** Fields this dialog binds a message to itself; everything else needs the catch-all. */
+const BOUND_FIELDS = ["name", "contact_name", "contact_phone", "players", "officials"];
 
 /**
  * Enter (or fix) a team the organizer took in offline — over WhatsApp, on paper,
@@ -127,6 +131,26 @@ export function ManualTeamDialog({
   // Every slot filled is the same rule the backend enforces on a fixed roster.
   const rosterReady = isFixed ? roster.every((p) => p.full_name.trim()) : true;
   const teamMissing = missingFor(schema.team_fields, schema.team_documents, teamFields, docs);
+
+  // The organizer's own opt-in, mirrored here the same way the public register
+  // page mirrors it. TeamRosterService refuses an empty list outright, so a
+  // Save that is merely clickable loses the whole form to a 422 — and the
+  // refusal lands on `players`/`officials`, which this dialog binds below.
+  //
+  // A blank row nobody filled in doesn't count as "has a player", the same
+  // reading hasIncompletePlayer() already uses. Singles/doubles are untouched:
+  // isFixed already demands an exact roster regardless of the flag.
+  const needsPlayers =
+    !isFixed && !!schema.require_players && !roster.some((p) => p.full_name.trim() !== "");
+  const needsOfficials =
+    !!schema.require_officials && !officials.some((o) => o.full_name.trim() !== "");
+
+  // Anything the server refused that no field above prints itself — array paths
+  // like `players.0.documents`, and keys the API grows before this form knows
+  // them. Without it such a refusal is a submit that looks ignored.
+  const looseErrors = Object.entries(fieldErrors ?? {})
+    .filter(([k]) => !BOUND_FIELDS.includes(k) && !k.startsWith("custom_fields."))
+    .map(([, v]) => v);
 
   const submit = () =>
     onSubmit({
@@ -285,6 +309,10 @@ export function ManualTeamDialog({
                 ) : (
                   "Pasangan"
                 )
+              ) : schema.require_players ? (
+                <>
+                  Daftar pemain<span className="text-[var(--danger)]"> *</span>
+                </>
               ) : (
                 <>
                   Daftar pemain{" "}
@@ -292,6 +320,11 @@ export function ManualTeamDialog({
                 </>
               )}
             </Label>
+            {!isFixed && schema.require_players && (
+              <p className="text-xs text-muted-foreground">
+                Wajib diisi minimal 1 pemain sebelum tim bisa disimpan.
+              </p>
+            )}
             <RosterEditor
               players={roster}
               onChange={setPlayers}
@@ -305,13 +338,23 @@ export function ManualTeamDialog({
                 Nama peserta diambil dari sini — mis. “Dimas / Ammar”.
               </p>
             )}
+            <FieldError message={fieldErrors?.players} />
           </div>
 
           <div className="grid gap-2">
             <Label className="font-semibold">
               Pelatih &amp; ofisial{" "}
-              <span className="font-normal text-muted-foreground">(opsional)</span>
+              {schema.require_officials ? (
+                <span className="text-[var(--danger)]">*</span>
+              ) : (
+                <span className="font-normal text-muted-foreground">(opsional)</span>
+              )}
             </Label>
+            {schema.require_officials && (
+              <p className="text-xs text-muted-foreground">
+                Wajib diisi minimal 1 pelatih/ofisial sebelum tim bisa disimpan.
+              </p>
+            )}
             <OfficialEditor
               officials={officials}
               onChange={setOfficials}
@@ -319,14 +362,28 @@ export function ManualTeamDialog({
               schema={schema}
               onBusyChange={setDocUploading}
             />
+            <FieldError message={fieldErrors?.officials} />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-4">
-          {teamMissing.length > 0 && (
-            <p className="mr-auto text-xs text-destructive">
-              Lengkapi dulu: {teamMissing.join(", ")}.
-            </p>
+          {(teamMissing.length > 0 || needsPlayers || needsOfficials || looseErrors.length > 0) && (
+            <div className="mr-auto grid gap-1">
+              {teamMissing.length > 0 && (
+                <p className="text-xs text-destructive">
+                  Lengkapi dulu: {teamMissing.join(", ")}.
+                </p>
+              )}
+              {needsPlayers && (
+                <p className="text-xs text-destructive">Minimal 1 pemain wajib didaftarkan.</p>
+              )}
+              {needsOfficials && (
+                <p className="text-xs text-destructive">Minimal 1 ofisial wajib didaftarkan.</p>
+              )}
+              {looseErrors.map((m, i) => (
+                <FieldError key={i} message={m} />
+              ))}
+            </div>
           )}
           <Button variant="ghost" onClick={onClose} disabled={pending}>
             Batal
@@ -341,6 +398,8 @@ export function ManualTeamDialog({
               teamMissing.length > 0 ||
               hasIncompletePlayer(schema, roster) ||
               hasIncompleteOfficial(schema, officials) ||
+              needsPlayers ||
+              needsOfficials ||
               (isFixed ? !rosterReady : !info.name.trim())
             }
           >

@@ -26,6 +26,19 @@ class HybridConfig
         public readonly int $pointsWin = 3,
         public readonly int $pointsDraw = 1,
         public readonly int $pointsLose = 0,
+        /**
+         * What a win and a loss are worth when the match went to the deciding
+         * set — volleyball's 3/2/1/0, where 2-0 pays 3-0 and 2-1 pays 2-1.
+         *
+         * Equal to pointsWin/pointsLose everywhere else, and that equality is
+         * the whole mechanism: StandingService reads these two unconditionally,
+         * so a football or badminton table cannot tell the feature exists and
+         * there is no second branch to keep in step with the first. Which
+         * categories get the volleyball defaults is asked once, by
+         * EventCategory::usesTightSetPoints().
+         */
+        public readonly int $pointsWinTight = 3,
+        public readonly int $pointsLoseTight = 0,
         /** Teams qualifying straight from each group's top places (1..3). */
         public readonly int $topPerGroup = 2,
         /** Extra qualifiers taken from the best 2nd-placed teams across groups. */
@@ -53,6 +66,7 @@ class HybridConfig
         return self::fromArray(
             is_array($category->bracket_config) ? $category->bracket_config : [],
             $category->standingsContext(),
+            $category->usesTightSetPoints(),
         );
     }
 
@@ -61,8 +75,12 @@ class HybridConfig
      * @param  string  $context  standings shape: goal | set | rubber. Decides
      *                           which tiebreakers exist and what the points
      *                           default to when the event never set them.
+     * @param  bool  $tightSets  whether a win that went to the deciding set is
+     *                           worth less here — see
+     *                           EventCategory::usesTightSetPoints(). Only
+     *                           moves the defaults; the stored values win.
      */
-    public static function fromArray(array $raw, string $context = 'goal'): self
+    public static function fromArray(array $raw, string $context = 'goal', bool $tightSets = false): self
     {
         $points = is_array($raw['points'] ?? null) ? $raw['points'] : [];
         $qual = is_array($raw['qualification'] ?? null) ? $raw['qualification'] : [];
@@ -85,9 +103,17 @@ class HybridConfig
         // A singles/doubles match cannot end level — there is no draw to award
         // a point for — so the default there is a plain 1 per win. Squad ties
         // *can* finish 1-1, so they keep football's 3/1/0.
-        $defaults = $context === 'set'
-            ? ['win' => 1, 'draw' => 0, 'lose' => 0]
-            : ['win' => 3, 'draw' => 1, 'lose' => 0];
+        //
+        // Volleyball is the third answer: it cannot draw either, but a win in
+        // the deciding set is worth less than a straight one, so it defaults to
+        // the FIVB scale — 3/0 for 2-0, 2/1 for 2-1. Everywhere else the tight
+        // pair simply repeats win/lose, which is what lets StandingService read
+        // them without asking whose table it is.
+        $defaults = match (true) {
+            $tightSets => ['win' => 3, 'draw' => 0, 'lose' => 0],
+            $context === 'set' => ['win' => 1, 'draw' => 0, 'lose' => 0],
+            default => ['win' => 3, 'draw' => 1, 'lose' => 0],
+        };
 
         // Nothing here can earn a draw point, so a stored one was never chosen
         // for this category — it rode in from another sport's defaults, and so
@@ -107,6 +133,21 @@ class HybridConfig
             pointsWin: (int) ($points['win'] ?? $defaults['win']),
             pointsDraw: (int) ($points['draw'] ?? $defaults['draw']),
             pointsLose: (int) ($points['lose'] ?? $defaults['lose']),
+            // Absent means "one step in from the plain pair" where a deciding
+            // set pays differently, and "the plain pair itself" everywhere else
+            // — the equality that lets StandingService read these two without
+            // asking whose table it is.
+            //
+            // Derived from this row's own win/loss rather than read from a
+            // second set of defaults, and that is what makes it one rule instead
+            // of a list of scales to recognise. Production proved the list
+            // wrong: the volleyball categories that needed fixing stored
+            // {3, 0, 0}, not the badminton {1, 0, 0} that was guessed at, so a
+            // tell matching a literal would have left them paying 3 for a
+            // deciding-set win. One step in says 3/0 → 2/1 (the FIVB scale) and
+            // a chosen 2/0 → 1/1, without having to know which is which.
+            pointsWinTight: (int) ($points['win_tight'] ?? self::tightOf($points['win'] ?? $defaults['win'], -1, $tightSets)),
+            pointsLoseTight: (int) ($points['lose_tight'] ?? self::tightOf($points['lose'] ?? $defaults['lose'], 1, $tightSets)),
             topPerGroup: max(1, min(3, (int) ($qual['top_per_group'] ?? 2))),
             bestRunnersUp: max(0, (int) ($qual['best_runners_up'] ?? 0)),
             bestThirds: max(0, (int) ($qual['best_thirds'] ?? 0)),
@@ -124,6 +165,21 @@ class HybridConfig
                 ? max(1, min(32, (int) $raw['swiss_rounds']))
                 : null,
         );
+    }
+
+    /**
+     * One step in from a plain win or loss, for a category where the deciding
+     * set pays differently — and the value itself everywhere else.
+     *
+     * Clamped at zero because the step is only ever worth taking while there is
+     * room for it: a competition that pays 0 for a win has nothing to take off
+     * it, and a negative points column is not a thing this table can print.
+     *
+     * @param  int  $step  -1 for a win, +1 for a loss
+     */
+    private static function tightOf(int $plain, int $step, bool $tightSets): int
+    {
+        return $tightSets ? max(0, $plain + $step) : $plain;
     }
 
     /** Teams expected in the group stage. */
@@ -203,6 +259,8 @@ class HybridConfig
             'bracket_config.points.win' => ['nullable', 'integer', 'min:0', 'max:10'],
             'bracket_config.points.draw' => ['nullable', 'integer', 'min:0', 'max:10'],
             'bracket_config.points.lose' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'bracket_config.points.win_tight' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'bracket_config.points.lose_tight' => ['nullable', 'integer', 'min:0', 'max:10'],
             'bracket_config.qualification' => ['nullable', 'array'],
             'bracket_config.qualification.top_per_group' => ['nullable', 'integer', 'min:1', 'max:3'],
             'bracket_config.qualification.best_runners_up' => ['nullable', 'integer', 'min:0', 'max:32'],

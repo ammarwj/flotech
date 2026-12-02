@@ -67,13 +67,45 @@ class RemapTiebreakers extends Command
 
                     // The draw point rode in with those keys — see HybridConfig,
                     // which drops the trio on read for the same reason. Take the
-                    // effective values from there rather than restating the rule.
+                    // effective values from there rather than restating the rule,
+                    // and read with the stored scale *removed*, because that is
+                    // the thing being replaced: HybridConfig keeps a stored
+                    // win/loss over the catalog's, so asking it about this row
+                    // would hand the row straight back.
                     if ($context === 'set' && (int) ($config['points']['draw'] ?? 0) > 0) {
-                        $effective = HybridConfig::fromCategory($category);
+                        $bare = $config;
+                        unset($bare['points']);
+                        $effective = HybridConfig::fromArray($bare, $context, $category->usesTightSetPoints());
+
                         $next['points'] = [
                             'win' => $effective->pointsWin,
                             'draw' => $effective->pointsDraw,
                             'lose' => $effective->pointsLose,
+                        ];
+                    }
+
+                    // Write out the deciding-set pair HybridConfig is already
+                    // deriving, so the row stops having to be read through a
+                    // fallback to be understood. The derivation is one step in
+                    // from this row's own win/loss, so a scale the organizer
+                    // chose is kept and merely said in full — there is no list
+                    // of "defaults that rode in" to recognise here, which is
+                    // what the production rows disproved: the volleyball
+                    // categories that needed this stored {3, 0, 0}, not the
+                    // badminton {1, 0, 0} a literal tell was written against.
+                    //
+                    // Reads $next, so the plain pair rewritten above is the one
+                    // it steps in from; `+=` leaves a pair the organizer has
+                    // already set alone.
+                    if ($category->usesTightSetPoints() && is_array($next['points'] ?? null)) {
+                        $effective = HybridConfig::fromArray(
+                            [...$config, 'points' => $next['points']],
+                            $context,
+                            true,
+                        );
+                        $next['points'] += [
+                            'win_tight' => $effective->pointsWinTight,
+                            'lose_tight' => $effective->pointsLoseTight,
                         ];
                     }
 
@@ -168,6 +200,10 @@ class RemapTiebreakers extends Command
         if (is_array($config['points'] ?? null)) {
             $points = $config['points'];
             $parts[] = sprintf('poin %d/%d/%d', $points['win'] ?? 0, $points['draw'] ?? 0, $points['lose'] ?? 0);
+
+            if (array_key_exists('win_tight', $points)) {
+                $parts[] = sprintf('set penentu %d/%d', $points['win_tight'], $points['lose_tight'] ?? 0);
+            }
         }
 
         return implode(' | ', $parts);
