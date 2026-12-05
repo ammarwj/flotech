@@ -123,6 +123,73 @@ export function hybridConfig(
   };
 }
 
+/**
+ * Old key => its equivalent per standings context. Mirrors
+ * Tiebreakers::EQUIVALENTS on the API — a key absent from a context has no
+ * equivalent there and is dropped (fair play needs cards, which a racket
+ * sport does not have).
+ */
+const TIEBREAKER_EQUIVALENTS: Record<string, Partial<Record<StandingsContext, Tiebreaker>>> = {
+  goal_difference: { set: "game_difference", rubber: "rubber_difference" },
+  goals_scored: { set: "games_won" },
+  fair_play: {},
+  penalty_shootout: { set: "decider_match", rubber: "decider_match" },
+};
+
+/**
+ * A stored tiebreaker order translated into the vocabulary a context can
+ * actually compute, same rule as Tiebreakers::remap() on the API. Needed
+ * because a format's own default order (Swiss's buchholz-first) is written in
+ * football's words, and showing it verbatim to a badminton category would
+ * offer "Selisih Gol" where the rest of the form says "Selisih Game".
+ *
+ * @param stored keys in their original priority
+ * @param context the standings shape to translate into
+ * @param valid keys this context can compute, in catalog order
+ */
+export function remapTiebreakers(
+  stored: Tiebreaker[],
+  context: StandingsContext,
+  valid: Tiebreaker[]
+): Tiebreaker[] {
+  const out: Tiebreaker[] = [];
+
+  for (const key of stored) {
+    const resolved = valid.includes(key) ? key : TIEBREAKER_EQUIVALENTS[key]?.[context];
+    if (resolved && valid.includes(resolved) && !out.includes(resolved)) out.push(resolved);
+  }
+
+  return out;
+}
+
+/**
+ * Whether the tiebreaker order a card is about to show is only a borrowed
+ * default — never written to the row — and needs seeding into
+ * `bracket_config` the moment there's a real list to seed it with.
+ *
+ * What the form displays and what the server ranks on must be the same
+ * answer: `hybridConfig()` fills an unconfigured category's tiebreaker list
+ * from the catalog purely for display, so a category that never saved one
+ * shows six items while its row stays empty — and `rank()` on the API then
+ * reads `Catalog::tiebreakerKeys()` instead, which can order them
+ * differently (Swiss puts buchholz first through its own format default, not
+ * catalog position). Writing the shown order back closes that gap.
+ *
+ * True only once `fallback` is non-empty: an empty list means the catalog (or
+ * a format's own defaults) hasn't arrived yet, not that no tiebreakers are
+ * valid, and seeding then would freeze an empty array into the row. And true
+ * only when the row has no `tiebreakers` key stored at all — not an empty
+ * one, and not an order a previous sport already wrote and this one is
+ * merely remapping for display. Either of those is a choice that already
+ * happened and must never be overwritten.
+ */
+export function needsTiebreakerSeed(
+  raw: BracketConfig | null | undefined,
+  fallback: Tiebreaker[]
+): boolean {
+  return fallback.length > 0 && raw?.tiebreakers === undefined;
+}
+
 export const totalTeams = (c: HybridConfig) => c.groups * c.teams_per_group;
 
 /**

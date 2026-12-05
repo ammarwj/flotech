@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { Repeat } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,9 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SectionHeader } from "@/components/event/section-header";
 import { PointsSection, Sub, TiebreakerSection } from "@/components/event/standings-rules";
-import { hybridConfig } from "@/lib/hybrid";
+import { hybridConfig, needsTiebreakerSeed, remapTiebreakers } from "@/lib/hybrid";
 import { useCatalog } from "@/lib/hooks/use-catalog";
-import type { BracketConfig, StandingsContext } from "@/types/api";
+import type { BracketConfig, StandingsContext, Tiebreaker } from "@/types/api";
 
 /** Mirrors HybridConfig::swissRoundCount() on the API. */
 export function derivedSwissRounds(teams: number): number {
@@ -44,17 +46,36 @@ export function SwissConfigCard({
   teams?: number;
 }) {
   const catalog = useCatalog();
-  const c = hybridConfig(
-    value,
-    catalog.tiebreakersFor(context).map((t) => t.key),
+  const valid = catalog.tiebreakersFor(context).map((t) => t.key);
+  // Swiss leads with buchholz through its own format default rather than
+  // catalog position — see ConfigOptionSeeder's comment on why that row is
+  // seeded last. Remapped into this context's words the same way a stored
+  // order is, so a racket-sport Swiss category sees "Selisih Game", not a
+  // football key it can't compute.
+  const swissDefault = remapTiebreakers(
+    (catalog.formatDefaults("swiss").tiebreakers as Tiebreaker[] | undefined) ?? [],
     context,
-    tightSets,
+    valid,
   );
+  const tiebreakerFallback = swissDefault.length ? swissDefault : valid;
+  const c = hybridConfig(value, tiebreakerFallback, context, tightSets);
 
   // A patch, never the whole config: hybridConfig() fills in every
   // DEFAULT_HYBRID key, and handing that back would store a group structure on
   // a category that draws no groups. Same reason LeagueConfigCard does it.
   const patch = (fields: Partial<BracketConfig>) => onChange({ ...(value ?? {}), ...fields });
+
+  // Same seed as HybridConfigCard / LeagueConfigCard: the order shown here
+  // for an unconfigured category is a borrowed default (the Swiss preset,
+  // not catalog order) and is never written to `bracket_config` on its own —
+  // see needsTiebreakerSeed(). Writing it in keeps this screen from
+  // promising an order the server ranks on differently.
+  useEffect(() => {
+    if (needsTiebreakerSeed(value, tiebreakerFallback)) {
+      patch({ tiebreakers: tiebreakerFallback });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, tiebreakerFallback.join(",")]);
 
   const derived = derivedSwissRounds(teams);
 

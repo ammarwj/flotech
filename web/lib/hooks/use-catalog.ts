@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { getCatalog } from "@/lib/api/catalog";
-import type { Catalog, CatalogOption, SportDef, StandingsContext } from "@/types/api";
+import type { BracketConfig, Catalog, CatalogOption, SportDef, StandingsContext } from "@/types/api";
 
 const EMPTY: Catalog = {
   sports: [],
@@ -64,6 +64,17 @@ export function useCatalog() {
       sport(slug)?.official_roles?.find((r) => r.key === key)?.label ?? key ?? "",
 
     formatLabel: (key: string | null | undefined) => label(catalog.tournament_formats, key),
+
+    /**
+     * A format's own default bracket_config (e.g. Swiss's buchholz-first
+     * tiebreaker order), mirrors Catalog::formatDefaults() on the API. `{}`
+     * when the format has none, same as a league or hybrid — those rank on
+     * catalog order with no preset of their own.
+     */
+    formatDefaults: (key: string | null | undefined): Partial<BracketConfig> =>
+      (catalog.tournament_formats.find((f) => f.key === key)?.meta?.defaults as
+        | Partial<BracketConfig>
+        | undefined) ?? {},
     tiebreakerLabel: (key: string | null | undefined) => label(catalog.tiebreakers, key),
 
     /**

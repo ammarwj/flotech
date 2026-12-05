@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { Network } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +19,7 @@ import {
   bracketSize,
   byeCount,
   hybridConfig,
+  needsTiebreakerSeed,
   qualifierCount,
   totalTeams,
   type HybridConfig,
@@ -52,13 +55,21 @@ export function HybridConfigCard({
   tightSets?: boolean;
 }) {
   const catalog = useCatalog();
-  const c = hybridConfig(
-    value,
-    catalog.tiebreakersFor(context).map((t) => t.key),
-    context,
-    tightSets,
-  );
+  const tiebreakerFallback = catalog.tiebreakersFor(context).map((t) => t.key);
+  const c = hybridConfig(value, tiebreakerFallback, context, tightSets);
   const set = (patch: Partial<HybridConfig>) => onChange({ ...c, ...patch });
+
+  // The list the catalog card shows for an unconfigured category is a
+  // borrowed default, never written to `bracket_config` — see
+  // needsTiebreakerSeed(). Writing it in once the catalog has actually
+  // arrived is what keeps this screen from promising an order the server
+  // ranks on differently.
+  useEffect(() => {
+    if (needsTiebreakerSeed(value, tiebreakerFallback)) {
+      set({ tiebreakers: tiebreakerFallback });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, tiebreakerFallback.join(",")]);
 
   const qualified = qualifierCount(c);
   const size = bracketSize(c, catalog.roundSize);

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { SectionHeader } from "@/components/event/section-header";
-import { hybridConfig, type HybridConfig } from "@/lib/hybrid";
+import { hybridConfig, needsTiebreakerSeed, type HybridConfig } from "@/lib/hybrid";
 import { useCatalog } from "@/lib/hooks/use-catalog";
 import type { BracketConfig, StandingsContext, Tiebreaker } from "@/types/api";
 
@@ -363,14 +363,22 @@ export function LeagueConfigCard({
   tightSets?: boolean;
 }) {
   const catalog = useCatalog();
-  const c = hybridConfig(
-    value,
-    catalog.tiebreakersFor(context).map((t) => t.key),
-    context,
-    tightSets,
-  );
+  const tiebreakerFallback = catalog.tiebreakersFor(context).map((t) => t.key);
+  const c = hybridConfig(value, tiebreakerFallback, context, tightSets);
 
   const patch = (fields: Partial<BracketConfig>) => onChange({ ...(value ?? {}), ...fields });
+
+  // Same seed as HybridConfigCard / SwissConfigCard: the order shown here for
+  // an unconfigured category is a borrowed catalog default, never written to
+  // `bracket_config` on its own — see needsTiebreakerSeed(). Writing it in
+  // keeps this screen from promising an order the server ranks on
+  // differently.
+  React.useEffect(() => {
+    if (needsTiebreakerSeed(value, tiebreakerFallback)) {
+      patch({ tiebreakers: tiebreakerFallback });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, tiebreakerFallback.join(",")]);
 
   return (
     <Card>
