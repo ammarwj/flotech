@@ -11,7 +11,6 @@ import {
   Images,
   Loader2,
   Trash2,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,6 +36,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
+import { useConfirm } from "@/components/shared/confirm-provider";
 import { SectionHeader } from "@/components/event/section-header";
 import { PlanFeatureNotice } from "@/components/event/plan-feature-notice";
 import {
@@ -87,6 +87,7 @@ function byAlbum(photos: EventPhoto[]): [string, EventPhoto[]][] {
 
 export default function EventMediaPage() {
   const { sponsor_tiers, sponsorTierLabel } = useCatalog();
+  const confirm = useConfirm();
   const { orgId } = useActiveOrg();
   const { id: eventId } = useParams<{ id: string }>();
   const qc = useQueryClient();
@@ -142,6 +143,26 @@ export default function EventMediaPage() {
     onError: (err) =>
       toast.error(parseApiError(err, "Gagal menghapus foto.").message),
   });
+
+  /**
+   * Which photo is mid-delete, read from the mutation rather than held in state
+   * beside it — a second copy of "which row is pending" is the stale-pending-id
+   * bug `useConfirm` was shaped to avoid.
+   */
+  const removingId = removePhoto.isPending ? removePhoto.variables : null;
+
+  const askRemovePhoto = async (photo: EventPhoto) => {
+    const ok = await confirm({
+      title: "Hapus foto ini?",
+      description: photo.album
+        ? `Foto di album "${photo.album}".`
+        : "Foto di galeri umum.",
+      consequences: "Foto hilang dari halaman publik event dan tidak bisa dikembalikan.",
+      confirmLabel: "Hapus foto",
+      tone: "danger",
+    });
+    if (ok) removePhoto.mutate(photo.id);
+  };
 
   /** Compress every picked file, upload them, then store the URLs in one go. */
   const uploadPhotos = async (files: FileList | null) => {
@@ -243,6 +264,21 @@ export default function EventMediaPage() {
     onError: (err) =>
       toast.error(parseApiError(err, "Gagal menghapus sponsor.").message),
   });
+
+  /** Same reading as `removingId` above — pending row derived, never stored. */
+  const removingSponsorId = removeSponsor.isPending ? removeSponsor.variables : null;
+
+  const askRemoveSponsor = async (s: EventSponsor) => {
+    const ok = await confirm({
+      title: `Hapus ${s.name}?`,
+      description: `Tier ${sponsorTierLabel(s.tier)}.`,
+      consequences:
+        "Logo hilang dari halaman publik event. Logonya harus diunggah ulang untuk mengembalikannya.",
+      confirmLabel: "Hapus sponsor",
+      tone: "danger",
+    });
+    if (ok) removeSponsor.mutate(s.id);
+  };
 
   const uploadLogo = async (file?: File | null) => {
     if (!file) return;
@@ -362,12 +398,24 @@ export default function EventMediaPage() {
                             alt={p.caption ?? ""}
                             className="h-full w-full object-cover"
                           />
+                          {/* Always visible, not `opacity-0 group-hover:…`:
+                              there is no hover on a touch screen, so the only
+                              control that removes a photo did not exist at all
+                              on the device most organizers upload from. It gets
+                              a confirm instead, because a tap that is now
+                              reachable by accident deletes an upload for good. */}
                           <button
-                            onClick={() => removePhoto.mutate(p.id)}
+                            type="button"
+                            onClick={() => askRemovePhoto(p)}
+                            disabled={removingId === p.id}
                             aria-label="Hapus foto"
-                            className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-md bg-black/60 text-white opacity-0 transition-opacity hover:bg-black/80 group-hover:opacity-100"
+                            className="absolute right-1.5 top-1.5 grid h-8 w-8 place-items-center rounded-md bg-black/55 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
                           >
-                            <X className="h-4 w-4" />
+                            {removingId === p.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
                           </button>
                         </div>
                       ))}
@@ -561,10 +609,15 @@ export default function EventMediaPage() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              onClick={() => removeSponsor.mutate(s.id)}
+                              onClick={() => askRemoveSponsor(s)}
+                              disabled={removingSponsorId === s.id}
                               aria-label={`Hapus ${s.name}`}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              {removingSponsorId === s.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-4 w-4" />
+                              )}
                             </Button>
                           </div>
                         </div>
