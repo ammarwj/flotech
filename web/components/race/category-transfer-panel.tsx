@@ -252,6 +252,7 @@ export function CategoryTransferPanel({
               <ChannelPicker
                 amount={openTransfer.amount}
                 audience="race_entry"
+                eventId={entry.event_id}
                 value={payChannel}
                 onChange={(next) => {
                   setPayChannel(next);
@@ -365,6 +366,7 @@ export function CategoryTransferPanel({
               <ChannelPicker
                 amount={payable}
                 audience="race_entry"
+                eventId={entry.event_id}
                 value={channel}
                 onChange={(next) => {
                   setChannel(next);

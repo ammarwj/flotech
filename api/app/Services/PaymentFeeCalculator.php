@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Exceptions\PaymentException;
+use App\Models\Event;
+use App\Support\ServiceFees;
 
 /**
  * The single place the buyer-paid fee formula is computed — used by both the
@@ -58,16 +60,25 @@ class PaymentFeeCalculator
      * payment flow has to state which one it is rather than quietly inheriting
      * another flow's rate.
      *
+     * `$event` is what the margin may be overridden FOR: a super admin can
+     * price one event's participant fees differently (see App\Support\ServiceFees).
+     * It is nullable because two flows genuinely have no event — the plan
+     * checkout, which is bought before any event exists, and the fee preview
+     * asked without one. Passing null is therefore not an error, but a flow
+     * that HAS an event and forgets to pass it quotes the platform rate while
+     * a later call charges the override: the same figure disagreeing with
+     * itself, which is why every call site below names its event explicitly.
+     *
      * @return array{channel: string, label: string, gateway_fee: float, gateway_fee_base: float, gateway_tax: float, tax_percent: float, service_fee: float, service_fee_unit: float, units: int, total: float, midtrans_payments: array<int, string>}
      */
-    public function forChannel(string $channel, float $amount, string $audience, int $units = 1): array
+    public function forChannel(string $channel, float $amount, string $audience, int $units = 1, ?Event $event = null): array
     {
         $config = config("payment_fees.channels.{$channel}");
         if (! $config || ! $config['enabled']) {
             throw new PaymentException('Metode pembayaran tidak tersedia.');
         }
 
-        return $this->compute($channel, $config, $amount, $audience, $units);
+        return $this->compute($channel, $config, $amount, $audience, $units, $event);
     }
 
     /**
@@ -77,11 +88,11 @@ class PaymentFeeCalculator
      *
      * @return list<array{channel: string, label: string, gateway_fee: float, gateway_fee_base: float, gateway_tax: float, tax_percent: float, service_fee: float, service_fee_unit: float, units: int, total: float, midtrans_payments: array<int, string>}>
      */
-    public function allChannels(float $amount, string $audience, int $units = 1): array
+    public function allChannels(float $amount, string $audience, int $units = 1, ?Event $event = null): array
     {
         return collect(config('payment_fees.channels'))
             ->filter(fn (array $config) => $config['enabled'])
-            ->map(fn (array $config, string $key) => $this->compute($key, $config, $amount, $audience, $units))
+            ->map(fn (array $config, string $key) => $this->compute($key, $config, $amount, $audience, $units, $event))
             ->values()
             ->all();
     }
@@ -90,7 +101,7 @@ class PaymentFeeCalculator
      * @param  array{label: string, fee_type: string, fee_value: float, tax_percent: float, midtrans_payments: array<int, string>}  $config
      * @return array{channel: string, label: string, gateway_fee: float, gateway_fee_base: float, gateway_tax: float, tax_percent: float, service_fee: float, service_fee_unit: float, units: int, total: float, midtrans_payments: array<int, string>}
      */
-    private function compute(string $key, array $config, float $amount, string $audience, int $units = 1): array
+    private function compute(string $key, array $config, float $amount, string $audience, int $units = 1, ?Event $event = null): array
     {
         // Per-channel switches (/admin/settings) sit on top of the per-channel
         // config — keyed by $key so VA and e-wallet toggle independently.
@@ -110,8 +121,11 @@ class PaymentFeeCalculator
         // one bank charge) and is deliberately NOT multiplied here — the two
         // fees answer different questions and multiplying both would bill the
         // bank's flat charge several times over.
+        // Through ServiceFees, never PlatformSettings directly: the rate may be
+        // overridden for this one event, and that fallback is spelled in one
+        // place so the picker's preview and the order path cannot disagree.
         $units = max(1, $units);
-        $serviceFeeUnit = (float) PlatformSettings::get($audience);
+        $serviceFeeUnit = ServiceFees::rateFor($audience, $event);
         $serviceFee = $serviceFeeUnit * $units;
 
         return [

@@ -3599,6 +3599,22 @@ export type DomainStatus = "none" | "pending" | "active" | "failed";
  * baris membawa organisasinya dan tidak membawa konfigurasi per-event (aturan,
  * lapangan, kategori) yang dibaca dashboard organizer.
  */
+/**
+ * Ketiga fee peserta yang bisa di-override per event. Key-nya sengaja sama
+ * dengan key setelan platform di `/admin/settings` **dan** dengan nama
+ * kolomnya di `events` — satu ejaan, jadi tidak ada peta yang bisa menyimpang.
+ *
+ * Fee organizer (`plan_service_fee_amount`) tidak ada di sini dan memang tidak
+ * bisa: paket dibeli sebelum event yang akan memakainya ada.
+ */
+export interface EventServiceFees {
+  ticket_service_fee_amount: number | null;
+  registration_service_fee_amount: number | null;
+  race_entry_service_fee_amount: number | null;
+}
+
+export type EventServiceFeeKey = keyof EventServiceFees;
+
 export interface AdminEvent {
   id: string;
   name: string;
@@ -3608,6 +3624,14 @@ export interface AdminEvent {
   end_date: string | null;
   organization?: { id: string; name: string; slug: string };
   plan?: PlanSummary;
+  /**
+   * Fee platform ke peserta khusus event ini. `null` per key = ikut tarif
+   * platform, `0` = event ini tidak menagih fee — dua jawaban berbeda yang
+   * wajib tetap bisa dibedakan sampai ke form (lihat `App\Support\ServiceFees`).
+   */
+  service_fees: EventServiceFees;
+  /** Tarif platform yang di-warisi `null` di atas — supaya dialog bisa menyebut angkanya. */
+  platform_service_fees: EventServiceFees;
   custom_domain: string | null;
   domain_status: DomainStatus;
   domain_verified_at: string | null;

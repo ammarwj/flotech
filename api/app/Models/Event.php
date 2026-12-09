@@ -60,6 +60,15 @@ class Event extends Model
         'organization_id',
         'plan_id',
         'payment_method',
+        // Per-event overrides of the three participant-paid platform margins;
+        // null = inherit the platform rate. Written ONLY by
+        // Admin\EventController::updateServiceFees() and read ONLY through
+        // App\Support\ServiceFees — the organizer's own EventController never
+        // accepts these (this is our margin, and the party who pays it is not
+        // the party who should set it).
+        'ticket_service_fee_amount',
+        'registration_service_fee_amount',
+        'race_entry_service_fee_amount',
         'name',
         'slug',
         'custom_domain',

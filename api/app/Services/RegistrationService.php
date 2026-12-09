@@ -116,6 +116,8 @@ class RegistrationService
                 $channel,
                 $amount,
                 PaymentFeeCalculator::AUDIENCE_REGISTRATION,
+                1,
+                $event,
             );
             $gatewayFee = $breakdown['gateway_fee'];
             $gatewayTax = $breakdown['gateway_tax'];

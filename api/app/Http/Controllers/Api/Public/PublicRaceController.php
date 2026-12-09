@@ -224,11 +224,14 @@ class PublicRaceController extends Controller
             }
 
             // No unit multiplier: one runner, one place. AUDIENCE_RACE_ENTRY
-            // rather than one of the other three — see its docblock.
+            // rather than one of the other three — see its docblock. `$event`
+            // is what the rate may be overridden for (App\Support\ServiceFees).
             $breakdown = $this->fees->forChannel(
                 $data['payment_channel'],
                 $price,
                 PaymentFeeCalculator::AUDIENCE_RACE_ENTRY,
+                1,
+                $event,
             );
             $channel = $breakdown['channel'];
             $gatewayFee = $breakdown['gateway_fee'];
@@ -614,6 +617,8 @@ class PublicRaceController extends Controller
                 $data['payment_channel'],
                 $owed,
                 PaymentFeeCalculator::AUDIENCE_RACE_ENTRY,
+                1,
+                $event,
             );
             $channel = $breakdown['channel'];
             $gatewayFee = $breakdown['gateway_fee'];
@@ -752,6 +757,8 @@ class PublicRaceController extends Controller
             $data['payment_channel'],
             $owed,
             PaymentFeeCalculator::AUDIENCE_RACE_ENTRY,
+            1,
+            $event,
         );
 
         // The fees are rewritten because the channel may have changed, and they

@@ -409,6 +409,7 @@ export default function ManageTeamPage() {
                 <ChannelPicker
                   amount={payable}
                   audience="registration"
+                  eventId={team.event_id}
                   value={channel}
                   onChange={setChannel}
                 />

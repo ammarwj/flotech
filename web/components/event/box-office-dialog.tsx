@@ -397,6 +397,7 @@ function SaleForm({
             // Paid units, not seats: the service fee is per ticket-day.
             units={pricedUnits}
             unitLabel="tiket"
+            eventId={event.id}
             value={channel}
             onChange={setChannel}
           />

@@ -36,14 +36,21 @@ export type FeeAudience = "ticket" | "registration" | "race_entry" | "organizer"
  * stays per transaction. Defaults to 1: every flow except ticket purchase buys
  * exactly one thing, and the order path multiplies by the same number, so a
  * caller that forgets it quotes a total the server will not honour.
+ *
+ * `eventId` is the same kind of obligation. A super admin may price one event's
+ * participant margin differently, and the order path reads that override — so a
+ * caller that has an event and omits it previews the platform rate over a bill
+ * that will charge something else. Only the plan checkout legitimately has
+ * none: a plan is bought before the event it is spent on exists.
  */
 export async function getPaymentChannels(
   amount: number,
   audience: FeeAudience,
-  units = 1
+  units = 1,
+  eventId?: string | null
 ): Promise<PaymentChannel[]> {
   const { data } = await apiClient.get<ApiEnvelope<PaymentChannel[]>>("/public/payment-channels", {
-    params: { amount, audience, units },
+    params: { amount, audience, units, event_id: eventId ?? undefined },
   });
   return data.data;
 }

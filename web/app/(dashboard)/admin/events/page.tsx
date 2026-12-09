@@ -3,13 +3,18 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CalendarDays, Globe, Link2Off, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
+import { CalendarDays, Globe, Link2Off, ShieldAlert, ShieldCheck, TriangleAlert, Wallet } from "lucide-react";
 
 import { useConfirm } from "@/components/shared/confirm-provider";
 import { ForceEventStatusDialog } from "@/components/shared/force-event-status-dialog";
 import {
+  EventServiceFeesDialog,
+  overriddenFeeCount,
+} from "@/components/shared/event-service-fees-dialog";
+import {
   getAdminEvents,
   setAdminEventDomain,
+  setAdminEventServiceFees,
   activateAdminEventDomain,
   releaseAdminEventDomain,
   forceAdminEventStatus,
@@ -24,7 +29,12 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
-import type { AdminEvent, DomainStatus, EventStatus } from "@/types/api";
+import type {
+  AdminEvent,
+  DomainStatus,
+  EventServiceFees,
+  EventStatus,
+} from "@/types/api";
 
 /**
  * Daftar event lintas-organisasi + pemasangan custom domain.
@@ -126,6 +136,22 @@ export default function AdminEventsPage() {
     onError: (err) => toast.error(parseApiError(err, "Gagal memaksa status.").message),
   });
 
+  const [feeEvent, setFeeEvent] = useState<AdminEvent | null>(null);
+  const [feeOpen, setFeeOpen] = useState(false);
+
+  const saveFees = useMutation({
+    mutationFn: ({ id, fees }: { id: string; fees: EventServiceFees }) =>
+      setAdminEventServiceFees(id, fees),
+    onSuccess: () => {
+      toast.success("Fee platform event ini disimpan.");
+      setFeeOpen(false);
+      invalidate();
+    },
+    // Tanpa toast di sini: penolakannya 422 per field dan dirender inline di
+    // dialognya. Toast di atas pesan yang sudah ada di layar menyuruh orang
+    // mencari masalah kedua.
+  });
+
   const events = query.data?.items ?? [];
   const meta = query.data?.meta;
   const busy = save.isPending || activate.isPending || release.isPending;
@@ -133,8 +159,8 @@ export default function AdminEventsPage() {
   return (
     <>
       <PageHeader
-        title="Event & Custom Domain"
-        description="Semua event di seluruh organisasi. Pasang domain sendiri untuk event yang sudah publish, lalu aktifkan SSL-nya."
+        title="Event"
+        description="Semua event di seluruh organisasi. Atur fee platform, paksa status, atau pasang custom domain lalu aktifkan SSL-nya."
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
@@ -177,8 +203,11 @@ export default function AdminEventsPage() {
 
       {query.isLoading ? (
         <div className="grid gap-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[150px] rounded-xl" />
+          {/* Setinggi baris ringkas, bukan baris berform: skeleton yang lebih
+              tinggi dari isinya membuat daftar melompat ke atas saat datanya
+              masuk. */}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-[92px] rounded-xl" />
           ))}
         </div>
       ) : query.isError ? (
@@ -216,6 +245,11 @@ export default function AdminEventsPage() {
                   setForcingEvent(event);
                   setForceOpen(true);
                 }}
+                onEditFees={() => {
+                  setFeeEvent(event);
+                  saveFees.reset();
+                  setFeeOpen(true);
+                }}
               />
             ))}
           </div>
@@ -248,6 +282,15 @@ export default function AdminEventsPage() {
         </>
       )}
 
+      <EventServiceFeesDialog
+        event={feeEvent}
+        open={feeOpen}
+        onOpenChange={setFeeOpen}
+        pending={saveFees.isPending}
+        error={saveFees.error}
+        onSubmit={(fees) => feeEvent && saveFees.mutate({ id: feeEvent.id, fees })}
+      />
+
       <ForceEventStatusDialog
         event={forcingEvent}
         open={forceOpen}
@@ -261,6 +304,29 @@ export default function AdminEventsPage() {
   );
 }
 
+const shortDate = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+
+/**
+ * Satu baris event: identitas + badge keadaan di kiri, aksi di kanan, dan
+ * domain di bawah **hanya saat ia punya sesuatu untuk dikatakan**.
+ *
+ * Itu yang terakhir adalah keseluruhan bentuk kartu ini. Versi sebelumnya
+ * merender form domain penuh plus paragraf instruksi A record di **tiap** baris,
+ * jadi dua puluh event berarti dua puluh input kosong dan dua puluh salinan
+ * kalimat yang sama — dan empat event yang benar-benar punya domain terkubur di
+ * antaranya. Sekarang baris tanpa domain ringkas satu-dua baris, dan tombol
+ * "Pasang domain" yang membuka formnya; instruksi A record muncul hanya di form
+ * yang sedang terbuka, karena di situlah ia dibutuhkan. Panggilan yang sama
+ * dengan badge "Fee khusus" di bawah: yang dicetak hanya yang membedakan baris
+ * ini dari bawaannya.
+ */
 function EventDomainCard({
   event,
   busy,
@@ -268,6 +334,7 @@ function EventDomainCard({
   onActivate,
   onRelease,
   onForceStatus,
+  onEditFees,
 }: {
   event: AdminEvent;
   busy: boolean;
@@ -275,8 +342,13 @@ function EventDomainCard({
   onActivate: () => void;
   onRelease: () => void;
   onForceStatus: () => void;
+  onEditFees: () => void;
 }) {
   const [value, setValue] = useState(event.custom_domain ?? "");
+  // Form domain dibuka sendiri. Default-nya terbuka untuk baris yang SUDAH
+  // punya domain: di sana ia bukan lagi kemungkinan, ia keadaan yang sedang
+  // berjalan dan tombol aktivasi/cabutnya memang milik baris itu.
+  const [editing, setEditing] = useState(false);
   const badge = DOMAIN_BADGE[event.domain_status];
 
   // Draf tidak bisa dipasangi domain: halamannya belum publik, jadi domainnya
@@ -284,38 +356,72 @@ function EventDomainCard({
   // tidak bisa dibuka siapa pun. Cerminan guard di DomainService::assign().
   const isDraft = event.status === "draft";
   const dirty = value.trim() !== (event.custom_domain ?? "");
+  const hasDomain = !!event.custom_domain;
+  const domainOpen = editing || hasDomain;
+  const dates = [shortDate(event.start_date), shortDate(event.end_date)]
+    .filter(Boolean)
+    .join(" – ");
 
   return (
-    <Card className="flex flex-col gap-4 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">{event.name}</span>
+    <Card className="flex flex-col gap-3 p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="truncate font-semibold">{event.name}</span>
             <Badge variant="neutral">
               {EVENT_STATUS_LABELS[event.status as EventStatus] ?? event.status}
             </Badge>
-            <Badge variant={badge.variant}>
-              {event.domain_status === "active" ? <ShieldCheck className="h-3 w-3" /> : null}
-              {badge.label}
-            </Badge>
+            {/* Badge domain cuma saat ada domainnya: "Tanpa domain" di tiap
+                baris adalah keterangan tentang keadaan bawaan, derau yang
+                menutupi baris yang benar-benar punya. */}
+            {hasDomain && (
+              <Badge variant={badge.variant}>
+                {event.domain_status === "active" ? <ShieldCheck className="h-3 w-3" /> : null}
+                {badge.label}
+              </Badge>
+            )}
+            {/* Hanya saat ada override. Badge "ikut platform" di tiap baris
+                adalah keterangan tentang keadaan bawaan — derau yang menutupi
+                baris yang benar-benar beda, panggilan yang sama dengan tidak
+                adanya `hide_when_zero` di strip Proof. */}
+            {overriddenFeeCount(event) > 0 && (
+              <Badge variant="warning">
+                <Wallet className="h-3 w-3" />
+                Fee khusus
+              </Badge>
+            )}
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 truncate text-sm text-muted-foreground">
             {event.organization?.name ?? "—"} · /{event.organization?.slug}/{event.slug}
+            {dates && <> · {dates}</>}
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+          {/* Domain aktif = tautan, di bawah identitasnya dan bukan di deretan
+              aksi: ia keterangan keadaan, dan di antara tombol-tombol ia
+              terbaca sebagai tombol keempat. */}
           {event.domain_status === "active" && event.custom_domain && (
             <a
               href={`https://${event.custom_domain}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--brand-600)] hover:underline"
+              className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-[var(--brand-600)] hover:underline"
             >
-              <Globe className="h-4 w-4" />
-              {event.custom_domain}
+              <Globe className="h-4 w-4 shrink-0" />
+              <span className="truncate">{event.custom_domain}</span>
             </a>
           )}
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-1">
+          {!domainOpen && !isDraft && (
+            <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
+              <Globe className="h-4 w-4" />
+              Pasang domain
+            </Button>
+          )}
+          <Button size="sm" variant="ghost" onClick={onEditFees}>
+            <Wallet className="h-4 w-4" />
+            Fee platform
+          </Button>
           <Button size="sm" variant="ghost" onClick={onForceStatus}>
             <ShieldAlert className="h-4 w-4" />
             Paksa status
@@ -323,45 +429,67 @@ function EventDomainCard({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Input
-          placeholder="eventa.id"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          disabled={isDraft || busy}
-          className="sm:max-w-xs"
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isDraft || busy || !dirty}
-            onClick={() => onSave(value.trim() || null)}
-          >
-            Simpan domain
-          </Button>
-          {event.custom_domain && event.domain_status !== "active" && (
-            <Button size="sm" disabled={busy || dirty} onClick={onActivate}>
-              Aktifkan &amp; terbitkan SSL
-            </Button>
-          )}
-          {event.custom_domain && (
-            <Button size="sm" variant="ghost" disabled={busy} onClick={onRelease}>
-              <Link2Off className="h-4 w-4" />
-              Cabut
-            </Button>
-          )}
-        </div>
-      </div>
+      {domainOpen && (
+        <div className="grid gap-2 rounded-(--r-md) border border-border p-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Input
+              placeholder="eventa.id"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              disabled={isDraft || busy}
+              className="sm:max-w-xs"
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isDraft || busy || !dirty}
+                onClick={() => onSave(value.trim() || null)}
+              >
+                Simpan domain
+              </Button>
+              {hasDomain && event.domain_status !== "active" && (
+                <Button size="sm" disabled={busy || dirty} onClick={onActivate}>
+                  Aktifkan &amp; terbitkan SSL
+                </Button>
+              )}
+              {hasDomain && (
+                <Button size="sm" variant="ghost" disabled={busy} onClick={onRelease}>
+                  <Link2Off className="h-4 w-4" />
+                  Cabut
+                </Button>
+              )}
+              {/* Hanya untuk form yang dibuka sendiri: baris yang sudah punya
+                  domain tidak bisa "membatalkan" keadaannya. */}
+              {!hasDomain && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    setValue("");
+                    setEditing(false);
+                  }}
+                >
+                  Batal
+                </Button>
+              )}
+            </div>
+          </div>
 
-      {isDraft ? (
+          <p className="text-xs text-muted-foreground">
+            Arahkan A record domain ke IP VPS flotech, lalu tekan Aktifkan.
+            Aktivasi yang gagal karena DNS belum propagasi akan dicoba ulang
+            otomatis.
+          </p>
+        </div>
+      )}
+
+      {/* Draf dikatakan hanya sekali, dan tanpa form di atasnya — menawarkan
+          input yang ditolak servernya adalah ajakan yang cuma bisa 422. */}
+      {isDraft && (
         <p className="text-sm text-muted-foreground">
           Event masih draf. Publikasikan dulu sebelum memasang domain.
-        </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Arahkan A record domain ke IP VPS flotech, lalu tekan Aktifkan. Aktivasi
-          yang gagal karena DNS belum propagasi akan dicoba ulang otomatis.
         </p>
       )}
 

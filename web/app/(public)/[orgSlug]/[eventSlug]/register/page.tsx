@@ -697,6 +697,7 @@ function RegisterTeamPage() {
                 <ChannelPicker
                   amount={payable}
                   audience="registration"
+                  eventId={event?.id}
                   value={channel}
                   onChange={setChannel}
                 />

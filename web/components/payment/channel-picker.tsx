@@ -22,12 +22,20 @@ import { InfoHint } from "@/components/ui/info-hint";
  * three carries three of them — it is part of the query key because a quantity
  * change moves the total the buyer is quoted. The other two flows buy exactly
  * one thing, hence the default.
+ *
+ * `eventId` is which event's margin to quote: a super admin may price one
+ * event's participant fees differently, and the order path reads that override.
+ * A caller that has an event and omits it previews one number over a bill that
+ * charges another — the `effective_payment_method` bug in another shape. It is
+ * optional only because the plan checkout genuinely has no event, and it is
+ * part of the query key for the same reason `amount` is.
  */
 export function ChannelPicker({
   amount,
   audience,
   units = 1,
   unitLabel = "tiket",
+  eventId,
   value,
   onChange,
 }: {
@@ -36,12 +44,14 @@ export function ChannelPicker({
   units?: number;
   /** Counted noun for the per-unit line; only rendered when `units > 1`. */
   unitLabel?: string;
+  /** Event whose per-event fee override applies; omit only for plan checkout. */
+  eventId?: string | null;
   value: string | null;
   onChange: (channel: string) => void;
 }) {
   const query = useQuery({
-    queryKey: ["payment-channels", amount, audience, units],
-    queryFn: () => getPaymentChannels(amount, audience, units),
+    queryKey: ["payment-channels", amount, audience, units, eventId ?? null],
+    queryFn: () => getPaymentChannels(amount, audience, units, eventId),
     enabled: amount > 0,
   });
 

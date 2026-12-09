@@ -1,5 +1,10 @@
 import { apiClient } from "./client";
-import type { AdminEvent, ApiEnvelope, Paginated } from "@/types/api";
+import type {
+  AdminEvent,
+  ApiEnvelope,
+  EventServiceFees,
+  Paginated,
+} from "@/types/api";
 
 /**
  * Daftar event lintas-organisasi milik super admin, plus kendali custom domain.
@@ -56,6 +61,25 @@ export async function activateAdminEventDomain(eventId: string): Promise<AdminEv
 export async function releaseAdminEventDomain(eventId: string): Promise<AdminEvent> {
   const { data } = await apiClient.delete<ApiEnvelope<AdminEvent>>(
     `/admin/events/${eventId}/domain`
+  );
+  return data.data;
+}
+
+/**
+ * Atur fee platform ke peserta khusus event ini, atau lepas override-nya.
+ *
+ * Ketiga key **wajib** dikirim tiap kali: `null` berarti "ikut tarif platform"
+ * dan `0` berarti "event ini tidak menagih fee", jadi key yang absen akan jadi
+ * arti ketiga di samping keduanya — dan membersihkan satu field berhenti
+ * bergantung pada field lain yang kebetulan terisi.
+ */
+export async function setAdminEventServiceFees(
+  eventId: string,
+  fees: EventServiceFees
+): Promise<AdminEvent> {
+  const { data } = await apiClient.put<ApiEnvelope<AdminEvent>>(
+    `/admin/events/${eventId}/service-fees`,
+    fees
   );
   return data.data;
 }

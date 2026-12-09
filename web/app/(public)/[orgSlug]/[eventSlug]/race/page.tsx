@@ -616,6 +616,7 @@ function RaceRegisterPage() {
                     // priced for a whole squad entering at once. See
                     // PaymentFeeCalculator::AUDIENCE_RACE_ENTRY.
                     audience="race_entry"
+                    eventId={event?.id}
                     value={channel}
                     onChange={setChannel}
                   />

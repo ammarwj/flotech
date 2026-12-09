@@ -377,7 +377,15 @@ export default function AdminSettingsPage() {
               <SectionHeader
                 icon={Wallet}
                 title="Fee Platform"
-                description="Margin platform, nominal tetap per transaksi."
+                description="Margin platform, nominal tetap per transaksi. Berlaku untuk semua event kecuali yang diberi fee sendiri."
+                action={
+                  <Link
+                    href="/admin/events"
+                    className="text-sm font-medium text-[var(--brand-600)] hover:underline"
+                  >
+                    Atur per event
+                  </Link>
+                }
               />
               <CardContent className="grid gap-4 pt-0 sm:grid-cols-2">
                 {feeSettings.map((s) => (

@@ -32,6 +32,7 @@ import {
   BarChart3,
   Gauge,
   Globe,
+  CalendarDays,
   ArrowRightLeft,
   type LucideIcon,
 } from "lucide-react";
@@ -274,7 +275,11 @@ export const ADMIN_NAV: NavSection[] = [
     id: "admin-system",
     label: "Sistem",
     items: [
-      { href: "/admin/events", label: "Event & Domain", icon: Globe },
+      // CalendarDays, bukan Globe: "Pesanan Domain" di grup di atas sudah
+      // memakai Globe, dan dua baris berikon sama di satu sidebar terbaca
+      // sebagai halaman yang sama — domain cuma salah satu hal yang diatur di
+      // sini, bukan judulnya.
+      { href: "/admin/events", label: "Event", icon: CalendarDays },
       { href: "/admin/settings", label: "Pengaturan Platform", icon: Settings },
       { href: "/admin/visitors", label: "Statistik Pengunjung", icon: BarChart3 },
     ],

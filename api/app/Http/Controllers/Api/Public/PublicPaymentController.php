@@ -3,15 +3,26 @@
 namespace App\Http\Controllers\Api\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Event;
 use App\Services\PaymentFeeCalculator;
 use App\Services\TicketService;
 use App\Support\ApiResponse;
+use App\Support\ServiceFees;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Fee preview for the channel picker. Global, not event-keyed — the gateway
- * fee is the same everywhere, so one endpoint serves all checkout flows.
+ * Fee preview for the channel picker. One endpoint for every checkout flow —
+ * the gateway fee is the same everywhere.
+ *
+ * `event_id` is the one thing that is not global, and it is optional for a
+ * reason: the gateway half of the breakdown never depends on an event, while
+ * the platform margin may be overridden for one (see App\Support\ServiceFees).
+ * A caller that HAS an event must send it, or the picker quotes the platform
+ * rate while the order path charges the override — the same figure disagreeing
+ * with itself, the `effective_payment_method` bug in another shape. The plan
+ * checkout genuinely has none: a plan is bought before the event it is spent
+ * on exists.
  *
  * `audience` is the one thing that does differ: the platform's own margin is
  * set separately for each of the four flows — a participant buying tickets, a
@@ -46,6 +57,13 @@ class PublicPaymentController extends Controller
             // field to look at — which is exactly what a flat `max:100` did to
             // a 101-seat order.
             'units' => ['nullable', 'integer', 'min:1', 'max:'.TicketService::MAX_PAID_UNITS_PER_ORDER],
+            // Which event's margin to quote. `nullable` and not `exists`: an id
+            // that no longer resolves falls back to the platform rate rather
+            // than refusing, because a refusal here renders no channels at all
+            // and leaves the buyer on a form that cannot be submitted (see the
+            // `units` note above). Nothing event-specific is disclosed — the
+            // rate is on the page the buyer is already reading.
+            'event_id' => ['nullable', 'uuid'],
         ]);
 
         // No `default` arm, deliberately: a `match` with no default throws on
@@ -59,10 +77,18 @@ class PublicPaymentController extends Controller
             'organizer' => PaymentFeeCalculator::AUDIENCE_ORGANIZER,
         };
 
+        // Only the three overridable columns are selected: this is a public
+        // endpoint, and a whole Event here would be a row nobody asked for
+        // travelling into a calculator that needs three numbers from it.
+        $event = isset($data['event_id'])
+            ? Event::select(['id', ...ServiceFees::OVERRIDABLE])->find($data['event_id'])
+            : null;
+
         return ApiResponse::success($calculator->allChannels(
             (float) $data['amount'],
             $audience,
             (int) ($data['units'] ?? 1),
+            $event,
         ));
     }
 }

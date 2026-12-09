@@ -142,6 +142,7 @@ class PublicTicketController extends Controller
                 $total,
                 PaymentFeeCalculator::AUDIENCE_TICKET,
                 $pricedUnits,
+                $event,
             );
             $channel = $breakdown['channel'];
             $gatewayFee = $breakdown['gateway_fee'];

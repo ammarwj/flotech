@@ -895,6 +895,10 @@ Route::prefix('v1')->group(function () {
             // Domains are super-admin only: activating one spends Let's Encrypt
             // quota shared by the whole platform.
             Route::get('events', [AdminEventController::class, 'index']);
+            // Per-event participant fee overrides. Super admin, not the
+            // organizer: this is the platform's own margin, and the party who
+            // pays it is not the party who should set it.
+            Route::put('events/{event}/service-fees', [AdminEventController::class, 'updateServiceFees']);
             Route::put('events/{event}/domain', [AdminEventController::class, 'updateDomain']);
             Route::post('events/{event}/domain/activate', [AdminEventController::class, 'activateDomain']);
             Route::delete('events/{event}/domain', [AdminEventController::class, 'destroyDomain']);

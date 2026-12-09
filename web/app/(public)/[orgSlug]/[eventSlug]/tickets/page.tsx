@@ -95,9 +95,20 @@ export default function BuyTicketsPage() {
   // fetch; this just reads the cache to know the fee-inclusive total once a
   // channel is picked. `total` alone is the ticket price only and omits the
   // platform's service fee, so it understated what the buyer pays.
+  // The event id is part of that shared key because the platform's margin may
+  // be priced for this one event — the same reason `pricedUnits` is in it. Both
+  // halves must spell the key identically or this reads a cache entry the
+  // picker never writes and the two quote different totals.
   const channelsQuery = useQuery({
-    queryKey: ["payment-channels", total, "ticket", pricedUnits],
-    queryFn: () => getPaymentChannels(total, "ticket", pricedUnits),
+    queryKey: [
+      "payment-channels",
+      total,
+      "ticket",
+      pricedUnits,
+      eventQuery.data?.id ?? null,
+    ],
+    queryFn: () =>
+      getPaymentChannels(total, "ticket", pricedUnits, eventQuery.data?.id),
     enabled: requiresChannel,
   });
   const selectedBreakdown = channelsQuery.data?.find((c) => c.channel === channel) ?? null;
@@ -379,6 +390,7 @@ export default function BuyTicketsPage() {
                   // exactly what the order then charges.
                   units={pricedUnits}
                   unitLabel="tiket"
+                  eventId={eventQuery.data?.id}
                   value={channel}
                   onChange={setChannel}
                 />

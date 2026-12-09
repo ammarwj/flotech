@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ForceEventStatusRequest;
 use App\Http\Requests\Admin\UpdateEventDomainRequest;
+use App\Http\Requests\Admin\UpdateEventServiceFeesRequest;
 use App\Http\Resources\AdminEventResource;
 use App\Models\Event;
 use App\Models\EventPlanOrder;
@@ -67,6 +68,35 @@ class EventController extends Controller
                 'total' => $page->total(),
             ],
         ]);
+    }
+
+    /**
+     * Price this one event's participant fees differently from the platform
+     * rate, or clear the override and go back to following it.
+     *
+     * Super admin and not the organizer, for the reason reassignPlan() and
+     * forceStatus() are: this is the platform's own margin, and the party who
+     * pays it is not the party who should decide what it is. An organizer with
+     * this control would set all three to zero.
+     *
+     * Writes nothing but the three columns, so nothing else on the row can be
+     * reached from here — `$event->update($request->validated())` is safe only
+     * because UpdateEventServiceFeesRequest validates exactly those three keys
+     * and `present` + `nullable` keeps "clear it" tellable from "charge zero".
+     *
+     * Orders already placed are untouched: each snapshots the `service_fee` it
+     * was created under, the same way `withdrawals` snapshots its own rules.
+     */
+    public function updateServiceFees(UpdateEventServiceFeesRequest $request, Event $event): JsonResponse
+    {
+        $event->update($request->validated());
+
+        $event->load(['organization:id,name,slug', 'plan']);
+
+        return ApiResponse::success(
+            new AdminEventResource($event),
+            'Fee platform event ini disimpan.',
+        );
     }
 
     /**
