@@ -38,6 +38,8 @@ import { rupiah } from "@/lib/labels";
 import { nameInput } from "@/lib/name";
 import { phoneInput } from "@/lib/phone";
 import {
+  asksBuyerPhone,
+  buyerPhoneRequired,
   coveredDates,
   dateRangeLabel,
   defaultDates,
@@ -193,11 +195,19 @@ function SaleForm({
   const total = (category?.price ?? 0) * pricedUnits;
   const requiresChannel = rail === "gateway" && total > 0;
 
+  // The same question the public shop asks, answered by the same field on the
+  // event — the till must not collect a number the shop refuses, nor leave
+  // blank one the shop insists on, or the buyer list is complete for half its
+  // rows. Read once; the field, the gate and the payload share it.
+  const phoneAsked = asksBuyerPhone(event);
+  const phoneRequired = buyerPhoneRequired(event);
+
   const canSubmit =
     !!category &&
     quantity > 0 &&
     buyer.name.trim() &&
     buyer.email.trim() &&
+    (!phoneRequired || buyer.phone.trim()) &&
     (!needsDates || orderDates.length > 0) &&
     (!requiresChannel || channel);
 
@@ -213,7 +223,10 @@ function SaleForm({
       dates: needsDates ? orderDates : undefined,
       buyer_name: buyer.name,
       buyer_email: buyer.email,
-      buyer_phone: buyer.phone || undefined,
+      // Dropped outright when this event does not ask, for the reason the
+      // public shop drops it: the server discards it anyway, and sending a
+      // field the staff never saw is how a stale draft gets stored.
+      buyer_phone: (phoneAsked && buyer.phone) || undefined,
       // No `rail`: the server derives it from the event. Sending it would be a
       // value the API ignores, which is worse than not sending it — it reads
       // like the till decides.
@@ -357,16 +370,19 @@ function SaleForm({
           inputMode="email"
           error={fieldErrors?.buyer_email}
         />
-        <Field
-          id="bo-phone"
-          label="No. HP"
-          hint="opsional"
-          value={buyer.phone}
-          onChange={(v) => setBuyer((b) => ({ ...b, phone: v }))}
-          inputMode="tel"
-          sanitize={phoneInput}
-          error={fieldErrors?.buyer_phone}
-        />
+        {phoneAsked && (
+          <Field
+            id="bo-phone"
+            label="No. HP"
+            required={phoneRequired}
+            hint={phoneRequired ? undefined : "opsional"}
+            value={buyer.phone}
+            onChange={(v) => setBuyer((b) => ({ ...b, phone: v }))}
+            inputMode="tel"
+            sanitize={phoneInput}
+            error={fieldErrors?.buyer_phone}
+          />
+        )}
 
         {/* Stated, not chosen. Which rail is in force is the event's setting,
             and the staff needs to know it — a cash sale is a different act from

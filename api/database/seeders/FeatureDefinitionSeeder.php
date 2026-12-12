@@ -145,6 +145,17 @@ class FeatureDefinitionSeeder extends Seeder
                 'description' => 'Cetak nomor dada digital peserta lomba dari template, lengkap dengan QR check-in.',
                 'sort_order' => 150,
             ],
+            [
+                'feature_key' => 'email_broadcast',
+                'feature_label' => 'Broadcast email peserta',
+                // `platform`, beside export_data and organizer_profile: a tool
+                // the organizer uses, not a thing the event has. A group of its
+                // own would render as a stray one-line heading on the card.
+                'feature_group' => 'platform',
+                'feature_type' => 'boolean',
+                'description' => 'Kirim pengumuman ke email pembeli tiket, tim, dan peserta lomba sekaligus.',
+                'sort_order' => 160,
+            ],
         ];
 
         foreach ($definitions as $definition) {

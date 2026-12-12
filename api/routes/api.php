@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\CertificateTemplateController;
 use App\Http\Controllers\Api\DepositController;
+use App\Http\Controllers\Api\EventBroadcastController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\EventDiscountCodeController;
 use App\Http\Controllers\Api\EventMediaController;
@@ -615,6 +616,26 @@ Route::prefix('v1')->group(function () {
                 // the same service, and the one door for an entry that DID ask
                 // is `approve` above (see issue()).
                 Route::post('events/{event}/race-refunds/{raceEntry}/issue', [RaceRefundController::class, 'issue']);
+            });
+
+            // Announcements to this event's participants.
+            //
+            // `org.admin` for the reason the verification queue below is: mail
+            // going out over the organization's name to hundreds of people
+            // cannot be recalled, so a gate operator scanning tickets must not
+            // be able to write to the queue they are scanning. Deliberately not
+            // an `event.perm.*` category either — one announcement spans the
+            // ticket and registration rails at once, so no single category owns
+            // it, and admitting whichever operator holds one of them would be an
+            // access rule that reads differently per audience ticked.
+            //
+            // `preview` needs no ordering care, unlike `plan-orders/history`:
+            // there is no `{broadcast}` segment on these routes for it to be
+            // captured by.
+            Route::middleware('org.admin')->group(function () {
+                Route::get('events/{event}/broadcasts', [EventBroadcastController::class, 'index']);
+                Route::post('events/{event}/broadcasts/preview', [EventBroadcastController::class, 'preview']);
+                Route::post('events/{event}/broadcasts', [EventBroadcastController::class, 'store']);
             });
 
             // Manual-transfer verification. Approving a receipt issues a valid

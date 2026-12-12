@@ -18,6 +18,9 @@ import { Card } from "@/components/ui/card";
 import { ChannelPicker } from "@/components/payment/channel-picker";
 import { rupiah } from "@/lib/labels";
 import {
+  asksBuyerPhone,
+  BUYER_PHONE_LABELS,
+  buyerPhoneRequired,
   coveredDates,
   dateRangeLabel,
   dayModeLabel,
@@ -28,6 +31,7 @@ import {
   seatCeiling,
   selectableDates,
   sellingDates,
+  ticketPhoneMode,
   unitBreakdownLabel,
   unitCountLabel,
   usesDays,
@@ -90,6 +94,14 @@ export default function BuyTicketsPage() {
   const total = (selectedCat?.price ?? 0) * pricedUnits;
   const requiresChannel = Boolean(eventQuery.data?.requires_payment_channel) && total > 0;
 
+  // How this event asks for a phone number. Read once, here: the label, the
+  // submit gate and the payload all hang off this one answer, and three
+  // separate reads of `ticket_buyer_phone` would be three chances to disagree
+  // about a field the server enforces on its own.
+  const phoneMode = ticketPhoneMode(eventQuery.data);
+  const phoneAsked = asksBuyerPhone(eventQuery.data);
+  const phoneRequired = buyerPhoneRequired(eventQuery.data);
+
   // Same query key ChannelPicker uses internally — quantity included, because
   // the platform's service fee is per ticket — so react-query dedupes the
   // fetch; this just reads the cache to know the fee-inclusive total once a
@@ -124,7 +136,10 @@ export default function BuyTicketsPage() {
         dates: needsDates ? orderDates : undefined,
         buyer_name: buyer.name,
         buyer_email: buyer.email,
-        buyer_phone: buyer.phone || undefined,
+        // Dropped outright when the event does not ask: the server discards it
+        // anyway, and sending what the form never showed is how a stale draft
+        // ends up stored behind a field that stopped existing.
+        buyer_phone: (phoneAsked && buyer.phone) || undefined,
         payment_channel: requiresChannel ? channel! : undefined,
       }),
     onSuccess: (res) => {
@@ -150,6 +165,7 @@ export default function BuyTicketsPage() {
     quantity > 0 &&
     buyer.name.trim() &&
     buyer.email.trim() &&
+    (!phoneRequired || buyer.phone.trim()) &&
     (!needsDates || orderDates.length > 0) &&
     (!requiresChannel || channel);
 
@@ -370,16 +386,23 @@ export default function BuyTicketsPage() {
                   />
                 </div>
               </div>
-              <div>
-                <Label htmlFor="b-phone">No. HP (opsional)</Label>
-                <Input
-                  id="b-phone"
-                  inputMode="tel"
-                  value={buyer.phone}
-                  onChange={(e) => setBuyer((b) => ({ ...b, phone: phoneInput(e.target.value) }))}
-                  placeholder="08xxxxxxxxxx"
-                />
-              </div>
+              {/* Rendered only when this event collects a number, and labelled
+                  by the same answer that decides whether an empty one is
+                  refused — one value, read twice. Hiding it is why the payload
+                  below sends `undefined`: a field nobody was shown must not
+                  arrive as an empty string the server then has to interpret. */}
+              {phoneAsked && (
+                <div>
+                  <Label htmlFor="b-phone">{BUYER_PHONE_LABELS[phoneMode]}</Label>
+                  <Input
+                    id="b-phone"
+                    inputMode="tel"
+                    value={buyer.phone}
+                    onChange={(e) => setBuyer((b) => ({ ...b, phone: phoneInput(e.target.value) }))}
+                    placeholder="08xxxxxxxxxx"
+                  />
+                </div>
+              )}
 
               {requiresChannel && (
                 <ChannelPicker

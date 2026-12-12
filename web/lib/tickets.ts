@@ -1,5 +1,5 @@
 import { dayChipLabel } from "@/lib/match-dates";
-import type { TicketCategory, TicketDayMode } from "@/types/api";
+import type { TicketCategory, TicketDayMode, TicketPhoneMode } from "@/types/api";
 
 /**
  * Every per-day branch the ticket UI makes, in one file.
@@ -262,3 +262,76 @@ export function seatCeiling(category: TicketCategory | null, dates: string[]): n
 
   return limits.length > 0 ? cap(Math.min(...limits)) : MAX_SEATS_PER_ORDER;
 }
+
+// ---- Buyer phone ------------------------------------------------------------
+
+/**
+ * What a checkout does with the buyer's phone number, mirroring
+ * `Event::ticketPhoneMode()`.
+ *
+ * `undefined` is the event not being loaded yet — not a fourth state and never
+ * `off`: a field that appears one render late reads as a form that changed its
+ * mind, so callers fall back to the column's own default (`optional`) exactly
+ * as the server does for a row written before the column existed.
+ */
+export function ticketPhoneMode(
+  event?: { ticket_buyer_phone?: TicketPhoneMode | null } | null,
+): TicketPhoneMode {
+  const mode = event?.ticket_buyer_phone;
+
+  return mode === "off" || mode === "required" ? mode : "optional";
+}
+
+/** Whether to render the field at all. */
+export function asksBuyerPhone(
+  event?: { ticket_buyer_phone?: TicketPhoneMode | null } | null,
+): boolean {
+  return ticketPhoneMode(event) !== "off";
+}
+
+/**
+ * Whether an empty one blocks submit.
+ *
+ * The mirror of the server's refusal, which stays the real one — this only
+ * decides whether the button is offered, the way `filledByByesOnly()` only
+ * decides whether the pencil is.
+ */
+export function buyerPhoneRequired(
+  event?: { ticket_buyer_phone?: TicketPhoneMode | null } | null,
+): boolean {
+  return ticketPhoneMode(event) === "required";
+}
+
+/**
+ * The label the field carries, which is the one place the three states are
+ * spelled for a buyer. `off` has no label because it has no field; it is in the
+ * map so a mode added tomorrow fails to compile instead of rendering blank.
+ */
+export const BUYER_PHONE_LABELS: Record<TicketPhoneMode, string> = {
+  off: "No. HP",
+  optional: "No. HP (opsional)",
+  required: "No. HP",
+};
+
+/** What each setting does, phrased for the organizer who picks it. */
+export const BUYER_PHONE_OPTIONS: {
+  value: TicketPhoneMode;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "off",
+    label: "Tidak ditanyakan",
+    hint: "Field No. HP tidak ditampilkan di checkout maupun di loket. Pesanan lama yang sudah punya nomor tetap menyimpannya.",
+  },
+  {
+    value: "optional",
+    label: "Opsional",
+    hint: "Ditampilkan, boleh dikosongkan. Ini yang berlaku kalau belum pernah diatur.",
+  },
+  {
+    value: "required",
+    label: "Wajib diisi",
+    hint: "Pesanan tanpa nomor ditolak. Pilih ini kalau kamu memang menghubungi pembeli lewat WhatsApp.",
+  },
+];

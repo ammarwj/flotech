@@ -106,6 +106,13 @@ class EventResource extends JsonResource
             // `derivedSwissRounds()` yang sengaja cuma placeholder. Pratinjau
             // nomornya datang dari endpointnya sendiri, bukan dirangkai klien.
             'certificate_number_format' => $this->certificate_number_format,
+            // Apa yang checkout tiket lakukan dengan No. HP pembeli:
+            // `off|optional|required`. Lewat `ticketPhoneMode()`, bukan kolom
+            // mentah — baris lama dan nilai di luar katalog harus terbaca
+            // `optional` di sini persis seperti di pintu tulisnya, kalau tidak
+            // panel setelan menampilkan keadaan yang bukan keadaan yang berlaku.
+            // Box Office merender form-nya dari field ini.
+            'ticket_buyer_phone' => $this->ticketPhoneMode(),
             // What the registration form asks entrants for. Unlike rules_config
             // this one is also public — the public register page renders itself
             // from it — which is why it is its own column and not a namespace

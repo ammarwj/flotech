@@ -56,6 +56,25 @@ class Event extends Model
      */
     public const RESTORE_FALLBACK = 'registration_closed';
 
+    /**
+     * What the ticket checkout does with the buyer's phone number.
+     *
+     * One column read twice with two operators — `off` decides whether the
+     * field is rendered at all, `required` decides whether an empty one is
+     * refused — and that is the whole reason it is one column. Two booleans
+     * ("ditanyakan" + "wajib") can spell a state that means nothing ("not
+     * asked but mandatory") and would need a second rule to clamp it.
+     *
+     * The order is the reading order of the radio group; `optional` is the
+     * default and is what every event did before the column existed.
+     *
+     * @var array<int, string>
+     */
+    public const TICKET_PHONE_MODES = ['off', 'optional', 'required'];
+
+    /** Spelled once, read by both ticket doors and both resources. */
+    public const TICKET_PHONE_DEFAULT = 'optional';
+
     protected $fillable = [
         'organization_id',
         'plan_id',
@@ -96,6 +115,9 @@ class Event extends Model
         // Bentuk nomor sertifikat yang diterbitkan event ini; null = default
         // platform. See App\Support\CertificateNumber.
         'certificate_number_format',
+        // Apakah checkout tiket menanyakan No. HP pembeli, dan apakah wajib.
+        // Dibaca HANYA lewat ticketPhoneMode().
+        'ticket_buyer_phone',
         'registration_form',
     ];
 
@@ -286,6 +308,19 @@ class Event extends Model
     }
 
     /**
+     * Announcements the organizer has mailed to this event's participants.
+     *
+     * Cascades with the event, unlike `certificates` and `ticket_orders` whose
+     * cascade EventController::destroy() exists to prevent: a sent letter has no
+     * QR anybody holds and no record of who paid — it is a log of something the
+     * organizer did, and a deletable draft event has none worth keeping.
+     */
+    public function broadcasts(): HasMany
+    {
+        return $this->hasMany(EventBroadcast::class);
+    }
+
+    /**
      * Discount codes a participant may type while registering for this event.
      *
      * Both rails read them — team registration fees and fun run entries — so
@@ -300,6 +335,32 @@ class Event extends Model
     public function ticketCategories(): HasMany
     {
         return $this->hasMany(TicketCategory::class);
+    }
+
+    /**
+     * The one answer to "does this checkout ask for a phone number?".
+     *
+     * > **Invarian: satu pembaca, dan ketiga keadaan dijawab olehnya.**
+     * > Dipakai kedua pintu yang menerbitkan tiket (checkout publik dan box
+     * > office) lewat `ResolvesBuyerPhone`, dan diterbitkan apa adanya oleh
+     * > `EventResource`/`PublicEventResource` supaya form merender pertanyaan
+     * > yang sama dengan yang server tegakkan. Klien **tidak pernah**
+     * > menyusunnya sendiri dari kolom lain — itu bug `effective_payment_method`
+     * > dalam bentuk lain, dan di sini bentuknya field yang tampil opsional
+     * > lalu 422 saat submit.
+     *
+     * Nilai di luar katalog jatuh ke default alih-alih melempar: baris yang
+     * ditulis sebelum sebuah keadaan baru dihapus tidak boleh mematikan
+     * penjualan tiket (alasan yang sama dengan `ServiceFees::rateFor()` yang
+     * mengembalikan tarif platform untuk audience di luar daftarnya).
+     */
+    public function ticketPhoneMode(): string
+    {
+        $mode = (string) ($this->ticket_buyer_phone ?? '');
+
+        return in_array($mode, self::TICKET_PHONE_MODES, true)
+            ? $mode
+            : self::TICKET_PHONE_DEFAULT;
     }
 
     public function ticketOrders(): HasMany

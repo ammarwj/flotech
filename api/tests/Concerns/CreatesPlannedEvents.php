@@ -90,6 +90,7 @@ trait CreatesPlannedEvents
             'max_gallery_photos' => '-1',
             'id_card_generator' => 'true',
             'bib_generator' => 'true',
+            'email_broadcast' => 'true',
         ]);
     }
 

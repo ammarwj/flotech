@@ -63,6 +63,11 @@ class StoreEventRequest extends FormRequest
             // namespace dan punya lapis default cabang, sementara ini satu
             // string yang tidak diwarisi dari mana pun selain default platform.
             ...CertificateNumber::validationRules(),
+            // No `ticket_buyer_phone` here, deliberately — unlike the numbering
+            // format above, which both doors accept. A brand-new event has no
+            // ticket categories yet, so there is no checkout to configure and
+            // the create form never asks; the column's own default (`optional`)
+            // is the answer until the organizer changes it on the tickets page.
 
             // Berapa babak dan berapa lama, di atas default cabangnya. Field yang
             // dikosongkan datang absen (bukan null), dan MatchClockRules::clean()

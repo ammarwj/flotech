@@ -78,6 +78,16 @@ export const isGalleryEnabled = (e?: SportEvent | null) => planAllows(e, "event_
 export const isSponsorLogosEnabled = (e?: SportEvent | null) => planAllows(e, "sponsor_logos");
 export const isOnlineRegistrationEnabled = (e?: SportEvent | null) =>
   planAllows(e, "online_registration");
+/**
+ * Mailing this event's participants.
+ *
+ * The broadcast page reads the server's own `enabled` instead of this — it has
+ * the answer in the payload already, and one reader is better than two. This
+ * exists for the surfaces that only hold the event: a menu row or a card that
+ * has to decide whether to offer the page at all.
+ */
+export const isBroadcastEnabled = (e?: SportEvent | null) =>
+  planAllows(e, "email_broadcast");
 
 /**
  * Plan-keyed, unlike its neighbours: the caller is the event form, which gates

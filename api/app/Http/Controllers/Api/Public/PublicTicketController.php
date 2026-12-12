@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use App\Http\Controllers\Concerns\ResolvesBuyerPhone;
 use App\Http\Controllers\Concerns\ResolvesTicketDays;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ticket\PurchaseTicketRequest;
@@ -25,7 +26,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PublicTicketController extends Controller
 {
-    use ResolvesTicketDays;
+    use ResolvesBuyerPhone, ResolvesTicketDays;
 
     public function __construct(
         protected PlanGate $gate,
@@ -99,6 +100,16 @@ class PublicTicketController extends Controller
             return $dates;
         }
 
+        // Asked of the event, not of the payload: this event may not collect a
+        // phone number at all, or may refuse an order without one. Resolved
+        // before the seat check so a form-field refusal never reads as "sold
+        // out", and before the payment below so no Snap token is opened for an
+        // order that cannot be written.
+        $buyerPhone = $this->buyerPhoneFor($event, $data['buyer_phone'] ?? null);
+        if ($buyerPhone instanceof JsonResponse) {
+            return $buyerPhone;
+        }
+
         if ($denied = $this->ensureSeatsAvailable($category, $dates, $seats)) {
             return $denied;
         }
@@ -158,7 +169,7 @@ class PublicTicketController extends Controller
             [
                 'buyer_name' => $data['buyer_name'],
                 'buyer_email' => $data['buyer_email'],
-                'buyer_phone' => $data['buyer_phone'] ?? null,
+                'buyer_phone' => $buyerPhone,
                 'quantity' => $pricedUnits,
             ],
             $data['holder_names'] ?? [],

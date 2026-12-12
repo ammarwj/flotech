@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\ResolvesBuyerPhone;
 use App\Http\Controllers\Concerns\ResolvesEventScope;
 use App\Http\Controllers\Concerns\ResolvesTicketDays;
 use App\Http\Controllers\Controller;
@@ -56,7 +57,7 @@ use Illuminate\Support\Str;
  */
 class TicketSaleController extends Controller
 {
-    use ResolvesEventScope, ResolvesTicketDays;
+    use ResolvesBuyerPhone, ResolvesEventScope, ResolvesTicketDays;
 
     public function __construct(
         protected PlanGate $gate,
@@ -104,6 +105,16 @@ class TicketSaleController extends Controller
         $dates = $this->datesFor($category, $data['dates'] ?? null);
         if ($dates instanceof JsonResponse) {
             return $dates;
+        }
+
+        // Same question, same answer as the public shop — this is that form,
+        // staffed. An event that does not collect a phone number does not
+        // collect one at the till either, and one that requires it refuses the
+        // till too: a number the shop insists on and the box office leaves blank
+        // would be a buyer list that is complete for half its rows.
+        $buyerPhone = $this->buyerPhoneFor($event, $data['buyer_phone'] ?? null);
+        if ($buyerPhone instanceof JsonResponse) {
+            return $buyerPhone;
         }
 
         if ($denied = $this->ensureSeatsAvailable($category, $dates, $seats)) {
@@ -174,7 +185,7 @@ class TicketSaleController extends Controller
             [
                 'buyer_name' => $data['buyer_name'],
                 'buyer_email' => $data['buyer_email'],
-                'buyer_phone' => $data['buyer_phone'] ?? null,
+                'buyer_phone' => $buyerPhone,
                 'quantity' => $pricedUnits,
             ],
             $data['holder_names'] ?? [],

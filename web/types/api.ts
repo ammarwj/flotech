@@ -187,6 +187,61 @@ export interface EventDiscountCode {
   created_at?: string;
 }
 
+/**
+ * One audience an organizer can write to, as the server's catalogue describes
+ * it — `App\Support\BroadcastAudiences`.
+ *
+ * The keys are not a union type on purpose: they are a server catalogue that may
+ * grow a rail without the client being redeployed, and a union here would make
+ * an unknown key a type error rather than a row that simply renders its label.
+ * `group` is what the form brackets them by.
+ */
+export interface BroadcastAudience {
+  key: string;
+  label: string;
+  group: string;
+  /**
+   * What this rail holds on its own. Deliberately NOT expected to add up to a
+   * preview total: counted alone there is nobody to deduplicate against.
+   */
+  count: number;
+  /**
+   * Registrations on this rail with no email address at all — offline team
+   * entries, which have a phone number and no account. The number is published
+   * rather than hidden because an organizer who believes a letter reached every
+   * team is this feature's worst failure.
+   */
+  skipped: number;
+}
+
+/** What ticking a set of audiences would actually reach, deduplicated. */
+export interface BroadcastPreview {
+  audiences: { key: string; label: string; count: number; skipped: number }[];
+  recipients: number;
+  skipped_no_email: number;
+}
+
+/**
+ * A sent announcement.
+ *
+ * There is no `status` field, and that is the server's design rather than an
+ * omission: progress is the three counts, derived from the recipient rows, so
+ * nothing can contradict them. The client does the phrasing.
+ */
+export interface EventBroadcast {
+  id: string;
+  subject: string;
+  body: string;
+  audiences: { key: string; label: string }[];
+  recipients_total: number;
+  skipped_no_email: number;
+  pending_count: number;
+  sent_count: number;
+  failed_count: number;
+  author_name?: string | null;
+  created_at?: string;
+}
+
 /** Avatar gradients are looked up in `lib/landing.ts`; the API only stores the key. */
 export type AvatarPreset = "brand" | "purple" | "pink" | "success" | "amber" | "blue";
 
@@ -1466,6 +1521,13 @@ export interface SportEvent {
    */
   certificate_number_format: string | null;
   /**
+   * Whether the ticket checkout asks the buyer for a phone number, and whether
+   * it insists. Always one of the three — the server resolves a legacy or
+   * unknown value to `optional` before publishing, so the settings panel and
+   * the box office show the state that is actually in force.
+   */
+  ticket_buyer_phone: TicketPhoneMode;
+  /**
    * Documents and custom fields this event collects at registration. Always all
    * four lists; empty ones mean the form asks for nothing extra. Read it through
    * schemaOf() — never branch on the raw shape.
@@ -2392,6 +2454,13 @@ export interface PublicEvent {
   /** The competitions inside this event; each carries its own format & fee. */
   categories: EventCategory[];
   tickets_on_sale: boolean;
+  /**
+   * The shape of the buyer form, like `registration_form` above it: the public
+   * checkout renders its phone field from this, and the server enforces the
+   * same answer when the order is written. Not on `PublicEventListItem` — a
+   * catalogue card has no form to shape.
+   */
+  ticket_buyer_phone: TicketPhoneMode;
   organization: { name: string | null; slug: string | null; logo_url: string | null };
   sponsors?: EventSponsor[];
   photos?: EventPhoto[];
@@ -2485,6 +2554,17 @@ export type TicketOrderStatus = "pending" | "paid" | "cancelled" | "refunded";
  * happens to be non-empty. All the branching lives in lib/tickets.ts.
  */
 export type TicketDayMode = "none" | "per_day" | "pass";
+
+/**
+ * What a ticket checkout does with the buyer's phone number — `Event`'s
+ * `TICKET_PHONE_MODES`, per event and not per category: one basket has one
+ * buyer form, so two categories in it cannot answer this differently.
+ *
+ * Read it through `ticketPhoneMode()`; the three states are one value read with
+ * two operators (shown at all / refused when empty), and no component may
+ * re-derive either half.
+ */
+export type TicketPhoneMode = "off" | "optional" | "required";
 
 /** One day a category sells, with that day's own capacity. */
 export interface TicketCategoryDay {

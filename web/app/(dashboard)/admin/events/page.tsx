@@ -222,7 +222,14 @@ export default function AdminEventsPage() {
         />
       ) : (
         <>
-          <div className="grid gap-3">
+          {/* `minmax(0, 1fr)`, bukan `grid gap-3` polos: lantai implisit sebuah
+              track adalah min-content item terlebarnya, dan judul event yang
+              `truncate` (= `whitespace-nowrap`) min-content-nya selebar seluruh
+              teks. Satu nama panjang karena itu melebarkan track-nya, SETIAP
+              kartu di kolom itu, lalu halamannya — dan `overflow-x-clip` di
+              shell menyembunyikan hasilnya alih-alih memperbaikinya. Alasan
+              yang sama dengan `*:min-w-0` di `CardContent`. */}
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
             {events.map((event) => (
               <EventDomainCard
                 key={event.id}
@@ -255,7 +262,7 @@ export default function AdminEventsPage() {
           </div>
 
           {meta && meta.last_page > 1 && (
-            <div className="mt-4 flex items-center justify-between text-sm">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
               <span className="text-muted-foreground">
                 Halaman {meta.page} dari {meta.last_page} · {meta.total} event
               </span>
@@ -391,7 +398,14 @@ function EventDomainCard({
               </Badge>
             )}
           </div>
-          <p className="mt-1 truncate text-sm text-muted-foreground">
+          {/* Membungkus di ponsel, dipotong di layar lebar: di lebar 360px
+              satu baris terpotong justru di bagian yang membedakan dua event
+              satu organisasi (slug + tanggal).
+              `wrap-anywhere`, **bukan** `break-words`: path org/event adalah
+              satu token tanpa spasi, dan `overflow-wrap: break-word` tidak
+              menurunkan min-content — jadi satu slug panjang melebarkan track
+              grid-nya, tiap kartu di kolom itu, lalu halamannya. */}
+          <p className="mt-1 text-sm wrap-anywhere text-muted-foreground sm:truncate">
             {event.organization?.name ?? "—"} · /{event.organization?.slug}/{event.slug}
             {dates && <> · {dates}</>}
           </p>
@@ -411,7 +425,12 @@ function EventDomainCard({
           )}
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-1">
+        {/* `w-full` di ponsel bukan kosmetik: `shrink-0` membuat tiga tombol
+            ini menuntut lebar max-content-nya (~400px), dan sisi kiri yang
+            `flex-1 min-w-0` tidak pernah memicu baris baru — jadi kartunya
+            melebihi layar dan `overflow-x-clip` di shell memotongnya alih-alih
+            menampilkannya. Satu baris penuh sendiri yang memaksa wrap-nya. */}
+        <div className="flex w-full flex-wrap items-center gap-1 sm:w-auto sm:shrink-0 sm:justify-end">
           {!domainOpen && !isDraft && (
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
               <Globe className="h-4 w-4" />

@@ -100,6 +100,16 @@ class PublicEventResource extends JsonResource
             // Each category runs its own format at its own price.
             'categories' => EventCategoryResource::collection($this->whenLoaded('categories')),
             'tickets_on_sale' => $this->ticketCategories()->where('is_active', true)->exists(),
+            // Apakah checkout menanyakan No. HP pembeli, dan apakah wajib.
+            //
+            // Terbit ke pengunjung — beda dari `plan` di atas — karena form
+            // pembeli yang merender pertanyaannya, dan ini bentuk form itu
+            // (sama seperti `registration_form` di sebelahnya). Diturunkan di
+            // server lewat `ticketPhoneMode()`, bukan disusun klien dari kolom
+            // lain: pembaca kedua atas satu aturan adalah bug
+            // `effective_payment_method`, dan di sini bentuknya field yang
+            // tampil opsional lalu 422 saat submit.
+            'ticket_buyer_phone' => $this->ticketPhoneMode(),
             // UI-only: whether the checkout/register flow must show the
             // channel picker before paying. The money decision is still made
             // exactly once, in destinationFor() when the order is written —

@@ -50,7 +50,9 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { TicketCategoryForm } from "@/components/event/ticket-category-form";
 import { CheckinLog } from "@/components/event/checkin-log";
 import { BoxOfficeDialog } from "@/components/event/box-office-dialog";
+import { BuyerPhoneSettingsCard } from "@/components/event/buyer-phone-settings-card";
 import { rupiah } from "@/lib/labels";
+import { cn } from "@/lib/utils";
 import type { TicketCategory } from "@/types/api";
 
 export default function EventTicketsPage() {
@@ -63,6 +65,20 @@ export default function EventTicketsPage() {
   const [editing, setEditing] = useState<TicketCategory | null>(null);
   const [creating, setCreating] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  /**
+   * Which section is on screen. The page stacked all three, and the check-in
+   * log grows with the gate — so the categories somebody came to edit sat above
+   * a list that is hundreds of rows long by the end of an event.
+   *
+   * Component state, not `?tab=` in the URL like /organizer/certificates: that
+   * page keeps its tab beside a filter, a search term and a page number, and the
+   * reason given there is a back-navigation changing the filter under them.
+   * There is nothing else in this URL to be consistent with, and the summary
+   * cards above stay put on every tab, so a refresh landing on "Kategori" costs
+   * one click and no state.
+   */
+  const [tab, setTab] = useState<"categories" | "checkin" | "settings">("categories");
 
   // The box office. `sale` is what flips the dialog from its form to its result
   // pane, and `checkedIn` is how many tickets the last check-in admitted — null
@@ -289,11 +305,47 @@ export default function EventTicketsPage() {
         </div>
       ) : null}
 
+      {/* The tab strip. Only the three bodies below move — the summary cards
+          above answer "how is this selling?" on every tab, and hiding them
+          behind one would make that question a click deep from the page whose
+          whole top half is about it.
+
+          "Pengaturan" is offered to org members only, the same gate its card
+          carries: a tab that opens onto something an event operator cannot save
+          is worse than a tab they never see. */}
+      <div className="mb-5 flex gap-1 border-b border-border">
+        {(
+          [
+            ["categories", "Kategori Tiket"],
+            ["checkin", "Log Check-in"],
+            ...(isOrgMember(eventQuery.data?.viewer_permissions ?? null)
+              ? ([["settings", "Pengaturan"]] as const)
+              : []),
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            className={cn(
+              "-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors",
+              tab === key
+                ? "border-[var(--brand-600)] text-[var(--brand-600)]"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* Per-day split. The cards above count ticket-days once a category sells
           by the day — a three-day buyer is one person and three tickets — so a
           figure read as a head count needs this beside it. Absent entirely when
-          nothing sells by the day, rather than a row of one. */}
-      {report && report.by_date.length > 0 && (
+          nothing sells by the day, rather than a row of one.
+
+          On the check-in tab, beside the log it summarises: it counts the same
+          scans, and over the categories it meant nothing. */}
+      {tab === "checkin" && report && report.by_date.length > 0 && (
         <Card className="mb-6 p-5">
           <h3 className="mb-3 text-sm font-semibold">Check-in per hari</h3>
           <div className="grid gap-2">
@@ -313,10 +365,11 @@ export default function EventTicketsPage() {
       )}
 
       {/* ===== Category management ===== */}
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold" style={{ fontFamily: "var(--font-display)" }}>
-          Kategori Tiket
-        </h2>
+      {tab === "categories" && (
+        <>
+      {/* No heading of its own any more: the tab above names this, and a title
+          repeating the tab it sits under is a line that says nothing twice. */}
+      <div className="mb-4 flex items-center justify-end">
         {!creating && !editing && (
           <Button size="sm" onClick={() => setCreating(true)}>
             <Plus className="h-4 w-4" />
@@ -451,6 +504,19 @@ export default function EventTicketsPage() {
           )
         )}
       </div>
+        </>
+      )}
+
+      {/* ===== Checkout settings =====
+          Its own tab, and the tab strip above already withholds it from an event
+          operator — `PATCH events/{event}` is tenant-scoped, so somebody sent
+          here to scan a gate has no business reshaping the buyer form. The gate
+          is repeated here rather than left to the strip alone: `tab` is state,
+          and a render that kept "settings" across a permission change would put
+          the card back without the tab that opened it. */}
+      {tab === "settings" && isOrgMember(eventQuery.data?.viewer_permissions ?? null) && (
+        <BuyerPhoneSettingsCard orgId={orgId} event={eventQuery.data} />
+      )}
 
       {/* Box office. Rendered conditionally rather than kept mounted with
           `open={false}`: each open then mounts a fresh form, instead of an
@@ -486,18 +552,18 @@ export default function EventTicketsPage() {
           not the days the log on screen happens to cover — a day nobody has
           come in on is selectable, and finding it empty is the answer. Same
           source as the per-day card above, so the two cannot disagree about
-          which days exist, and empty when nothing sells by the day. */}
-      {orgId && ticketing && (
-        <div className="mt-10">
-          <h2 className="mb-4 text-lg font-semibold" style={{ fontFamily: "var(--font-display)" }}>
-            Log Check-in
-          </h2>
-          <CheckinLog
-            orgId={orgId}
-            eventId={eventId}
-            days={report?.by_date.map((d) => d.event_date) ?? []}
-          />
-        </div>
+          which days exist, and empty when nothing sells by the day.
+
+          Unmounted with its tab rather than hidden with CSS: the query is
+          paginated and page state belongs to a log somebody is reading, not to
+          a page they left — and a hidden list would keep asking the API for
+          rows nobody is looking at. */}
+      {tab === "checkin" && orgId && ticketing && (
+        <CheckinLog
+          orgId={orgId}
+          eventId={eventId}
+          days={report?.by_date.map((d) => d.event_date) ?? []}
+        />
       )}
       </EventKindGuard>
     </div>

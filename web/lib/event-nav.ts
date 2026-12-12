@@ -6,6 +6,7 @@ import {
   Globe,
   IdCard,
   Images,
+  Megaphone,
   QrCode,
   ReceiptText,
   Settings,
@@ -169,6 +170,22 @@ export const EVENT_NAV: EventNavItem[] = [
     kinds: RACE,
   },
   { segment: "payments", label: "Pembayaran", icon: ReceiptText, gate: "org", kinds: ANY_EVENT },
+  // Every kind has somebody to write to: a tournament has buyers and teams, a
+  // fun run has runners, an Acara Umum has buyers. `gate: "org"` is the menu
+  // half of the route's `org.admin` — mail over the organization's name cannot
+  // be recalled, so a gate operator is not offered the page either.
+  //
+  // Deliberately NOT also gated on the plan here. An unloaded event answers
+  // false to `isBroadcastEnabled()`, so gating would hide the row and pop it in
+  // a render later — a menu that lost a page, the failure `cards` documents
+  // above. The page says it instead, with the panel that explains what to buy.
+  {
+    segment: "broadcast",
+    label: "Broadcast Email",
+    icon: Megaphone,
+    gate: "org",
+    kinds: ANY_EVENT,
+  },
 
   // --- Checked every few days -------------------------------------------------
   {

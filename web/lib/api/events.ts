@@ -60,6 +60,10 @@ export type EventInput = Partial<
     // that merge per namespace and fall back to a sport layer, while this is one
     // string inherited from nothing but the platform default.
     | "certificate_number_format"
+    // Own column for the same reason, and saved on its own from the tickets
+    // page rather than through the event form — the organizer configures the
+    // checkout where they configure what it sells.
+    | "ticket_buyer_phone"
   >
 > & {
   slug?: string;

@@ -54,6 +54,11 @@ class PlanSeeder extends Seeder
                     'payment_gateway' => 'true',
                     'qr_tickets' => 'true',
                     'export_data' => 'true',
+                    // Both tiers carry this one, so it is not what separates
+                    // them — it lives in the catalogue so it can be sold or
+                    // withdrawn later without a deploy. Professional must carry
+                    // it too, or planCovers() refuses the plainest upgrade here.
+                    'email_broadcast' => 'true',
                 ],
             ],
             [
@@ -89,6 +94,8 @@ class PlanSeeder extends Seeder
                     // unlimited.
                     'event_gallery' => 'true',
                     'max_gallery_photos' => '15',
+                    // Pro has this one too — see the note there.
+                    'email_broadcast' => 'true',
                 ],
             ],
         ];

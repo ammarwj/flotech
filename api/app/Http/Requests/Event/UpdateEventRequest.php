@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Event;
 
+use App\Models\Event;
 use App\Services\Catalog;
 use App\Support\CertificateNumber;
 use App\Support\DisciplineRules;
@@ -54,6 +55,17 @@ class UpdateEventRequest extends FormRequest
             ...DisciplineRules::validationRules('rules_config.discipline.'),
             // Satu ejaan untuk kedua pintu — lihat catatan di store request.
             ...CertificateNumber::validationRules(),
+            // Apakah checkout tiket menanyakan No. HP pembeli, dan apakah
+            // wajib. Katalognya `Event::TICKET_PHONE_MODES`, dan nilai di luar
+            // itu ditolak di sini alih-alih dibiarkan tersimpan: kolomnya cuma
+            // string, jadi salah ketik akan tersimpan sukses lalu
+            // `ticketPhoneMode()` menjatuhkannya ke `optional` — setelan yang
+            // tampak tersimpan dengan toast hijau lalu tidak pernah berlaku
+            // (bentuk bug yang sama dengan `plan_features.feature_key`).
+            //
+            // `sometimes`: panel di halaman tiket mengirim field ini saja, dan
+            // form event tidak mengirimnya sama sekali.
+            'ticket_buyer_phone' => ['sometimes', Rule::in(Event::TICKET_PHONE_MODES)],
 
             // Berapa babak dan berapa lama, di atas default cabangnya. Field yang
             // dikosongkan datang absen (bukan null), dan MatchClockRules::clean()
