@@ -50,14 +50,23 @@ type Gate = OperatorCategory | "org";
  * the shape `EventKindGuard` takes, so the menu and the guard cannot disagree
  * about where a tab leads: a tab the strip offers and the guard then bounces is
  * a dead end with extra steps.
+ *
+ * **The four lists are exported for exactly that reason, and a page's guard must
+ * pass one of them rather than retyping its members.** They were private once
+ * and every `EventKindGuard` spelled its own array, which is two readers of one
+ * rule — the shape of bug this codebase keeps naming. It happened: Scan Tiket's
+ * row said `TICKETED` while its guard said `["competition"]`, so an Acara Umum
+ * was offered the pill and then bounced onto a refusal whose own copy told the
+ * organizer the QR is scanned there. Seven paid tickets, no gate, and nothing
+ * failing anywhere to say so.
  */
-const ANY_EVENT = ALL_EVENT_KINDS;
+export const ANY_EVENT = ALL_EVENT_KINDS;
 
-/** Fixtures and a ticket gate — the twelve sports that predate Acara Umum. */
-const COMPETITION: EventKind[] = ["competition"];
+/** Fixtures: a schedule, a table, a bracket, team entries. */
+export const COMPETITION: EventKind[] = ["competition"];
 
 /** A fun run: runners, race pack, refunds. No fixture and no spectator ticket. */
-const RACE: EventKind[] = ["race"];
+export const RACE: EventKind[] = ["race"];
 
 /**
  * The ticket gate, which two kinds of event have: a tournament selling seats to
@@ -65,7 +74,18 @@ const RACE: EventKind[] = ["race"];
  * own list rather than reusing `COMPETITION`, because that is precisely the
  * conflation this axis was rebuilt to undo.
  */
-const TICKETED: EventKind[] = ["competition", "general"];
+export const TICKETED: EventKind[] = ["competition", "general"];
+
+/**
+ * The two rails where somebody *registers* — teams and players on one, runners
+ * on the other. An Acara Umum is out: nobody enters it, they buy a seat.
+ *
+ * The rows that carry it (Formulir, Kode Diskon) each say *why* in their own
+ * words, and those reasons differ — a form collecting answers no write path
+ * reads is not the same objection as a price list that can never apply. One
+ * list, two reasons: the membership is what must not drift.
+ */
+export const WITH_ENTRANTS: EventKind[] = ["competition", "race"];
 
 export type EventNavItem = {
   /** Path segment under `/organizer/events/{id}`; `""` is the event itself. */
@@ -182,7 +202,7 @@ export const EVENT_NAV: EventNavItem[] = [
     // total" and "off each ticket" are two questions `quantity` has never had to
     // answer), so the page there would be a price list that can never apply to
     // the only thing the event sells.
-    kinds: ["competition", "race"],
+    kinds: WITH_ENTRANTS,
   },
   {
     segment: "registration-form",
@@ -192,7 +212,7 @@ export const EVENT_NAV: EventNavItem[] = [
     // Teams, players, officials, runners. An Acara Umum has none of them —
     // nobody registers, they buy a ticket — so the editor would collect answers
     // no write path ever reads.
-    kinds: ["competition", "race"],
+    kinds: WITH_ENTRANTS,
   },
   { segment: "operators", label: "Operator", icon: IdCard, gate: "org", kinds: ANY_EVENT },
   { segment: "domain", label: "Domain", icon: Globe, gate: "org", kinds: ANY_EVENT },

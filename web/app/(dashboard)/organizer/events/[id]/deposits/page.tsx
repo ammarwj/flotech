@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { DepositTable } from "@/components/event/deposit-table";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { COMPETITION } from "@/lib/event-nav";
 
 export default function EventDepositsPage() {
   const params = useParams<{ id: string }>();
@@ -42,7 +43,7 @@ export default function EventDepositsPage() {
         description="Saldo jaminan tiap tim, terpotong otomatis sesuai kartu yang mereka terima."
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={params.id} allow={["competition"]}>
+      <EventKindGuard event={eventQuery.data} eventId={params.id} allow={COMPETITION}>
 
       {query.isPending && (
         <div className="grid gap-3">

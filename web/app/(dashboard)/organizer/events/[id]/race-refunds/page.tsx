@@ -31,6 +31,7 @@ import {
 import { dialogConsequences } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { RACE } from "@/lib/event-nav";
 import type { RaceEntry } from "@/types/api";
 
 /**
@@ -188,7 +189,7 @@ export default function RaceRefundsPage() {
         }
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["race"]}>
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={RACE}>
         {query.isPending && (
           <div className="grid gap-3">
             {[0, 1].map((i) => (

@@ -15,6 +15,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { COMPETITION } from "@/lib/event-nav";
 import { SectionHeader } from "@/components/event/section-header";
 import {
   PersonnelEditor,
@@ -118,7 +119,7 @@ export default function EventPersonnelPage() {
         description="Wasit dan staf yang bertugas, di luar pemain tim mana pun."
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition"]}>
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={COMPETITION}>
       <Card>
         <SectionHeader
           icon={ShieldCheck}

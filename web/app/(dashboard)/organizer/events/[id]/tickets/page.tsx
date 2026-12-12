@@ -35,6 +35,7 @@ import { parseApiError, type FieldErrors } from "@/lib/api/errors";
 import { isTicketingEnabled } from "@/lib/plan";
 import { sellsTickets } from "@/lib/event-kind";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { TICKETED } from "@/lib/event-nav";
 import { dayFullLabel } from "@/lib/match-dates";
 import { dateRangeLabel, dayModeLabel, sellingDates, usesDays } from "@/lib/tickets";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
@@ -247,7 +248,7 @@ export default function EventTicketsPage() {
         }
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition", "general"]}>
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={TICKETED}>
 
       {/* ===== Sales & check-in summary ===== */}
       {reportQuery.isLoading ? (

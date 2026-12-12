@@ -53,6 +53,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { COMPETITION } from "@/lib/event-nav";
 import { EmptyState } from "@/components/shared/empty-state";
 import { RegistrationPaymentBadge, TeamStatusBadge } from "@/components/shared/status-badge";
 import { ManualTeamDialog } from "@/components/event/manual-team-dialog";
@@ -279,7 +280,7 @@ function RegistrationsPageInner() {
         }
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition"]}>
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={COMPETITION}>
 
       {/* Receipts waiting on a verdict, with the link that casts it.
           Deliberately not a filter chip beside Menunggu/Disetujui/Ditolak:

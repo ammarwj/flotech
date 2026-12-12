@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { RACE } from "@/lib/event-nav";
 import { RaceCheckinLogDialog } from "@/components/event/race-checkin-log-dialog";
 import type { RaceScanResponse, RaceScanResult } from "@/types/api";
 
@@ -159,7 +160,7 @@ export default function RaceScanPage() {
            menu above is the way out, and it only offers what the viewer holds. */
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["race"]}>
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={RACE}>
         {/* The desk's running total. First, because it is the number staff look
             up at between runners — and it is the server's count, never summed
             from the log below, which is paginated. */}

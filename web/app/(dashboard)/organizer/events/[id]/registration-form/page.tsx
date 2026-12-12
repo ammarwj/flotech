@@ -23,6 +23,7 @@ import {
 import { parseApiError } from "@/lib/api/errors";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { WITH_ENTRANTS } from "@/lib/event-nav";
 import { isRaceEvent } from "@/lib/race";
 import {
   ACCEPTS,
@@ -265,7 +266,7 @@ export default function RegistrationFormPage() {
       <EventKindGuard
         event={eventQuery.data}
         eventId={eventId}
-        allow={["competition", "race"]}
+        allow={WITH_ENTRANTS}
       >
       <div className="grid gap-6">
         {/* The four fields the platform always asks for. Not a section of rows

@@ -26,6 +26,7 @@ import { getEvent } from "@/lib/api/events";
 import { isExportEnabled, isTicketingEnabled } from "@/lib/plan";
 import { sellsTickets } from "@/lib/event-kind";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { TICKETED } from "@/lib/event-nav";
 import { ExportButtons } from "@/components/event/export-buttons";
 import { ParticipantDocumentButtons } from "@/components/payment/document-buttons";
 import { CopyLinkButton } from "@/components/shared/copy-link-button";
@@ -231,7 +232,7 @@ function TicketBuyersPage() {
         }
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition", "general"]}>
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={TICKETED}>
 
       {ordersQuery.isLoading ? (
         <div className="grid gap-3">

@@ -90,6 +90,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useUrlState } from "@/lib/hooks/use-url-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { COMPETITION } from "@/lib/event-nav";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StandingsTable } from "@/components/event/standings-table";
 import { GroupStandings } from "@/components/event/group-standings";
@@ -741,7 +742,7 @@ function ScheduleView() {
           }
         />
 
-        <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition"]}>
+        <EventKindGuard event={eventQuery.data} eventId={eventId} allow={COMPETITION}>
 
         {categories.length > 1 && (
           <div className="mb-4 flex flex-wrap items-center gap-2">

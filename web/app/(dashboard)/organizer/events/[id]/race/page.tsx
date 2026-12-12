@@ -29,6 +29,7 @@ import { RaceEntryStatusBadge } from "@/components/shared/status-badge";
 import { useUrlState } from "@/lib/hooks/use-url-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { RACE } from "@/lib/event-nav";
 import {
   DetailToggle,
   RaceEntryDetail,
@@ -357,7 +358,7 @@ export default function EventRacePage() {
         }
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["race"]}>
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={RACE}>
         {/* Four cards, not the one-line sentence this page used to carry. The
             sentence had to be parsed to be read, and it could not hold revenue
             or check-ins at all without becoming a paragraph.

@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/shared/page-header";
 import { EventKindGuard } from "@/components/event/event-kind-guard";
+import { TICKETED } from "@/lib/event-nav";
 import type { ScanResponse, ScanResult } from "@/types/api";
 
 type Feedback = {
@@ -168,7 +169,12 @@ export default function ScanPage() {
            one row higher. */
       />
 
-      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={["competition"]}>
+      {/* The very list the `scan` row carries, not a second spelling of it.
+          This guard said `["competition"]` while the row said `TICKETED`, so an
+          Acara Umum was offered the pill and then bounced here — onto a refusal
+          whose own copy says the QR is scanned on this page. Selling seats and
+          scanning them are one feature; one list is how they stay one. */}
+      <EventKindGuard event={eventQuery.data} eventId={eventId} allow={TICKETED}>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card className="overflow-hidden p-0">
