@@ -48,7 +48,7 @@ class EventBroadcastResource extends JsonResource
             'pending_count' => $progress['pending'],
             'sent_count' => $progress['sent'],
             'failed_count' => $progress['failed'],
-            'author_name' => $this->whenLoaded('author', fn () => $this->author?->name),
+            'author_name' => $this->whenLoaded('author', fn () => $this->author?->full_name),
             'created_at' => $this->created_at,
         ];
     }

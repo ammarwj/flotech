@@ -4,6 +4,7 @@ import type {
   BroadcastAudience,
   BroadcastPreview,
   EventBroadcast,
+  EventBroadcastRecipient,
 } from "@/types/api";
 
 /**
@@ -45,6 +46,32 @@ export async function previewBroadcast(
   const { data } = await apiClient.post<ApiEnvelope<BroadcastPreview>>(
     `/organizations/${orgId}/events/${eventId}/broadcasts/preview`,
     { audiences }
+  );
+  return data.data;
+}
+
+export interface BroadcastRecipientPage {
+  items: EventBroadcastRecipient[];
+  meta: { page: number; last_page: number; count: number };
+  /** The same three numbers the card carries, so the dialog cannot contradict it. */
+  progress: { pending: number; sent: number; failed: number };
+}
+
+/**
+ * Who one broadcast went to.
+ *
+ * Paginated and failures-first, both decided by the server: the row an organizer
+ * opens this for is the one that did not arrive.
+ */
+export async function getBroadcastRecipients(
+  orgId: string,
+  eventId: string,
+  broadcastId: string,
+  params: { page?: number; status?: string } = {}
+): Promise<BroadcastRecipientPage> {
+  const { data } = await apiClient.get<ApiEnvelope<BroadcastRecipientPage>>(
+    `/organizations/${orgId}/events/${eventId}/broadcasts/${broadcastId}/recipients`,
+    { params }
   );
   return data.data;
 }

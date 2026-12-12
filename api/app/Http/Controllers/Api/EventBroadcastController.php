@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ResolvesEventScope;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Event\PreviewEventBroadcastRequest;
 use App\Http\Requests\Event\StoreEventBroadcastRequest;
+use App\Http\Resources\EventBroadcastRecipientResource;
 use App\Http\Resources\EventBroadcastResource;
 use App\Models\Event;
 use App\Services\EventBroadcastService;
@@ -53,7 +54,7 @@ class EventBroadcastController extends Controller
         $event = $this->findEvent($request, $event);
 
         $broadcasts = $event->broadcasts()
-            ->with('author:id,name')
+            ->with('author:id,full_name')
             ->latest()
             ->limit(50)
             ->get();
@@ -65,6 +66,61 @@ class EventBroadcastController extends Controller
             // to on — the same reason `effective_payment_method` is published
             // instead of letting two readers combine the rules themselves.
             'enabled' => $this->gate->allows($event, 'email_broadcast'),
+        ]);
+    }
+
+    /**
+     * Who one broadcast actually went to, paginated.
+     *
+     * The counts on the card say how many; this says which addresses, and the
+     * difference matters precisely because the team rail cannot reach everyone:
+     * an organizer looking at "412 terkirim, 6 gagal" has no way to find out
+     * WHICH six from the card alone, and the six are the ones who need telling
+     * by other means.
+     *
+     * **Ungated for the same reason `index()` is**: reading a log of letters
+     * already sent is not the feature being sold, and a 403 here would hide the
+     * record from an organizer whose plan lapsed after they sent it.
+     *
+     * Scoped through the event relation rather than by id, so a broadcast
+     * belonging to another event (or another tenant) is a 404 by construction
+     * instead of by a check somebody has to remember to write.
+     */
+    public function recipients(Request $request, string $organization, string $event, string $broadcast): JsonResponse
+    {
+        $event = $this->findEvent($request, $event);
+
+        $filters = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'status' => ['nullable', 'string', 'in:pending,sent,failed'],
+        ]);
+
+        $row = $event->broadcasts()->findOrFail($broadcast);
+
+        $page = $row->recipients()
+            ->when(
+                $filters['status'] ?? null,
+                fn ($query, string $status) => $query->where('status', $status),
+            )
+            // Failures first, then the rest by address: the row an organizer
+            // opened this dialog to find is the one that did not arrive, and
+            // burying it on page four of an alphabetical list is the same as not
+            // publishing it.
+            ->orderByRaw("case when status = 'failed' then 0 else 1 end")
+            ->orderBy('email')
+            ->paginate(min((int) ($filters['per_page'] ?? 25), 100));
+
+        return ApiResponse::success([
+            'items' => EventBroadcastRecipientResource::collection($page->items()),
+            'meta' => [
+                'page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'count' => $page->total(),
+            ],
+            // The same three numbers the card carries, so the dialog's header
+            // cannot disagree with the card that opened it.
+            'progress' => $row->progress(),
         ]);
     }
 
@@ -114,7 +170,7 @@ class EventBroadcastController extends Controller
         }
 
         return ApiResponse::success(
-            new EventBroadcastResource($broadcast->load('author:id,name')),
+            new EventBroadcastResource($broadcast->load('author:id,full_name')),
             'Broadcast dikirim ke '.$broadcast->recipients_total.' penerima',
             201,
         );

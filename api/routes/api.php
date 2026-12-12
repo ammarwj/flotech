@@ -634,6 +634,7 @@ Route::prefix('v1')->group(function () {
             // captured by.
             Route::middleware('org.admin')->group(function () {
                 Route::get('events/{event}/broadcasts', [EventBroadcastController::class, 'index']);
+                Route::get('events/{event}/broadcasts/{broadcast}/recipients', [EventBroadcastController::class, 'recipients']);
                 Route::post('events/{event}/broadcasts/preview', [EventBroadcastController::class, 'preview']);
                 Route::post('events/{event}/broadcasts', [EventBroadcastController::class, 'store']);
             });

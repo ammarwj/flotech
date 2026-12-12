@@ -12,6 +12,6 @@ Halo **{{ $recipient->name }}**,
 {!! $broadcast->body !!}
 
 @component('mail::subcopy')
-Kamu menerima email ini karena terdaftar di **{{ $event?->name }}**@if ($organization?->name), diselenggarakan oleh {{ $organization->name }}@endif. Balas email ini untuk menghubungi penyelenggara.
+Kamu menerima email ini karena terdaftar di **{{ $event?->name }}**@if ($organization?->name), diselenggarakan oleh {{ $organization->name }}@endif. Email ini dikirim otomatis dan balasannya tidak dibaca.@if ($eventUrl) Info lengkap ada di [halaman event]({{ $eventUrl }}).@endif
 @endcomponent
 @endcomponent

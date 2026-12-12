@@ -3,7 +3,15 @@
 import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Megaphone, Send, Users, MailWarning, CheckCircle2, Clock } from "lucide-react";
+import {
+  Megaphone,
+  Send,
+  Users,
+  MailWarning,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -18,6 +26,7 @@ import { useConfirm } from "@/components/shared/confirm-provider";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PlanFeatureNotice } from "@/components/event/plan-feature-notice";
+import { BroadcastRecipientsDialog } from "@/components/event/broadcast-recipients-dialog";
 import { RichTextEditor } from "@/components/shared/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +39,17 @@ import type { BroadcastAudience, EventBroadcast } from "@/types/api";
 
 /** The fields that print their own message; everything else goes to the catch-all. */
 const BOUND_FIELDS = ["subject", "body", "audiences"];
+
+/**
+ * How much of the log is shown before asking.
+ *
+ * The sidebar card sits beside the compose form, and a season's worth of
+ * announcements pushes the form it belongs next to off the screen. The rows are
+ * already in hand (the server sends up to 50), so this is a reveal rather than a
+ * fetch: there is nothing to wait for and nothing to get wrong if the click
+ * never comes.
+ */
+const HISTORY_STEP = 5;
 
 /**
  * Whether the editor holds anything, mirroring the server's own test.
@@ -76,6 +96,9 @@ export default function BroadcastPage() {
    */
   const [uploading, setUploading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [shown, setShown] = useState(HISTORY_STEP);
+  /** The broadcast whose recipient list is open, or null. One dialog for the list. */
+  const [opened, setOpened] = useState<EventBroadcast | null>(null);
 
   // No `["event", …]` query here, unlike its neighbours: the plan answer this
   // page needs is already in the payload below, and the nav row is open to every
@@ -87,6 +110,9 @@ export default function BroadcastPage() {
   });
 
   const audiences = query.data?.audiences ?? [];
+  const history = query.data?.items ?? [];
+  const visible = history.slice(0, shown);
+  const hidden = history.length - visible.length;
   // The server's own answer, not `isBroadcastEnabled(event)`: it is already in
   // this payload, and two readers of one rule is the bug this codebase keeps
   // naming. `undefined` while loading renders neither the form nor the notice.
@@ -318,45 +344,100 @@ export default function BroadcastPage() {
                   description="Email yang sudah dikirim akan tercatat di sini, lengkap dengan jumlah yang berhasil dan yang gagal."
                 />
               ) : (
-                <ul className="grid gap-4">
-                  {query.data?.items.map((item) => (
-                    <li key={item.id} className="grid gap-1.5 border-b border-border pb-4 last:border-0 last:pb-0">
-                      <p className="font-medium leading-snug">{item.subject}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {item.audiences.map((a) => a.label).join(" · ")}
-                      </p>
-                      {/* Three counts, phrased here rather than by the server:
-                          "selesai" and "412 dari 418 dengan 6 gagal" are
-                          different things to whoever has to act on them. */}
-                      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="h-3.5 w-3.5" />
-                          {item.recipients_total}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[var(--success)]">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          {item.sent_count}
-                        </span>
-                        {item.pending_count > 0 && (
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5" />
-                            {item.pending_count} antre
+                <>
+                  <ul className="grid gap-4">
+                    {visible.map((item) => (
+                      <li key={item.id} className="grid gap-1.5 border-b border-border pb-4 last:border-0 last:pb-0">
+                        <p className="font-medium leading-snug">{item.subject}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.audiences.map((a) => a.label).join(" · ")}
+                        </p>
+                        {/* Three counts, phrased here rather than by the server:
+                            "selesai" and "412 dari 418 dengan 6 gagal" are
+                            different things to whoever has to act on them. */}
+                        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                          {/* The head count is the way in to the list behind it:
+                              a card that says "6 gagal" cannot say WHICH six,
+                              and those six are the ones who need telling by
+                              other means. A button rather than the whole row,
+                              because the rest of the card is a statement.
+
+                              And it has to LOOK like one at rest. Hover is not a
+                              marker: it reaches nobody on a touch screen and
+                              nobody who never happens to pass over it, so the
+                              one control in this row would read as another grey
+                              count. So it carries a border, brand text and a
+                              chevron while the three statuses beside it stay
+                              bare text — the same line this codebase draws for
+                              the stream link on a match card: clickable gets
+                              the brand colour, a statement of fact does not.
+
+                              `text-primary`, not `var(--brand)`: that token does
+                              not exist (the palette spells it `--brand-600`, and
+                              dark mode moves to `--brand-500`), so naming it
+                              directly would both miss and freeze the theme. */}
+                          <button
+                            type="button"
+                            onClick={() => setOpened(item)}
+                            className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 font-medium text-primary transition-colors hover:border-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            aria-label={`Lihat ${item.recipients_total} penerima broadcast ${item.subject}`}
+                          >
+                            <Users className="h-3.5 w-3.5" />
+                            {item.recipients_total} penerima
+                            <ChevronRight className="h-3 w-3" />
+                          </button>
+                          <span className="inline-flex items-center gap-1 text-[var(--success)]">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            {item.sent_count}
                           </span>
-                        )}
-                        {item.failed_count > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[var(--danger)]">
-                            <MailWarning className="h-3.5 w-3.5" />
-                            {item.failed_count} gagal
-                          </span>
-                        )}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                          {item.pending_count > 0 && (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3.5 w-3.5" />
+                              {item.pending_count} antre
+                            </span>
+                          )}
+                          {item.failed_count > 0 && (
+                            <span className="inline-flex items-center gap-1 text-[var(--danger)]">
+                              <MailWarning className="h-3.5 w-3.5" />
+                              {item.failed_count} gagal
+                            </span>
+                          )}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* The remainder is named, not just "lihat lebih banyak": the
+                      count is what tells an organizer whether it is worth the
+                      click, and the server already sent these rows. */}
+                  {hidden > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-4 w-full"
+                      onClick={() => setShown((n) => n + HISTORY_STEP)}
+                    >
+                      Lihat {Math.min(hidden, HISTORY_STEP)} lainnya
+                    </Button>
+                  )}
+                </>
               )}
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {/* Keyed on the broadcast, so opening a second letter reseeds the dialog's
+          page instead of landing on page four of the first. */}
+      {opened && (
+        <BroadcastRecipientsDialog
+          key={opened.id}
+          broadcast={opened}
+          orgId={orgId!}
+          eventId={eventId}
+          open
+          onOpenChange={(next) => !next && setOpened(null)}
+        />
       )}
     </div>
   );

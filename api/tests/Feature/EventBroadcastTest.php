@@ -208,6 +208,65 @@ class EventBroadcastTest extends TestCase
     }
 
     /**
+     * The two columns this feature reads off `users`, asserted on their VALUES.
+     *
+     * Both were first written as `name`, which `users` does not have — the
+     * column is `full_name`. Nothing caught it: sqlite does not reject an
+     * unknown column in an eager-load select, so the suite stayed green while
+     * Postgres answered 42703 the moment an organizer opened the page. So the
+     * guard cannot be "the request succeeded"; it has to read the strings back.
+     *
+     * `contact_name` is left null on purpose — the fallback to the account
+     * holder is the only path that touches `users.full_name` at all, and every
+     * other test in this file sets a contact and short-circuits past it.
+     */
+    public function test_the_author_and_the_manager_fallback_name_are_read_from_users(): void
+    {
+        $event = $this->eventOn($this->org);
+        $manager = User::factory()->create([
+            'email' => 'manajer@test.com',
+            'full_name' => 'Budi Santoso',
+        ]);
+
+        $event->teams()->create([
+            'category_id' => $event->categories()->create([
+                'name' => 'Umum',
+                'slug' => 'umum',
+                'tournament_format' => 'league',
+                'registration_fee' => 0,
+                'sort_order' => 0,
+            ])->id,
+            'name' => 'PB Uncrown',
+            'contact_name' => null,
+            'contact_phone' => '08120000000',
+            'status' => 'approved',
+            'payment_status' => 'paid',
+            'manager_user_id' => $manager->id,
+        ]);
+
+        $this->actingAs($this->owner, 'api')
+            ->postJson($this->url($event), [
+                'subject' => 'Technical meeting',
+                'body' => '<p>Sabtu pukul 09.00.</p>',
+                'audiences' => ['teams_paid'],
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.author_name', $this->owner->full_name);
+
+        $this->assertDatabaseHas('event_broadcast_recipients', [
+            'email' => 'manajer@test.com',
+            'name' => 'Budi Santoso',
+        ]);
+
+        // And again on the way back out: `index()` eager-loads the author on a
+        // non-empty list, which is the select that actually failed in Postgres.
+        $this->actingAs($this->owner, 'api')
+            ->getJson($this->url($event))
+            ->assertOk()
+            ->assertJsonPath('data.items.0.author_name', $this->owner->full_name);
+    }
+
+    /**
      * > **Invariant: a retried worker does not post a second letter.** Compared
      * > as two runs of the same job: asserting "one mail sent" after a single
      * > run proves nothing about the retry, which is the case the unique index
@@ -250,6 +309,31 @@ class EventBroadcastTest extends TestCase
         $this->assertStringContainsString('<strong>Penting</strong>', $body);
         $this->assertStringContainsString('href="https://floevent.id"', $body);
         $this->assertStringNotContainsString('<script', $body);
+    }
+
+    /**
+     * > **Invariant: the letter never invites a reply.** The From address is the
+     * > platform's and nothing reads the mailbox behind it, so "balas email ini"
+     * > sends a participant's question somewhere it dies — worse than silence,
+     * > because they stop looking for the real channel. Asserted as a pair: the
+     * > invitation gone AND somewhere to go in its place, since a build that
+     * > deletes the whole subcopy passes the first half on its own.
+     *
+     * The link points at the event page and the copy promises only what that
+     * page holds. The organizer's own contacts sit on the organizer PROFILE,
+     * behind an entitlement Pro does not carry.
+     */
+    public function test_the_letter_does_not_invite_a_reply(): void
+    {
+        $event = $this->eventOn($this->org);
+        $html = (new EventBroadcastMail($this->broadcastTo($event, ['penerima@test.com'])))->render();
+
+        $this->assertStringNotContainsString('Balas email ini', $html);
+        $this->assertStringContainsString('balasannya tidak dibaca', $html);
+        $this->assertStringContainsString(
+            '/'.$this->org->slug.'/'.$event->slug,
+            $html,
+        );
     }
 
     /**
@@ -377,6 +461,61 @@ class EventBroadcastTest extends TestCase
             ->getJson($this->url($without))
             ->assertOk()
             ->assertJsonPath('data.enabled', false);
+    }
+
+    /**
+     * > **Invariant: the dialog puts the failures first.** The reason to open it
+     * > is the handful of addresses that did not arrive, and an alphabetical list
+     * > buries them. Compared against an address that sorts BEFORE the failed one
+     * > (`aaa@` vs `zzz@`): assert "the failed row is present" and a plain
+     * > `orderBy('email')` passes too.
+     */
+    public function test_the_recipient_list_puts_failures_first(): void
+    {
+        $event = $this->eventOn($this->org);
+        $recipient = $this->broadcastTo($event, ['aaa@test.com', 'zzz@test.com']);
+        $broadcast = $recipient->broadcast;
+
+        $broadcast->recipients()->where('email', 'zzz@test.com')->update([
+            'status' => 'failed',
+            'error' => 'Mailbox tidak ditemukan',
+        ]);
+
+        $this->actingAs($this->owner, 'api')
+            ->getJson($this->url($event)."/{$broadcast->id}/recipients")
+            ->assertOk()
+            ->assertJsonPath('data.meta.count', 2)
+            ->assertJsonPath('data.progress.failed', 1)
+            ->assertJsonPath('data.items.0.email', 'zzz@test.com')
+            // The reason travels with the row: "gagal" on its own sends the
+            // organizer to ask us something we already know.
+            ->assertJsonPath('data.items.0.error', 'Mailbox tidak ditemukan')
+            ->assertJsonPath('data.items.0.audience_label', 'Pembeli tiket sudah bayar')
+            ->assertJsonPath('data.items.1.email', 'aaa@test.com');
+    }
+
+    /**
+     * > **Invariant: the broadcast is reached THROUGH the event.** Another
+     * > tenant's letter is a 404 by construction rather than by a check somebody
+     * > has to remember. Compared as a pair in one test, because asserting the
+     * > owner's own broadcast resolves says nothing about the other one.
+     */
+    public function test_recipients_of_another_events_broadcast_are_not_readable(): void
+    {
+        $mine = $this->eventOn($this->org);
+        $theirs = $this->eventOn($this->orgFor(User::factory()->create()));
+
+        $ours = $this->broadcastTo($mine, ['kami@test.com'])->broadcast;
+        $foreign = $this->broadcastTo($theirs, ['mereka@test.com'])->broadcast;
+
+        $this->actingAs($this->owner, 'api')
+            ->getJson($this->url($mine)."/{$ours->id}/recipients")
+            ->assertOk()
+            ->assertJsonPath('data.items.0.email', 'kami@test.com');
+
+        $this->actingAs($this->owner, 'api')
+            ->getJson($this->url($mine)."/{$foreign->id}/recipients")
+            ->assertNotFound();
     }
 
     /**

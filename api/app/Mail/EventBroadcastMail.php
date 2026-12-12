@@ -41,17 +41,36 @@ class EventBroadcastMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         $broadcast = $this->recipient->broadcast;
+        $event = $broadcast->event;
+        $organization = $event?->organization;
 
         return new Content(
             markdown: 'mail.event-broadcast',
             with: [
                 'recipient' => $this->recipient,
                 'broadcast' => $broadcast,
-                'event' => $broadcast->event,
+                'event' => $event,
                 // Why this person is reading it. Not decoration: an announcement
                 // with no stated reason for arriving is the difference between
                 // mail somebody signed up for and mail a filter learns to bin.
-                'organization' => $broadcast->event?->organization,
+                'organization' => $organization,
+                // Where to go INSTEAD of replying. The From address is the
+                // platform's, and nobody reads the mailbox behind it, so an
+                // invitation to reply sends a participant's question somewhere
+                // it will never be answered — worse than saying nothing, because
+                // they stop looking for the real channel.
+                //
+                // It points at the event page, and the copy promises only what
+                // that page actually holds: the organizer's own contacts live on
+                // the organizer PROFILE, behind the `organizer_profile`
+                // entitlement that Pro does not carry, so "contact the organizer
+                // here" would be a promise most events cannot keep.
+                //
+                // Null when either slug is missing: a half-built URL 404s at the
+                // one moment the reader was told to trust it.
+                'eventUrl' => $organization?->slug && $event?->slug
+                    ? rtrim((string) config('app.frontend_url'), '/').'/'.$organization->slug.'/'.$event->slug
+                    : null,
             ],
         );
     }

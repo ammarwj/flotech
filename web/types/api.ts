@@ -242,6 +242,24 @@ export interface EventBroadcast {
   created_at?: string;
 }
 
+/**
+ * One address a broadcast was written to.
+ *
+ * `error` travels with the row because the reason to open the list at all is the
+ * handful that did not arrive, and "gagal" with nothing attached sends the
+ * organizer to ask us something the row already knows.
+ */
+export interface EventBroadcastRecipient {
+  id: string;
+  email: string;
+  name?: string | null;
+  audience: string;
+  audience_label: string;
+  status: "pending" | "sent" | "failed";
+  error?: string | null;
+  sent_at?: string | null;
+}
+
 /** Avatar gradients are looked up in `lib/landing.ts`; the API only stores the key. */
 export type AvatarPreset = "brand" | "purple" | "pink" | "success" | "amber" | "blue";
 

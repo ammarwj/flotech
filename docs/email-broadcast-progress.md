@@ -62,12 +62,28 @@ tercatat.
 - [x] **3. Frontend** — tipe, `lib/api/broadcasts.ts`, `isBroadcastEnabled()` di
       `lib/plan.ts`, baris `EVENT_NAV`, halaman compose + riwayat
 - [x] **4. Test** — `EventBroadcastTest`, 13 test / 48 assertion, hijau
-- [ ] **5. Verifikasi di app sungguhan** — belum: Docker daemon mati saat fitur
-      ini dikerjakan, jadi `php artisan migrate` di DB lokal dan satu kiriman
-      nyata lewat worker belum pernah dijalankan. Suite PHPUnit memakai sqlite
-      in-memory, jadi migrasinya sudah terbukti **jalan**, tapi bukan di Postgres.
+- [x] **5. Verifikasi di app sungguhan** — migrasi jalan di Postgres lokal
+      (kedua tabel + unique index + baris `email_broadcast` di kedua paket),
+      keenam resolver dijalankan atas data nyata (Attention 9.0: 3 pembeli lunas
+      yang ter-dedupe jadi 2 alamat; INTEREN PINISI CUP 9: 10 manajer tim),
+      image worker di-rebuild, dan satu broadcast uji terkirim lewat Horizon
+      (`01a26c7a-…`, dua baris `sent`, Mailtrap sandbox). Surat yang dirender
+      terbukti masih membawa `<strong>` dan tautannya.
 
 ## Temuan saat implementasi
+
+> **SQLite tidak menolak kolom tak dikenal di select eager-load; Postgres
+> menolak.** Keempat bacaan ke `users` ditulis `name`, sementara kolomnya
+> `full_name` — dan 15 test tetap hijau sampai organizer membuka halamannya dan
+> Postgres menjawab 42703. Dibuktikan empiris: ejaan lama dikembalikan, test rail
+> tim dijalankan, lulus. Dua hal lain ikut menyembunyikannya — helper test selalu
+> mengisi `contact_name` sehingga `?:` korslet sebelum menyentuh
+> `manager->full_name`, dan `author_name` tak pernah diassert siapa pun. Karena
+> itu penjaganya **tidak bisa** berupa "request-nya sukses": ia wajib membaca
+> balik string-nya, dengan `contact_name` sengaja null supaya satu-satunya jalan
+> yang menyentuh kolom itu benar-benar dilewati. Ujilah dengan **membalik
+> ejaannya** dan memastikan test-nya jatuh; assert yang kebetulan lolos di kedua
+> build bukan penjaga.
 
 > **Laravel TIDAK meng-escape HTML di mail markdown.** Docblock versi pertama
 > fitur ini mengklaim sebaliknya, mengutip `html_input => 'escape'` di

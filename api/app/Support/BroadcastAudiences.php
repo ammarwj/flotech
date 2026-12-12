@@ -170,7 +170,7 @@ class BroadcastAudiences
         $teams = $event->teams()
             ->whereIn('status', self::LIVE_TEAM_STATUSES)
             ->whereIn('payment_status', $paymentStatuses)
-            ->with('manager:id,name,email')
+            ->with('manager:id,full_name,email')
             ->get(['id', 'name', 'contact_name', 'manager_user_id', 'status', 'payment_status']);
 
         $reachable = $teams->filter(fn ($team): bool => filled($team->manager?->email));
@@ -181,7 +181,7 @@ class BroadcastAudiences
                 // The contact the organizer knows, falling back to the account
                 // holder: a letter addressed "Halo Budi" over a team called
                 // "PB Uncrown" reads as meant for them, which is the point.
-                'name' => $team->contact_name ?: $team->manager->name,
+                'name' => $team->contact_name ?: $team->manager->full_name,
             ])->values(),
             'skipped' => $teams->count() - $reachable->count(),
         ];
