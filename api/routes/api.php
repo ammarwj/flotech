@@ -483,6 +483,7 @@ Route::prefix('v1')->group(function () {
                 // enforced in PlanGate::planCovers() rather than by leaving one out.
                 Route::get('plan-orders/{planOrder}/upgrade-options', [PlanOrderController::class, 'upgradeOptions']);
                 Route::post('plan-orders/{planOrder}/upgrade', [PlanOrderController::class, 'upgrade']);
+                Route::post('plan-orders/{planOrder}/upgrade-discount-preview', [PlanOrderController::class, 'upgradeDiscountPreview']);
                 // Transfer receipt for a manual plan payment (gateway is off).
                 Route::post('plan-orders/{planOrder}/proof', [PlanOrderController::class, 'proof']);
                 Route::get('plan-orders/{planOrder}/invoice', [PlanOrderController::class, 'invoice']);

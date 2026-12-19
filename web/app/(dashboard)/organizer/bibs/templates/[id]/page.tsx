@@ -48,7 +48,10 @@ export default function EditBibTemplatePage() {
       {loading || !orgId ? (
         <Skeleton className="h-[400px] w-full rounded-xl" />
       ) : !enabled ? (
-        <PlanFeatureNotice feature="Generator e-BIB" />
+        <PlanFeatureNotice
+          feature="Generator e-BIB"
+          upgrade={{ orgId: orgId ?? null, events: eventsQuery.data, featureKey: "bib_generator" }}
+        />
       ) : template ? (
         <BibTemplateForm orgId={orgId} template={template} />
       ) : (

@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  ArrowUpRight,
   Award,
   Building2,
   Download,
@@ -46,6 +45,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { usePrompt } from "@/components/shared/confirm-provider";
+import { PlanUpgradeAction } from "@/components/subscription/plan-upgrade-action";
 import { CertificateNumberSettingsPanel } from "@/components/certificate/number-settings-panel";
 import type { Certificate } from "@/types/api";
 import { cn } from "@/lib/utils";
@@ -299,15 +299,14 @@ function CertificatesPage() {
         <PageHeader title="Sertifikat" description="Terbitkan sertifikat dari desainmu sendiri." />
         <EmptyState
           icon={Award}
-          title="Generator sertifikat belum aktif di paketmu"
-          description="Upgrade paketmu untuk mengunggah desain sertifikat, mengatur posisi setiap field, dan menerbitkan ratusan sertifikat sekaligus."
+          title="Generator sertifikat belum aktif di paket eventmu"
+          description="Naikkan paket eventmu untuk mengunggah desain sertifikat, mengatur posisi setiap field, dan menerbitkan ratusan sertifikat sekaligus."
           action={
-            <Button asChild>
-              <Link href="/organizer/plans">
-                <ArrowUpRight className="h-4 w-4" />
-                Upgrade paket
-              </Link>
-            </Button>
+            <PlanUpgradeAction
+              orgId={orgId}
+              events={eventsQuery.data}
+              featureKey="certificate_generator"
+            />
           }
         />
       </div>

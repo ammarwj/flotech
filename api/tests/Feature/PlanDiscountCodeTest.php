@@ -316,8 +316,10 @@ class PlanDiscountCodeTest extends TestCase
      * A discount is made back on the first upgrade, by design.
      *
      * paidTowardsPlan() sums money actually received, so both chains end at the
-     * target plan's price — the promise that method exists to keep, and the
-     * reason the upgrade route takes no code of its own.
+     * target plan's price — the promise that method exists to keep. The
+     * upgrade route does take a code of its own now, but only as a price on
+     * that move (see PlanUpgradeDiscountTest); nothing from the first
+     * purchase's code rides along.
      */
     public function test_a_discount_does_not_carry_into_an_upgrade(): void
     {

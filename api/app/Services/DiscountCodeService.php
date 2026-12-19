@@ -25,11 +25,17 @@ use Illuminate\Validation\ValidationException;
 class DiscountCodeService
 {
     /**
+     * `$price` is what the discount comes off, defaulting to the plan's
+     * catalogue price. An upgrade passes the *difference* it is about to bill:
+     * the plan pivot is still checked against the target `$plan`, but a 50%
+     * code on a Rp 450.000 top-up takes Rp 225.000, not half of the full
+     * Professional price — the organizer is not being sold the whole plan.
+     *
      * @return array{code: DiscountCode, discount: float, amount: float}|null  null when no code was given
      *
      * @throws ValidationException
      */
-    public function resolve(?string $code, Organization $org, Plan $plan): ?array
+    public function resolve(?string $code, Organization $org, Plan $plan, ?float $price = null): ?array
     {
         $code = $code === null ? '' : DiscountCode::normalize($code);
 
@@ -77,7 +83,7 @@ class DiscountCodeService
             $this->refuse('Organisasi Anda sudah memakai kode ini.');
         }
 
-        $price = (float) $plan->price;
+        $price ??= (float) $plan->price;
         $discount = $row->discountFor($price);
 
         return [

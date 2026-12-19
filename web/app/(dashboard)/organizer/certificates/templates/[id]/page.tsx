@@ -48,7 +48,10 @@ export default function EditCertificateTemplatePage() {
       {loading || !orgId ? (
         <Skeleton className="h-[400px] w-full rounded-xl" />
       ) : !enabled ? (
-        <PlanFeatureNotice feature="Generator sertifikat" />
+        <PlanFeatureNotice
+          feature="Generator sertifikat"
+          upgrade={{ orgId: orgId ?? null, events: eventsQuery.data, featureKey: "certificate_generator" }}
+        />
       ) : template ? (
         <TemplateForm orgId={orgId} template={template} />
       ) : (

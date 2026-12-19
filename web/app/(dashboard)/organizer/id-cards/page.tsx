@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  ArrowUpRight,
   Building2,
   IdCard,
   LayoutTemplate,
@@ -16,6 +15,7 @@ import {
 import { deleteIdCardTemplate, getIdCardTemplates } from "@/lib/api/id-cards";
 import { getEvents } from "@/lib/api/events";
 import { anyEventAllows } from "@/lib/plan";
+import { PlanUpgradeAction } from "@/components/subscription/plan-upgrade-action";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -91,15 +91,14 @@ export default function IdCardsPage() {
         <PageHeader title="ID Card" description={DESCRIPTION} />
         <EmptyState
           icon={IdCard}
-          title="Generator ID card belum aktif di paketmu"
-          description="Upgrade paketmu untuk mengunggah desain kartu, mengatur posisi foto dan nama, lalu mencetak ratusan kartu sekaligus."
+          title="Generator ID card belum aktif di paket eventmu"
+          description="Naikkan paket eventmu untuk mengunggah desain kartu, mengatur posisi foto dan nama, lalu mencetak ratusan kartu sekaligus."
           action={
-            <Button asChild>
-              <Link href="/organizer/plans">
-                <ArrowUpRight className="h-4 w-4" />
-                Upgrade paket
-              </Link>
-            </Button>
+            <PlanUpgradeAction
+              orgId={orgId ?? null}
+              events={eventsQuery.data}
+              featureKey="id_card_generator"
+            />
           }
         />
       </div>

@@ -32,7 +32,10 @@ export default function NewCertificateTemplatePage() {
       {isLoading || !orgId || eventsQuery.isLoading ? (
         <Skeleton className="h-[400px] w-full rounded-xl" />
       ) : !enabled ? (
-        <PlanFeatureNotice feature="Generator sertifikat" />
+        <PlanFeatureNotice
+          feature="Generator sertifikat"
+          upgrade={{ orgId: orgId ?? null, events: eventsQuery.data, featureKey: "certificate_generator" }}
+        />
       ) : (
         <TemplateForm orgId={orgId} />
       )}

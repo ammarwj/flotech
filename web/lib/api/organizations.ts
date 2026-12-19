@@ -158,16 +158,40 @@ export async function getPlanUpgradeOptions(
   return data.data;
 }
 
-/** Raise the top-up bill. Settles like any other plan payment. */
+/**
+ * Raise the top-up bill. Settles like any other plan payment.
+ *
+ * `discountCode` only ever carries a code `previewUpgradeDiscount()` accepted.
+ */
 export async function upgradePlanOrder(
   orgId: string,
   orderId: string,
   planId: string,
-  paymentChannel?: string
+  paymentChannel?: string,
+  discountCode?: string
 ): Promise<CheckoutResult> {
   const { data } = await apiClient.post<ApiEnvelope<CheckoutResult>>(
     `/organizations/${orgId}/plan-orders/${orderId}/upgrade`,
-    { plan_id: planId, payment_channel: paymentChannel }
+    { plan_id: planId, payment_channel: paymentChannel, discount_code: discountCode }
+  );
+  return data.data;
+}
+
+/**
+ * What a code does to an upgrade. `price` in the answer is the difference
+ * being billed, not the target's catalogue price: that is what the code comes
+ * off. Same resolver as the upgrade itself, so the amount returned is the one
+ * charged and the one the channel picker must quote fees on.
+ */
+export async function previewUpgradeDiscount(
+  orgId: string,
+  orderId: string,
+  planId: string,
+  code: string
+): Promise<DiscountPreview> {
+  const { data } = await apiClient.post<ApiEnvelope<DiscountPreview>>(
+    `/organizations/${orgId}/plan-orders/${orderId}/upgrade-discount-preview`,
+    { plan_id: planId, discount_code: code }
   );
   return data.data;
 }

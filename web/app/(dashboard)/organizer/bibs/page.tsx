@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  ArrowUpRight,
   Building2,
   LayoutTemplate,
   Plus,
@@ -16,6 +15,7 @@ import {
 import { deleteBibTemplate, getBibTemplates } from "@/lib/api/bibs";
 import { getEvents } from "@/lib/api/events";
 import { anyEventAllows } from "@/lib/plan";
+import { PlanUpgradeAction } from "@/components/subscription/plan-upgrade-action";
 import { isRaceEvent } from "@/lib/race";
 import { useActiveOrg } from "@/lib/hooks/use-active-org";
 import { Button } from "@/components/ui/button";
@@ -97,15 +97,14 @@ export default function BibsPage() {
         <PageHeader title="e-BIB" description={DESCRIPTION} />
         <EmptyState
           icon={Tag}
-          title="Generator e-BIB belum aktif di paketmu"
-          description="Upgrade paketmu untuk mengunggah desain nomor dada, mengatur posisi nomor dan QR check-in, lalu mencetak ratusan e-BIB sekaligus."
+          title="Generator e-BIB belum aktif di paket eventmu"
+          description="Naikkan paket eventmu untuk mengunggah desain nomor dada, mengatur posisi nomor dan QR check-in, lalu mencetak ratusan e-BIB sekaligus."
           action={
-            <Button asChild>
-              <Link href="/organizer/plans">
-                <ArrowUpRight className="h-4 w-4" />
-                Upgrade paket
-              </Link>
-            </Button>
+            <PlanUpgradeAction
+              orgId={orgId ?? null}
+              events={eventsQuery.data}
+              featureKey="bib_generator"
+            />
           }
         />
       </div>

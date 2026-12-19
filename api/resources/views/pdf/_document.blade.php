@@ -103,7 +103,10 @@
                 <tr>
                     <td>
                         <div style="font-weight: bold;">Paket {{ $plan->name }}</div>
-                        <div class="muted">Berlaku untuk 1 event</div>
+                        {{-- A top-up bills the difference, not the plan: saying so
+                             is what keeps a "Paket Professional Rp 450.000" line
+                             from reading as a mispriced plan. --}}
+                        <div class="muted">{{ ($order->upgrade_of_id ?? null) ? 'Upgrade, selisih dari paket sebelumnya' : 'Berlaku untuk 1 event' }}</div>
                     </td>
                     {{-- A credit that has not been spent yet is still a valid document. --}}
                     <td class="muted">{{ $order->event?->name ?? 'Belum dipakai' }}</td>
@@ -150,7 +153,7 @@
                 <td colspan="2">
                     Diskon {{ $order->discount_code }}
                     @if ($order->discount_type === 'percent')
-                        <div class="muted">{{ rtrim(rtrim(number_format((float) $order->discount_value, 2, ',', '.'), '0'), ',') }}% dari harga paket</div>
+                        <div class="muted">{{ rtrim(rtrim(number_format((float) $order->discount_value, 2, ',', '.'), '0'), ',') }}% dari {{ ($order->upgrade_of_id ?? null) ? 'selisih upgrade' : 'harga paket' }}</div>
                     @endif
                 </td>
                 <td class="right">&minus;{{ $money($order->discount_amount) }}</td>

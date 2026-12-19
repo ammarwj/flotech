@@ -32,7 +32,10 @@ export default function NewBibTemplatePage() {
       {isLoading || !orgId || eventsQuery.isLoading ? (
         <Skeleton className="h-[400px] w-full rounded-xl" />
       ) : !enabled ? (
-        <PlanFeatureNotice feature="Generator e-BIB" />
+        <PlanFeatureNotice
+          feature="Generator e-BIB"
+          upgrade={{ orgId: orgId ?? null, events: eventsQuery.data, featureKey: "bib_generator" }}
+        />
       ) : (
         <BibTemplateForm orgId={orgId} />
       )}

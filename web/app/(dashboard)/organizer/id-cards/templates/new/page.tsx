@@ -32,7 +32,10 @@ export default function NewIdCardTemplatePage() {
       {isLoading || !orgId || eventsQuery.isLoading ? (
         <Skeleton className="h-[400px] w-full rounded-xl" />
       ) : !enabled ? (
-        <PlanFeatureNotice feature="Generator ID card" />
+        <PlanFeatureNotice
+          feature="Generator ID card"
+          upgrade={{ orgId: orgId ?? null, events: eventsQuery.data, featureKey: "id_card_generator" }}
+        />
       ) : (
         <TemplateForm orgId={orgId} />
       )}

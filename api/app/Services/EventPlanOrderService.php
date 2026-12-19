@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\PaymentException;
 use App\Exceptions\PlanFeatureException;
+use App\Models\DiscountCode;
 use App\Models\Event;
 use App\Models\Organization;
 use App\Models\Plan;
@@ -318,9 +319,102 @@ class EventPlanOrderService
      * `events:backfill-plan` contributes 0 and therefore pays full price, which
      * is right — no money ever changed hands for it.
      *
+     * A discount code is optional. It comes off the *difference* — see
+     * upgradeQuote() — and lands in `amount` before resolvePayment(), for the
+     * same reason it does in checkout(). Because paidTowardsPlan() sums money
+     * actually received, a discounted top-up is priced in full again by any
+     * later climb: the discount is a price on this move, not a credit carried
+     * up the chain.
+     *
      * @throws PlanFeatureException
+     * @throws \Illuminate\Validation\ValidationException  when the code is refused
      */
-    public function checkoutUpgrade(EventPlanOrder $order, Plan $target, ?string $channel = null): array
+    public function checkoutUpgrade(EventPlanOrder $order, Plan $target, ?string $channel = null, ?string $discountCode = null): array
+    {
+        $quote = $this->upgradeQuote($order, $target, $discountCode);
+
+        // An unpaid attempt at the same move, carrying the same code, is reopened
+        // rather than duplicated — the reason pay() exists: two live bills for
+        // one upgrade would let the organizer settle both.
+        if ($quote['pending'] !== null) {
+            return $this->pay($quote['pending'], $channel);
+        }
+
+        // The same move with a *different* code is a different bill: the issued
+        // one's amount cannot be rewritten (an invoice never changes once out),
+        // so it is retired and a new one raised. Not while a transfer receipt
+        // waits on a super admin — cancelling that would strand money already
+        // sent.
+        $stale = $order->upgrades()
+            ->where('status', 'past_due')
+            ->where('plan_id', $target->id)
+            ->get();
+
+        foreach ($stale as $old) {
+            if ($old->payment_proof_url) {
+                throw new PlanFeatureException(
+                    'Tagihan upgrade ke paket ini sedang menunggu verifikasi bukti transfer, jadi belum bisa diganti.',
+                    ['feature' => 'plan_upgrade_awaiting_verification'],
+                );
+            }
+        }
+
+        $payment = $this->resolvePayment($quote['amount'], $channel);
+
+        $stale->each(fn (EventPlanOrder $old) => $old->update(['status' => 'cancelled']));
+
+        $discount = $quote['discount'];
+
+        $upgrade = $order->organization->planOrders()->create([
+            'plan_id' => $target->id,
+            'upgrade_of_id' => $order->id,
+            'invoice_number' => $this->nextNumber('invoice'),
+            'amount' => $quote['amount'],
+            // Same snapshot checkout() writes: the FK is the usage ledger, the
+            // values beside it keep the invoice honest if the code is edited.
+            'discount_code_id' => $discount === null ? null : $discount['code']->id,
+            'discount_code' => $discount === null ? null : $discount['code']->code,
+            'discount_type' => $discount === null ? null : $discount['code']->discount_type,
+            'discount_value' => $discount === null ? null : $discount['code']->discount_value,
+            'discount_amount' => $discount === null ? 0 : $discount['discount'],
+            'status' => 'past_due',
+            'payment_method' => $payment['bank'] !== null ? 'manual' : 'gateway',
+            'payment_channel' => $payment['channel'],
+            'gateway_fee' => $payment['gateway_fee'],
+            'gateway_tax' => $payment['gateway_tax'],
+            'service_fee' => $payment['service_fee'],
+            'payment_deadline_at' => $payment['bank'] !== null ? $this->rails->deadline() : null,
+        ]);
+
+        $result = $this->start($upgrade, $payment['bank'], $payment['midtrans_payments']);
+
+        if ($upgrade->refresh()->status === 'past_due') {
+            $this->mail($upgrade, fn (EventPlanOrder $o) => new PlanOrderInvoiceIssued($o));
+        }
+
+        return $result;
+    }
+
+    /**
+     * What moving `$order` onto `$target` costs, with or without a code.
+     *
+     * The single answer for both the till (checkoutUpgrade) and
+     * `upgrade-discount-preview`, so a code the preview accepts cannot be
+     * refused or priced differently at checkout — the arrangement
+     * DiscountCodeService::resolve() already has with `discount-preview`.
+     *
+     * `pending` is an unpaid bill for this very move that carries the very same
+     * code (or none, when none is given). It is answered from its own snapshot
+     * rather than resolved again: resolving would count that bill's own
+     * reservation against it, and a once-per-organization code would refuse
+     * the organizer's retry of a bill they already hold.
+     *
+     * @return array{difference: float, discount: array{code: \App\Models\DiscountCode, discount: float, amount: float}|null, amount: float, pending: EventPlanOrder|null}
+     *
+     * @throws PlanFeatureException
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function upgradeQuote(EventPlanOrder $order, Plan $target, ?string $discountCode = null): array
     {
         if ($order->status !== 'paid') {
             throw new PlanFeatureException('Paket ini belum lunas, jadi belum bisa di-upgrade.', ['feature' => 'plan_upgrade_unpaid']);
@@ -351,38 +445,34 @@ class EventPlanOrderService
             throw new PlanFeatureException('Paket itu tidak lebih mahal, jadi tidak bisa di-upgrade ke sana.', ['feature' => 'plan_not_upgrade']);
         }
 
-        // An unpaid attempt is reopened rather than duplicated, the same reason
-        // pay() exists: two live bills for one upgrade would let the organizer
-        // settle both and pay twice for a single move.
-        $pending = $order->upgrades()->where('status', 'past_due')->latest()->first();
+        $code = $discountCode === null ? '' : DiscountCode::normalize($discountCode);
 
-        if ($pending && $pending->plan_id === $target->id) {
-            return $this->pay($pending, $channel);
+        $pending = $order->upgrades()
+            ->where('status', 'past_due')
+            ->where('plan_id', $target->id)
+            ->with('discountCode')
+            ->latest()
+            ->first();
+
+        if ($pending && (string) $pending->discount_code === $code) {
+            return [
+                'difference' => $difference,
+                'discount' => $pending->discount_code_id === null || ! $pending->discountCode
+                    ? null
+                    : ['code' => $pending->discountCode, 'discount' => (float) $pending->discount_amount, 'amount' => (float) $pending->amount],
+                'amount' => (float) $pending->amount,
+                'pending' => $pending,
+            ];
         }
 
-        $payment = $this->resolvePayment($difference, $channel);
+        $discount = $this->discounts->resolve($code === '' ? null : $code, $order->organization, $target, $difference);
 
-        $upgrade = $order->organization->planOrders()->create([
-            'plan_id' => $target->id,
-            'upgrade_of_id' => $order->id,
-            'invoice_number' => $this->nextNumber('invoice'),
-            'amount' => $difference,
-            'status' => 'past_due',
-            'payment_method' => $payment['bank'] !== null ? 'manual' : 'gateway',
-            'payment_channel' => $payment['channel'],
-            'gateway_fee' => $payment['gateway_fee'],
-            'gateway_tax' => $payment['gateway_tax'],
-            'service_fee' => $payment['service_fee'],
-            'payment_deadline_at' => $payment['bank'] !== null ? $this->rails->deadline() : null,
-        ]);
-
-        $result = $this->start($upgrade, $payment['bank'], $payment['midtrans_payments']);
-
-        if ($upgrade->refresh()->status === 'past_due') {
-            $this->mail($upgrade, fn (EventPlanOrder $o) => new PlanOrderInvoiceIssued($o));
-        }
-
-        return $result;
+        return [
+            'difference' => $difference,
+            'discount' => $discount,
+            'amount' => $discount === null ? $difference : $discount['amount'],
+            'pending' => null,
+        ];
     }
 
     /**

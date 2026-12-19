@@ -177,13 +177,63 @@ class PlanOrderController extends Controller
         $data = $request->validate([
             'plan_id' => ['required', 'uuid', Rule::exists('plans', 'id')->where('is_active', true)],
             'payment_channel' => ['nullable', 'string'],
+            'discount_code' => ['nullable', 'string', 'max:40'],
         ], [
             'plan_id.required' => 'Pilih paket tujuan upgrade.',
         ]);
 
-        $result = $this->orders->checkoutUpgrade($planOrder, Plan::findOrFail($data['plan_id']), $data['payment_channel'] ?? null);
+        $result = $this->orders->checkoutUpgrade(
+            $planOrder,
+            Plan::findOrFail($data['plan_id']),
+            $data['payment_channel'] ?? null,
+            ($data['discount_code'] ?? null) ?: null,
+        );
 
         return ApiResponse::success($this->checkoutPayload($result), 'Tagihan upgrade dibuat', 201);
+    }
+
+    /**
+     * What a discount code would do to an upgrade's difference.
+     *
+     * Same EventPlanOrderService::upgradeQuote() the upgrade itself runs, so a
+     * code accepted here cannot be refused or priced differently at the till.
+     * `price` is the difference, not the target's catalogue price — that is the
+     * figure the discount comes off and what the dialog's summary starts from.
+     */
+    public function upgradeDiscountPreview(Request $request, string $organization, EventPlanOrder $planOrder): JsonResponse
+    {
+        $planOrder = $this->authorizeOrder($request, $planOrder);
+
+        $data = $request->validate([
+            'plan_id' => ['required', 'uuid', Rule::exists('plans', 'id')->where('is_active', true)],
+            // `filled` for the reason discountPreview() gives.
+            'discount_code' => ['required', 'string', 'filled', 'max:40'],
+        ], [
+            'plan_id.exists' => 'Paket itu sudah tidak tersedia.',
+            'discount_code.required' => 'Masukkan kode diskon.',
+        ]);
+
+        $quote = $this->orders->upgradeQuote($planOrder, Plan::findOrFail($data['plan_id']), $data['discount_code']);
+        $discount = $quote['discount'];
+
+        if ($discount === null) {
+            // Only reachable through a held bill whose code row has since been
+            // deleted: the snapshot still prices it, but there is no code to
+            // describe. Answer like a refusal, on the field.
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'discount_code' => ['Kode diskon tidak ditemukan atau sudah tidak berlaku.'],
+            ]);
+        }
+
+        return ApiResponse::success([
+            'code' => $discount['code']->code,
+            'description' => $discount['code']->description,
+            'discount_type' => $discount['code']->discount_type,
+            'discount_value' => (float) $discount['code']->discount_value,
+            'discount_amount' => $discount['discount'],
+            'price' => $quote['difference'],
+            'amount' => $quote['amount'],
+        ], 'Kode diskon dipakai');
     }
 
     /**

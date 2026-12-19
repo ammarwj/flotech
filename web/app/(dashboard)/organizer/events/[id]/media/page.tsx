@@ -331,7 +331,14 @@ export default function EventMediaPage() {
           />
           {!galleryEnabled ? (
             <CardContent>
-              <PlanFeatureNotice feature="Galeri foto" />
+              <PlanFeatureNotice
+                feature="Galeri foto"
+                upgrade={{
+                  orgId: orgId ?? null,
+                  events: eventQuery.data ? [eventQuery.data] : undefined,
+                  featureKey: "event_gallery",
+                }}
+              />
             </CardContent>
           ) : (
             <CardContent className="grid gap-5">
@@ -436,7 +443,14 @@ export default function EventMediaPage() {
           />
           {!sponsorsEnabled ? (
             <CardContent>
-              <PlanFeatureNotice feature="Logo sponsor" />
+              <PlanFeatureNotice
+                feature="Logo sponsor"
+                upgrade={{
+                  orgId: orgId ?? null,
+                  events: eventQuery.data ? [eventQuery.data] : undefined,
+                  featureKey: "sponsor_logos",
+                }}
+              />
             </CardContent>
           ) : (
             <CardContent className="grid gap-5">
