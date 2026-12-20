@@ -72,9 +72,11 @@ export default function NewEventPage() {
       }
       const parsed = parseApiError(err, "Gagal membuat event.");
       setFieldErrors(parsed.fieldErrors);
-      if (Object.keys(parsed.fieldErrors).length === 0) {
-        toast.error(parsed.message);
-      }
+      // The banner stays even when fields carry the detail: a refusal on a
+      // field scrolled out of view — or on a category's bracket config, which
+      // has no top-level input to bind to — would otherwise be a submit that
+      // does nothing at all.
+      toast.error(parsed.message);
     },
   });
 

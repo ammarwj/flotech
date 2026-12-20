@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Network } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { FieldError } from "@/components/ui/field-error";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { SectionHeader } from "@/components/event/section-header";
@@ -20,6 +21,7 @@ import {
   byeCount,
   hybridConfig,
   needsTiebreakerSeed,
+  qualificationIssues,
   qualifierCount,
   totalTeams,
   type HybridConfig,
@@ -75,6 +77,13 @@ export function HybridConfigCard({
   const size = bracketSize(c, catalog.roundSize);
   const byes = byeCount(c, catalog.roundSize);
   const tooMany = qualified > size;
+  const issues = qualificationIssues(c);
+  // Every place a group has can go through: a single group of eight sending
+  // its top four to the semifinals is a league + playoff, and "best third
+  // place" cannot stand in for it (one group has one third-placed team). A
+  // stored value above a since-shrunk group stays selectable so the select
+  // can show it, flagged below rather than silently rewritten.
+  const topOptions = Math.max(c.teams_per_group, c.qualification.top_per_group);
 
   return (
     <Card>
@@ -130,46 +139,61 @@ export function HybridConfigCard({
               <Label className="font-semibold">Lolos otomatis</Label>
               <Select
                 value={String(c.qualification.top_per_group)}
+                aria-invalid={!!issues.top_per_group}
                 onChange={(e) =>
                   set({
                     qualification: { ...c.qualification, top_per_group: Number(e.target.value) },
                   })
                 }
               >
-                <option value="1">Juara grup</option>
-                <option value="2">Juara + Runner-up</option>
-                <option value="3">3 teratas tiap grup</option>
+                {Array.from({ length: topOptions }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n === 1 ? "Juara grup" : n === 2 ? "Juara + Runner-up" : `${n} teratas tiap grup`}
+                  </option>
+                ))}
               </Select>
-              <p className="text-xs text-muted-foreground">Peringkat teratas tiap grup.</p>
+              {issues.top_per_group ? (
+                <FieldError message={issues.top_per_group} />
+              ) : (
+                <p className="text-xs text-muted-foreground">Peringkat teratas tiap grup.</p>
+              )}
             </div>
-            <NumField
-              label="Best Runner-up"
-              hint={
-                c.qualification.top_per_group >= 2
-                  ? "Runner-up sudah lolos otomatis."
-                  : "Peringkat 2 terbaik lintas grup."
-              }
-              value={c.qualification.best_runners_up}
-              min={0}
-              max={32}
-              disabled={c.qualification.top_per_group >= 2}
-              onChange={(best_runners_up) =>
-                set({ qualification: { ...c.qualification, best_runners_up } })
-              }
-            />
-            <NumField
-              label="Best Third Place"
-              hint={
-                c.qualification.top_per_group >= 3
-                  ? "Peringkat 3 sudah lolos otomatis."
-                  : "Peringkat 3 terbaik lintas grup."
-              }
-              value={c.qualification.best_thirds}
-              min={0}
-              max={32}
-              disabled={c.qualification.top_per_group >= 3}
-              onChange={(best_thirds) => set({ qualification: { ...c.qualification, best_thirds } })}
-            />
+            {/* Capped at the group count: each group has one team in each
+                place, so a higher number names slots nobody can fill. */}
+            <div className="grid gap-1.5">
+              <NumField
+                label="Best Runner-up"
+                hint={
+                  c.qualification.top_per_group >= 2
+                    ? "Runner-up sudah lolos otomatis."
+                    : `Peringkat 2 terbaik lintas grup, maks. ${c.groups}.`
+                }
+                value={c.qualification.best_runners_up}
+                min={0}
+                max={c.groups}
+                disabled={c.qualification.top_per_group >= 2}
+                onChange={(best_runners_up) =>
+                  set({ qualification: { ...c.qualification, best_runners_up } })
+                }
+              />
+              <FieldError message={issues.best_runners_up} />
+            </div>
+            <div className="grid gap-1.5">
+              <NumField
+                label="Best Third Place"
+                hint={
+                  c.qualification.top_per_group >= 3
+                    ? "Peringkat 3 sudah lolos otomatis."
+                    : `Peringkat 3 terbaik lintas grup, maks. ${c.groups}.`
+                }
+                value={c.qualification.best_thirds}
+                min={0}
+                max={c.groups}
+                disabled={c.qualification.top_per_group >= 3}
+                onChange={(best_thirds) => set({ qualification: { ...c.qualification, best_thirds } })}
+              />
+              <FieldError message={issues.best_thirds} />
+            </div>
           </div>
         </Sub>
 

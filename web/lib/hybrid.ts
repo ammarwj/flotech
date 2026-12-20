@@ -205,6 +205,41 @@ export function qualifierCount(c: HybridConfig): number {
 }
 
 /**
+ * Qualification settings the standings could never fill, keyed by their field
+ * under `qualification`. Mirrors HybridConfig::qualificationErrors() on the API,
+ * messages included, so the form flags exactly what the save would refuse.
+ *
+ * An extra is only judged while its place does not already qualify: the field
+ * is disabled then and ignored by the standings, and a leftover number there
+ * must not flag the very save that fixed the config.
+ */
+export function qualificationIssues(
+  c: HybridConfig,
+): Partial<Record<keyof HybridConfig["qualification"], string>> {
+  const { top_per_group, best_runners_up, best_thirds } = c.qualification;
+  const issues: Partial<Record<keyof HybridConfig["qualification"], string>> = {};
+
+  if (top_per_group > c.teams_per_group) {
+    issues.top_per_group = `Lolos otomatis paling banyak ${c.teams_per_group} tim, sesuai jumlah tim per grup.`;
+  }
+
+  const extras = [
+    { place: 2, key: "best_runners_up", take: best_runners_up, label: "Best Runner-up", rank: "runner-up" },
+    { place: 3, key: "best_thirds", take: best_thirds, label: "Best Third Place", rank: "peringkat 3" },
+  ] as const;
+
+  for (const e of extras) {
+    if (e.place <= top_per_group || e.take <= c.groups) continue;
+    issues[e.key] =
+      c.groups === 1
+        ? `${e.label} paling banyak 1 karena hanya ada 1 grup, jadi hanya ada satu tim ${e.rank}. Untuk meloloskan lebih banyak tim, naikkan Lolos otomatis.`
+        : `${e.label} paling banyak ${c.groups}, karena tiap grup hanya punya satu tim ${e.rank}.`;
+  }
+
+  return issues;
+}
+
+/**
  * Bracket size: the chosen entry round, or the next power of two above the
  * field.
  *

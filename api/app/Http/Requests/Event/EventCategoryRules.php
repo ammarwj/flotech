@@ -6,7 +6,10 @@ use App\Models\MatchRubber;
 use App\Models\Sport;
 use App\Services\Catalog;
 use App\Support\HybridConfig;
+use Closure;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Validation rules for the `categories[]` block shared by the create and update
@@ -61,5 +64,44 @@ class EventCategoryRules
         }
 
         return $rules;
+    }
+
+    /**
+     * Cross-field checks on each hybrid category's qualification rules, for
+     * the requests' `after()` hook. Per-field rules cannot see that "best third
+     * place = 2" is impossible in a one-group event — see
+     * HybridConfig::qualificationErrors().
+     *
+     * Only categories on the hybrid engine: league and Swiss share the
+     * `bracket_config` column but never read `qualification`, and a leftover
+     * value there must not block their save.
+     */
+    public static function after(FormRequest $request): Closure
+    {
+        return function (Validator $validator) use ($request) {
+            $categories = $request->input('categories');
+
+            if (! is_array($categories)) {
+                return;
+            }
+
+            foreach ($categories as $i => $category) {
+                $config = is_array($category) ? ($category['bracket_config'] ?? null) : null;
+
+                $format = $category['tournament_format'] ?? null;
+
+                if (! is_array($config) || Catalog::engineOf($format) !== 'hybrid') {
+                    continue;
+                }
+
+                // Judge what EventController::syncCategories() will store: the
+                // format preset's defaults under the payload, same merge.
+                $config = [...Catalog::formatDefaults($format), ...$config];
+
+                foreach (HybridConfig::qualificationErrors($config) as $path => $message) {
+                    $validator->errors()->add("categories.{$i}.bracket_config.{$path}", $message);
+                }
+            }
+        };
     }
 }

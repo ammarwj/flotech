@@ -96,4 +96,15 @@ class UpdateEventRequest extends FormRequest
             ...EventCategoryRules::make('sometimes'),
         ];
     }
+
+    /**
+     * Qualification rules that span two fields of a hybrid category — see
+     * EventCategoryRules::after().
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [EventCategoryRules::after($this)];
+    }
 }

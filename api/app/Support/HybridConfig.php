@@ -39,7 +39,7 @@ class HybridConfig
          */
         public readonly int $pointsWinTight = 3,
         public readonly int $pointsLoseTight = 0,
-        /** Teams qualifying straight from each group's top places (1..3). */
+        /** Teams qualifying straight from each group's top places (1..teamsPerGroup). */
         public readonly int $topPerGroup = 2,
         /** Extra qualifiers taken from the best 2nd-placed teams across groups. */
         public readonly int $bestRunnersUp = 0,
@@ -148,7 +148,15 @@ class HybridConfig
             // a chosen 2/0 → 1/1, without having to know which is which.
             pointsWinTight: (int) ($points['win_tight'] ?? self::tightOf($points['win'] ?? $defaults['win'], -1, $tightSets)),
             pointsLoseTight: (int) ($points['lose_tight'] ?? self::tightOf($points['lose'] ?? $defaults['lose'], 1, $tightSets)),
-            topPerGroup: max(1, min(3, (int) ($qual['top_per_group'] ?? 2))),
+            // Capped by the group itself, not by a constant: a single group of
+            // eight sending its top four to the semifinals is a common league +
+            // playoff shape, and the old cap of 3 left it no setting at all —
+            // "best third place" cannot stand in, since with one group there is
+            // only one third-placed team to pick from.
+            topPerGroup: max(1, min(
+                max(2, (int) ($raw['teams_per_group'] ?? 4)),
+                (int) ($qual['top_per_group'] ?? 2),
+            )),
             bestRunnersUp: max(0, (int) ($qual['best_runners_up'] ?? 0)),
             bestThirds: max(0, (int) ($qual['best_thirds'] ?? 0)),
             knockoutStart: in_array($raw['knockout_start'] ?? null, $rounds, true)
@@ -243,6 +251,60 @@ class HybridConfig
     }
 
     /**
+     * The qualification rules that span two fields, keyed by the path under
+     * `bracket_config` they belong to. Empty when the config is sound.
+     *
+     * Both bounds are slots the standings cannot fill, and an unfillable slot
+     * does not fail loudly: qualifierSlots() leaves it `team: null`, the bracket
+     * is sized for it anyway, and the seed it was meant to face walks through on
+     * a bye. That is how a one-group league asked for "best third place = 2"
+     * and got a semifinal with three teams in it.
+     *
+     * An extra is only checked while it can matter — once its place already
+     * qualifies the field is disabled in the form and ignored by
+     * qualifierSlots(), and a stale number left behind there must not block the
+     * save that fixed the config.
+     *
+     * @param  array<string, mixed>  $raw
+     * @return array<string, string>
+     */
+    public static function qualificationErrors(array $raw): array
+    {
+        $qual = is_array($raw['qualification'] ?? null) ? $raw['qualification'] : [];
+        // Same defaults fromArray() reads, so the check judges the config that
+        // will actually be ranked.
+        $groups = max(1, (int) ($raw['groups'] ?? 4));
+        $teams = max(2, (int) ($raw['teams_per_group'] ?? 4));
+        $top = (int) ($qual['top_per_group'] ?? 2);
+
+        $errors = [];
+
+        if ($top > $teams) {
+            $errors['qualification.top_per_group'] =
+                "Lolos otomatis paling banyak {$teams} tim, sesuai jumlah tim per grup.";
+        }
+
+        $extras = [
+            2 => ['key' => 'best_runners_up', 'label' => 'Best Runner-up', 'place' => 'runner-up'],
+            3 => ['key' => 'best_thirds', 'label' => 'Best Third Place', 'place' => 'peringkat 3'],
+        ];
+
+        foreach ($extras as $place => $extra) {
+            $take = (int) ($qual[$extra['key']] ?? 0);
+
+            if ($place <= $top || $take <= $groups) {
+                continue;
+            }
+
+            $errors['qualification.'.$extra['key']] = $groups === 1
+                ? "{$extra['label']} paling banyak 1 karena hanya ada 1 grup, jadi hanya ada satu tim {$extra['place']}. Untuk meloloskan lebih banyak tim, naikkan Lolos otomatis."
+                : "{$extra['label']} paling banyak {$groups}, karena tiap grup hanya punya satu tim {$extra['place']}.";
+        }
+
+        return $errors;
+    }
+
+    /**
      * Validation rules for the `bracket_config` payload on event create/update.
      *
      * @return array<string, mixed>
@@ -262,7 +324,9 @@ class HybridConfig
             'bracket_config.points.win_tight' => ['nullable', 'integer', 'min:0', 'max:10'],
             'bracket_config.points.lose_tight' => ['nullable', 'integer', 'min:0', 'max:10'],
             'bracket_config.qualification' => ['nullable', 'array'],
-            'bracket_config.qualification.top_per_group' => ['nullable', 'integer', 'min:1', 'max:3'],
+            // Upper bound = `teams_per_group`'s own max. The real bound is the
+            // group size, a cross-field rule — see qualificationErrors().
+            'bracket_config.qualification.top_per_group' => ['nullable', 'integer', 'min:1', 'max:16'],
             'bracket_config.qualification.best_runners_up' => ['nullable', 'integer', 'min:0', 'max:32'],
             'bracket_config.qualification.best_thirds' => ['nullable', 'integer', 'min:0', 'max:32'],
             'bracket_config.knockout_start' => ['nullable', 'in:'.implode(',', array_keys(Catalog::roundSizes()))],
