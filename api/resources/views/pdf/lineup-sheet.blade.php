@@ -18,7 +18,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Susunan Pemain — {{ $home['team'] }} vs {{ $away['team'] }}</title>
+    <title>Susunan Pemain: {{ $home['team'] }} vs {{ $away['team'] }}</title>
     <style>
         @page { margin: 26px 30px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1a1a1a; }
@@ -75,7 +75,7 @@
             <tr>
                 @foreach ([['left', $home, 'Tuan rumah'], ['right', $away, 'Tim tamu']] as [$align, $side, $label])
                     <td class="{{ $align }}">
-                        <div class="team-name">{{ $side['team'] }} <span class="muted">— {{ $label }}</span></div>
+                        <div class="team-name">{{ $side['team'] }} <span class="muted"> ({{ $label }})</span></div>
 
                         <table class="sheet">
                             <thead>
@@ -92,7 +92,7 @@
                                         <tr>
                                             <td class="no">{{ $row['number'] ?: '–' }}</td>
                                             <td>{{ $row['name'] }}</td>
-                                            <td class="pos">{{ $row['position'] ?: '—' }}</td>
+                                            <td class="pos">{{ $row['position'] ?: '-' }}</td>
                                         </tr>
                                     @empty
                                         <tr><td class="empty" colspan="3">Tidak ada.</td></tr>

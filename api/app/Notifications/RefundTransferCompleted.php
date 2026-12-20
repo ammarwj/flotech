@@ -36,7 +36,7 @@ class RefundTransferCompleted extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Dana refund sudah kami transfer — '.$this->payout->recipient_name)
+            ->subject('Dana refund sudah kami transfer: '.$this->payout->recipient_name)
             ->markdown('mail.refund-transfer-completed', [
                 'payout' => $this->payout,
                 'url' => MailLinks::base().'/organizer/refund-payouts',

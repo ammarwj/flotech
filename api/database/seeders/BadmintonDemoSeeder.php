@@ -125,7 +125,7 @@ class BadmintonDemoSeeder extends Seeder
                 'location_name' => 'GOR Bulungan',
                 'location_address' => 'Jl. Bulungan, Jakarta Selatan',
                 'description' => 'Turnamen badminton dengan tiga nomor sekaligus: tunggal, ganda, dan beregu. '
-                    . 'Nomor beregu dimainkan atas tiga partai — hasil tim dihitung dari partai yang dimenangkan.',
+                    . 'Nomor beregu dimainkan atas tiga partai. Hasil tim dihitung dari partai yang dimenangkan.',
             ],
         );
     }

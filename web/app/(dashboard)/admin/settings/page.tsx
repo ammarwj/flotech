@@ -158,7 +158,7 @@ export default function AdminSettingsPage() {
   const channelLabel = (pair: {
     fee?: PlatformSetting;
     ppn?: PlatformSetting;
-  }) => (pair.fee ?? pair.ppn)?.label.split("—").pop()?.trim() ?? "";
+  }) => (pair.fee ?? pair.ppn)?.label.split(":").pop()?.trim() ?? "";
 
   return (
     <>
@@ -201,7 +201,7 @@ export default function AdminSettingsPage() {
                   className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-current"
                 />
                 <span>
-                  Ini menimpa pilihan tiap event — event yang memilih pembayaran
+                  Ini menimpa pilihan tiap event: event yang memilih pembayaran
                   online ikut dialihkan selama gateway mati.
                 </span>
               </li>
@@ -236,7 +236,7 @@ export default function AdminSettingsPage() {
                   className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-current"
                 />
                 <span>
-                  Pembelian paket juga beralih ke transfer manual — organizer
+                  Pembelian paket juga beralih ke transfer manual. Organizer
                   transfer ke rekening flo-event lalu kamu verifikasi di{" "}
                   <Link
                     href="/admin/plan-orders"
@@ -257,8 +257,8 @@ export default function AdminSettingsPage() {
                   <span>
                     <strong>
                       Rekening penerima pembayaran paket belum diisi
-                    </strong>{" "}
-                    — tidak ada organizer yang bisa membeli paket selama gateway
+                    </strong>,{" "}
+                    tidak ada organizer yang bisa membeli paket selama gateway
                     mati.{" "}
                     <Link
                       href="/admin/site-settings"
@@ -408,7 +408,7 @@ export default function AdminSettingsPage() {
               <SectionHeader
                 icon={Banknote}
                 title="Aturan Pencairan Dana Wallet"
-                description="Berlaku untuk penarikan baru — penarikan yang sudah diajukan memakai aturan saat itu."
+                description="Berlaku untuk penarikan baru. Penarikan yang sudah diajukan memakai aturan saat itu."
               />
               <CardContent className="grid gap-4 pt-0 sm:grid-cols-2">
                 {walletSettings.map((s) => (
@@ -550,7 +550,7 @@ function formatNumeric(
   raw: string | number | boolean,
 ): string {
   const n = Number(raw);
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "-";
   if (setting.type === "money") return rupiah(n);
   if (setting.type === "percent") return `${n}%`;
   return `${n} hari`;

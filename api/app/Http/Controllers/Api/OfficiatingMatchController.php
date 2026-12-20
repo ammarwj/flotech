@@ -89,7 +89,7 @@ class OfficiatingMatchController extends Controller
         return ApiResponse::success(
             new MatchResource($matchModel->fresh()->loadFixtureRelations()),
             $payload['status'] === 'finished'
-                ? 'Hasil disimpan — menunggu konfirmasi admin'
+                ? 'Hasil disimpan, menunggu konfirmasi admin'
                 : 'Pertandingan diperbarui',
         );
     }

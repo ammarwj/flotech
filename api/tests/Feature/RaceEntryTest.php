@@ -214,7 +214,7 @@ class RaceEntryTest extends TestCase
 
         // Ordered by full_name within the category, so Ammar is first.
         $this->assertSame('Ibu', $rows[0][$at]);
-        $this->assertSame('—', $rows[1][$at]);
+        $this->assertSame('-', $rows[1][$at]);
 
         // And the neighbours still hold their own ground — the half that proves
         // the column was inserted rather than appended over something else.

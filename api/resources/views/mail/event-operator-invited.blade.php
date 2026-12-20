@@ -16,7 +16,7 @@ kamu untuk membantu mengelola event **{{ $event->name }}** di flo-event.
 
 @if ($withPassword)
 Buka tautan di bawah untuk membuat password-mu. Begitu tersimpan, kamu langsung
-masuk ke event ini — tidak ada langkah lain.
+masuk ke event ini. Tidak ada langkah lain.
 
 @component('mail::button', ['url' => $url])
 Buat Password & Mulai
@@ -31,6 +31,6 @@ Buka Undangan
 @endif
 
 Tautan ini berlaku selama 7 hari sejak dikirim. Kalau sudah kedaluwarsa, minta
-penyelenggara mengirim ulang undangannya. Jangan teruskan email ini — tautannya
+penyelenggara mengirim ulang undangannya. Jangan teruskan email ini, karena tautannya
 memberi akses ke event di atas.
 @endcomponent

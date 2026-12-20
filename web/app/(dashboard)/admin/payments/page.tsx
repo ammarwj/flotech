@@ -26,7 +26,7 @@ const TABS = [
 ];
 
 const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
 export default function AdminPaymentsPage() {
   const prompt = usePrompt();
@@ -55,7 +55,7 @@ export default function AdminPaymentsPage() {
       title: `Refund ${rupiah(row.amount)}?`,
       description: `Pesanan dari ${row.payer ?? "pembeli"} dibatalkan dan saldo organizer dikoreksi.`,
       consequences:
-        "Uang ke pembeli TIDAK otomatis dikembalikan — lakukan refund manual di dashboard Midtrans.",
+        "Uang ke pembeli TIDAK otomatis dikembalikan. Lakukan refund manual di dashboard Midtrans.",
       label: "Alasan refund",
       placeholder: "mis. pembeli batal hadir",
       multiline: true,
@@ -153,11 +153,11 @@ export default function AdminPaymentsPage() {
                     so that one row set the grid track for all 112 cards and
                     every card hung past the page padding. */}
                 <p className="mt-1 break-all text-sm text-muted-foreground">
-                  {row.payer ?? "—"} &middot; {row.event_name ?? "—"} &middot;{" "}
-                  {row.organization_name ?? "—"}
+                  {row.payer ?? "-"} &middot; {row.event_name ?? "-"} &middot;{" "}
+                  {row.organization_name ?? "-"}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {row.reference ?? "—"} &middot; {dateTime(row.paid_at)}
+                  {row.reference ?? "-"} &middot; {dateTime(row.paid_at)}
                 </p>
                 {/* The headline number is what the organizer sells at and gets
                     credited. Fees are the buyer's surcharge on top — showing

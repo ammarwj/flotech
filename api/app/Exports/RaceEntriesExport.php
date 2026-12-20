@@ -72,15 +72,15 @@ class RaceEntriesExport extends EventExport
         $fields = $this->fields();
 
         return $entries->map(fn ($e) => [
-            $e->category?->name ?? '—',
+            $e->category?->name ?? '-',
             $e->full_name,
             $e->email,
-            $e->phone ?? '—',
-            $e->gender ?? '—',
-            $e->birth_date?->toDateString() ?? '—',
-            $e->emergency_contact_name ?? '—',
-            $e->emergency_contact_phone ?? '—',
-            $e->emergency_contact_relation ?? '—',
+            $e->phone ?? '-',
+            $e->gender ?? '-',
+            $e->birth_date?->toDateString() ?? '-',
+            $e->emergency_contact_name ?? '-',
+            $e->emergency_contact_phone ?? '-',
+            $e->emergency_contact_relation ?? '-',
             // The snapshot, not the relation: the period may since have been
             // repriced or deleted, and this sheet has to keep saying what was
             // actually charged.
@@ -91,8 +91,8 @@ class RaceEntriesExport extends EventExport
             // hands to someone else; the labels live on HasManualPayment, which
             // is the one place that knows what the rail values mean.
             $e->methodLabel(),
-            $e->created_at?->toDateTimeString() ?? '—',
-            ...array_map(fn ($f) => $e->custom_fields[$f['key']] ?? '—', $fields),
+            $e->created_at?->toDateTimeString() ?? '-',
+            ...array_map(fn ($f) => $e->custom_fields[$f['key']] ?? '-', $fields),
         ])->all();
     }
 }

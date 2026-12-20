@@ -50,7 +50,7 @@ class StoreStandingAdjustmentRequest extends FormRequest
     {
         return [
             'points.not_in' => 'Penyesuaian 0 poin tidak mengubah apa pun.',
-            'reason.required' => 'Alasan wajib diisi — angka ini tampil di klasemen publik.',
+            'reason.required' => 'Alasan wajib diisi, karena angka ini tampil di klasemen publik.',
         ];
     }
 }

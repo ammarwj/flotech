@@ -26,11 +26,11 @@ export const CERTIFICATE_SETTINGS_HREF = "/organizer/certificates?tab=settings";
 
 /** The widths offered, in the words an organizer picks them by. */
 const SEQ_WIDTHS = [
-  { token: "{SEQ}", label: "0001 — empat angka" },
-  { token: "{SEQ:3}", label: "001 — tiga angka" },
-  { token: "{SEQ:2}", label: "01 — dua angka" },
-  { token: "{SEQ:5}", label: "00001 — lima angka" },
-  { token: "{SEQ:6}", label: "000001 — enam angka" },
+  { token: "{SEQ}", label: "0001 (empat angka)" },
+  { token: "{SEQ:3}", label: "001 (tiga angka)" },
+  { token: "{SEQ:2}", label: "01 (dua angka)" },
+  { token: "{SEQ:5}", label: "00001 (lima angka)" },
+  { token: "{SEQ:6}", label: "000001 (enam angka)" },
 ] as const;
 
 /** How wide a sequence token prints: `{SEQ:3}` → 3, bare `{SEQ}` → the default 4. */
@@ -64,7 +64,7 @@ function widthOptions(current: string): { token: string; label: string }[] {
 
   return [
     ...SEQ_WIDTHS.map((w) => ({ ...w })),
-    { token: current, label: `${"0".repeat(widthOf(current) - 1)}1 — ${widthOf(current)} angka` },
+    { token: current, label: `${"0".repeat(widthOf(current) - 1)}1 (${widthOf(current)} angka)` },
   ];
 }
 
@@ -329,7 +329,7 @@ export function CertificateNumberCard({
                     </Button>
                     {seqCount >= 1 && (
                       <span className="text-xs text-muted-foreground">
-                        Sudah terpasang — ubah pilihan di atas untuk mengganti
+                        Sudah terpasang. Ubah pilihan di atas untuk mengganti
                         lebarnya.
                       </span>
                     )}
@@ -374,7 +374,7 @@ export function CertificateNumberCard({
                       />
                     )}
                     {seqCount > 1 && (
-                      <FieldError message="Nomor urut hanya boleh satu — yang kedua akan tercetak apa adanya di nomor sertifikat." />
+                      <FieldError message="Nomor urut hanya boleh satu. Yang kedua akan tercetak apa adanya di nomor sertifikat." />
                     )}
                     {seqCount === 0 && (
                       <FieldError message="Belum ada nomor urut di format ini, jadi tiap sertifikat akan bernomor sama. Klik Sisipkan di atas." />
@@ -404,7 +404,7 @@ export function CertificateNumberCard({
                           >
                             {t.token}
                           </button>
-                          <span>— {t.description}</span>
+                          <span>{t.description}</span>
                         </li>
                       ))}
                   </ul>
@@ -440,7 +440,7 @@ export function CertificateNumberCard({
 
             <p className="text-xs text-muted-foreground">
               Apa pun yang dipilih di sini, nomor tiap penerima masih bisa
-              diketik sendiri saat menerbitkan — ini yang dipakai untuk yang
+              diketik sendiri saat menerbitkan. Ini yang dipakai untuk yang
               dibiarkan kosong.
             </p>
           </>

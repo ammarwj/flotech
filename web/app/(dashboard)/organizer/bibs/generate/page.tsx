@@ -219,7 +219,7 @@ function GenerateBibsPage() {
               disabled={events.length === 0}
             >
               <option value="">
-                {events.length === 0 ? "— belum ada event lomba —" : "— pilih event —"}
+                {events.length === 0 ? "Belum ada event lomba" : "Pilih event"}
               </option>
               {events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
@@ -248,7 +248,7 @@ function GenerateBibsPage() {
               }}
               className="mt-1.5"
             >
-              <option value="">— pilih template —</option>
+              <option value="">Pilih template</option>
               {templatesQuery.data?.map((tpl) => (
                 <option key={tpl.id} value={tpl.id}>
                   {tpl.name} · {tpl.width_mm} × {tpl.height_mm} mm
@@ -297,7 +297,7 @@ function GenerateBibsPage() {
                   code, so its sheet would be a race-pack ticket that admits
                   nobody while looking exactly like one that works. */}
               <p className="mt-1 text-xs">
-                e-BIB hanya dicetak untuk pendaftaran yang sudah lunas — QR-nya adalah kredensial
+                e-BIB hanya dicetak untuk pendaftaran yang sudah lunas, karena QR-nya adalah kredensial
                 check-in, dan itu baru terbit setelah pembayaran masuk.
               </p>
             </div>
@@ -483,7 +483,7 @@ function GenerateBibsPage() {
           <Card className="p-5">
             <h3 className="text-sm font-semibold">Nomor BIB terbit</h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              Nomor diberikan sekali dan tidak pernah berubah — mencetak ulang pelari yang sama
+              Nomor diberikan sekali dan tidak pernah berubah. Mencetak ulang pelari yang sama
               memakai nomor yang sama, jadi kertas yang sudah dibagikan tetap cocok dengan start
               list. Nomor bisa dikoreksi manual dari daftar peserta lomba.
             </p>

@@ -236,7 +236,7 @@ export default function EventOperatorsPage() {
         <SectionHeader
           icon={Mail}
           title="Undangan"
-          description="Status pengiriman — yang menunggu bisa dikirim ulang atau dibatalkan."
+          description="Status pengiriman. Yang menunggu bisa dikirim ulang atau dibatalkan."
         />
         <CardContent className="grid gap-3">
           {invitesQuery.isLoading && <Skeleton className="h-20 w-full rounded-lg" />}

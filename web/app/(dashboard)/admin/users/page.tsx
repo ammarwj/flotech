@@ -299,8 +299,8 @@ export default function AdminUsersPage() {
                         {u.must_change_password && (
                           <>
                             {" "}
-                            Akun ini masih memakai password sementara dari undangan petugas —
-                            kamu tetap masuk tanpa menggantinya, jadi kredensial aslinya tidak
+                            Akun ini masih memakai password sementara dari undangan petugas.
+                            Kamu tetap masuk tanpa menggantinya, jadi kredensial aslinya tidak
                             tersentuh.
                           </>
                         )}
@@ -550,7 +550,7 @@ function UserCard({
                 ))}
                 {user.memberships.map((m) => (
                   <Chip key={m.organization_id} icon={Building2}>
-                    {m.organization_name ?? "—"} · {orgRoleLabel(m.role)}
+                    {m.organization_name ?? "-"} · {orgRoleLabel(m.role)}
                   </Chip>
                 ))}
                 {teams.slice(0, CHIP_LIMIT).map((t) => (

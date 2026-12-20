@@ -185,7 +185,7 @@ class DemoEventSeeder extends Seeder
 
         $this->command?->info($created > 0
             ? "Seeded {$created} kategori demo beserta klub, pemain, jadwal & hasil untuk \"{$org->name}\"."
-            : 'Event demo sudah ada — jadwal/hasil dilengkapi bila belum ada.');
+            : 'Event demo sudah ada, jadwal/hasil dilengkapi bila belum ada.');
     }
 
     /**

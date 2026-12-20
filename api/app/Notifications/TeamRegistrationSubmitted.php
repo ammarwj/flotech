@@ -33,7 +33,7 @@ class TeamRegistrationSubmitted extends Notification implements ShouldQueue
         $event = $this->team->event;
 
         return (new MailMessage)
-            ->subject('Pendaftaran tim diterima — '.$event->name)
+            ->subject('Pendaftaran tim diterima: '.$event->name)
             ->markdown('mail.team-registration-submitted', [
                 'team' => $this->team,
                 'event' => $event,

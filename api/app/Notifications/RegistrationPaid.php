@@ -35,7 +35,7 @@ class RegistrationPaid extends Notification implements ShouldQueue
         $docs = app(ParticipantDocumentService::class);
 
         $mail = (new MailMessage)
-            ->subject('Pembayaran diterima — '.$event->name)
+            ->subject('Pembayaran diterima: '.$event->name)
             ->markdown('mail.registration-paid', [
                 'team' => $this->team,
                 'event' => $event,

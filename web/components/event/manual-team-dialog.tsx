@@ -203,7 +203,7 @@ export function ManualTeamDialog({
           <p className="mt-1 text-sm text-muted-foreground">
             {team
               ? "Perbaiki data tim dan roster-nya."
-              : "Untuk tim yang mendaftar di luar aplikasi. Tim langsung disetujui dan dianggap lunas — pembayarannya diurus di luar platform."}
+              : "Untuk tim yang mendaftar di luar aplikasi. Tim langsung disetujui dan dianggap lunas. Pembayarannya diurus di luar platform."}
           </p>
         </div>
 
@@ -224,7 +224,7 @@ export function ManualTeamDialog({
                 >
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name} · {participantLabel(c.participant_type)} —{" "}
+                      {c.name} · {participantLabel(c.participant_type)}:{" "}
                       {c.registration_fee > 0 ? rupiah(c.registration_fee) : "Gratis"}
                     </option>
                   ))}
@@ -335,7 +335,7 @@ export function ManualTeamDialog({
             />
             {isFixed && (
               <p className="text-xs text-muted-foreground">
-                Nama peserta diambil dari sini — mis. “Dimas / Ammar”.
+                Nama peserta diambil dari sini, mis. “Dimas / Ammar”.
               </p>
             )}
             <FieldError message={fieldErrors?.players} />

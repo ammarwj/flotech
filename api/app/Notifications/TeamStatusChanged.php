@@ -37,25 +37,25 @@ class TeamStatusChanged extends Notification implements ShouldQueue
 
         [$subject, $type, $title, $body] = match ($this->status) {
             'approved' => [
-                'Tim kamu disetujui — '.$event->name,
+                'Tim kamu disetujui: '.$event->name,
                 'success',
                 'Disetujui',
                 'Tim kamu resmi ikut serta. Jadwal pertandingan akan muncul di halaman tim begitu penyelenggara menerbitkannya.',
             ],
             'rejected' => [
-                'Pendaftaran tim ditolak — '.$event->name,
+                'Pendaftaran tim ditolak: '.$event->name,
                 'error',
                 'Ditolak',
                 'Penyelenggara tidak menerima pendaftaran ini. Hubungi mereka langsung kalau kamu merasa ini keliru.',
             ],
             'disqualified' => [
-                'Tim kamu didiskualifikasi — '.$event->name,
+                'Tim kamu didiskualifikasi: '.$event->name,
                 'error',
                 'Didiskualifikasi',
                 'Tim kamu dikeluarkan dari turnamen oleh penyelenggara.',
             ],
             default => [
-                'Tim kamu mengundurkan diri — '.$event->name,
+                'Tim kamu mengundurkan diri: '.$event->name,
                 'warning',
                 'Mengundurkan diri',
                 'Tim kamu tercatat mundur dari turnamen ini.',

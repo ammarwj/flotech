@@ -41,8 +41,8 @@ export function UnconsumedPlanBanner() {
             {count === 1 ? "Kamu punya 1 paket yang belum dipakai" : `Kamu punya ${count} paket yang belum dipakai`}
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Paket yang sudah dibayar menunggu satu event untuk dipakai. Tidak ada masa berlaku —
-            buat eventnya kapan saja.
+            Paket yang sudah dibayar menunggu satu event untuk dipakai. Tidak ada masa berlaku.
+            Buat eventnya kapan saja.
           </p>
         </div>
       </div>

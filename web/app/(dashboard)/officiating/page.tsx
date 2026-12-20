@@ -92,7 +92,7 @@ export default function OfficiatingPage() {
           title="Belum ada penugasan"
           // Says what to do about it, and who does it: there is no self-service
           // path into this area at all, so "coba lagi nanti" would be a dead end.
-          description="Kamu belum ditugaskan di event mana pun. Penugasan dibuat oleh panitia event — hubungi mereka kalau seharusnya kamu ada di sini."
+          description="Kamu belum ditugaskan di event mana pun. Penugasan dibuat oleh panitia event. Hubungi mereka kalau seharusnya kamu ada di sini."
         />
       )}
 

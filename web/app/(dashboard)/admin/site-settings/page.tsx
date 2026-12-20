@@ -197,7 +197,7 @@ function AdminSiteSettingsPage() {
     <>
       <PageHeader
         title="Pengaturan Situs"
-        description="Identitas visual platform, cara pengunjung menghubungi floevent, dan rekening penerima pembayaran paket. Kontak & sosmed tampil di footer semua halaman publik — yang dikosongkan tidak ditampilkan."
+        description="Identitas visual platform, cara pengunjung menghubungi floevent, dan rekening penerima pembayaran paket. Kontak & sosmed tampil di footer semua halaman publik. Yang dikosongkan tidak ditampilkan."
       />
 
       {query.isError && (
@@ -233,7 +233,7 @@ function AdminSiteSettingsPage() {
                 folder="platform"
                 maxDim={512}
                 previewClassName="h-24 w-24"
-                hint="PNG atau JPEG, maksimal 5 MB — otomatis dikonversi ke WebP. Kosongkan untuk memakai logo bawaan."
+                hint="PNG atau JPEG, maksimal 5 MB, otomatis dikonversi ke WebP. Kosongkan untuk memakai logo bawaan."
               />
 
               <ImageUploadField
@@ -247,11 +247,11 @@ function AdminSiteSettingsPage() {
                 // re-encodes it to a real .ico, which it cannot do from WebP.
                 upload={uploadFavicon}
                 previewClassName="h-16 w-16"
-                hint="Ikon tab browser. Disimpan sebagai .ico 64×64 — pakai gambar persegi agar tidak terpotong."
+                hint="Ikon tab browser. Disimpan sebagai .ico 64×64. Pakai gambar persegi agar tidak terpotong."
               />
 
               <p className="text-xs text-muted-foreground sm:col-span-2">
-                Perubahan favicon mungkin baru terlihat setelah hard reload —
+                Perubahan favicon mungkin baru terlihat setelah hard reload, karena
                 browser menyimpannya secara agresif.
               </p>
             </CardContent>
@@ -371,7 +371,7 @@ function AdminSiteSettingsPage() {
                 );
               })}
               <p className="text-xs text-muted-foreground sm:col-span-2">
-                Isi username saja atau tempel tautan profil lengkap — keduanya
+                Isi username saja atau tempel tautan profil lengkap. Keduanya
                 akan disimpan sebagai tautan. Kosongkan untuk menghapus.
               </p>
             </CardContent>
@@ -388,7 +388,7 @@ function AdminSiteSettingsPage() {
             <SectionHeader
               icon={Banknote}
               title="Rekening Penerima Pembayaran Paket"
-              description="Rekening floevent sendiri. Dipakai hanya saat payment gateway dimatikan di Pengaturan Platform — organizer transfer ke sini lalu mengunggah bukti untuk kamu verifikasi."
+              description="Rekening floevent sendiri. Dipakai hanya saat payment gateway dimatikan di Pengaturan Platform: organizer transfer ke sini lalu mengunggah bukti untuk kamu verifikasi."
             />
             <CardContent className="grid gap-5 sm:grid-cols-2">
               <div className="grid gap-2">

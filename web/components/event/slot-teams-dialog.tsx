@@ -169,7 +169,7 @@ function Dialog({
     .sort((a, b) => a.order - b.order)
     .map((m) => ({
       id: m.id,
-      name: `${matchNumberLabel(m) ?? `Slot ${m.order + 1}`} — ${slotSummary(m)}`,
+      name: `${matchNumberLabel(m) ?? `Slot ${m.order + 1}`}: ${slotSummary(m)}`,
     }));
 
   return (

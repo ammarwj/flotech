@@ -60,7 +60,7 @@ function transferNote(stage: "queued" | "with_organizer" | "forwarded"): string 
     case "queued":
       return "Dana menunggu ditransfer flo-event ke rekening Anda.";
     case "with_organizer":
-      return "Dana sudah masuk ke rekening Anda — teruskan ke peserta di halaman Transfer Refund.";
+      return "Dana sudah masuk ke rekening Anda. Teruskan ke peserta di halaman Transfer Refund.";
     case "forwarded":
       return "Sudah Anda teruskan ke peserta.";
   }
@@ -384,8 +384,8 @@ export default function RaceRefundsPage() {
               <li>Pendaftaran dibatalkan dan tempatnya kembali ke kuota.</li>
               <li>Saldo dompetmu dikurangi sebesar biaya pendaftaran ini.</li>
               <li>
-                Uangnya <strong>tidak otomatis</strong> kembali ke peserta —
-                transfer baliknya kamu lakukan sendiri.
+                Uangnya <strong>tidak otomatis</strong> kembali ke peserta.
+                Transfer baliknya kamu lakukan sendiri.
               </li>
             </ul>
           </AlertDialogBody>

@@ -113,7 +113,7 @@ export default function AdminFeatureDefinitionsPage() {
             onChange={(e) => setForm({ ...form, feature_key: e.target.value })}
             // Gating reads this literal string; the API rejects anything else.
             pattern="[a-z][a-z0-9_]*"
-            title="Huruf kecil, angka, dan garis bawah — mis. online_registration"
+            title="Huruf kecil, angka, dan garis bawah, mis. online_registration"
             required
           />
           <p className="text-xs text-muted-foreground">

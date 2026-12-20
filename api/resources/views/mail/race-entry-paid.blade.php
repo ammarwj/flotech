@@ -14,9 +14,9 @@ Halo **{{ $entry->full_name }}**, pendaftaranmu untuk **{{ $event->name }}** sud
 
     $rows = [
         'Event' => $event->name,
-        'Tanggal' => $event->start_date?->translatedFormat('d F Y') ?? '—',
-        'Lokasi' => $event->location_name ?: '—',
-        'Kategori' => $category?->name ?? '—',
+        'Tanggal' => $event->start_date?->translatedFormat('d F Y') ?? '-',
+        'Lokasi' => $event->location_name ?: '-',
+        'Kategori' => $category?->name ?? '-',
         // The period is what explains the number below it: the same category
         // costs three different amounts over a sale. Read off the entry's own
         // snapshot, never the relation — the period may since have been
@@ -63,7 +63,7 @@ Halo **{{ $entry->full_name }}**, pendaftaranmu untuk **{{ $event->name }}** sud
 Lihat Bukti Pendaftaran
 @endcomponent
 
-Kwitansi pendaftaranmu terlampir di email ini. **Tunjukkan kwitansi tersebut saat pengambilan race pack di hari H** — cetak atau simpan di ponsel.
+Kwitansi pendaftaranmu terlampir di email ini. **Tunjukkan kwitansi tersebut saat pengambilan race pack di hari H**. Cetak atau simpan di ponsel.
 
 Terima kasih,<br>
 {{ config('app.name') }}

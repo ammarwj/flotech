@@ -119,7 +119,7 @@ export default function AccountPage() {
     <>
       <PageHeader
         title="Akun Saya"
-        description="Berlaku di semua mode — organizer maupun peserta."
+        description="Berlaku di semua mode, organizer maupun peserta."
       />
 
       <AccountIdentity />
@@ -230,7 +230,7 @@ export default function AccountPage() {
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">
                     Kamu sedang login sebagai pengguna lain. Kembali ke akun
-                    admin dulu untuk mengubah password sendiri — atau reset
+                    admin dulu untuk mengubah password sendiri, atau reset
                     password pengguna ini dari{" "}
                     <span className="font-medium text-foreground">
                       Manajemen User

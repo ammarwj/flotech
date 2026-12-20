@@ -178,7 +178,7 @@ export function GoalScoreEditor({
           <p className="text-xs text-muted-foreground">
             {penaltiesOk
               ? "Pemenang adu penalti yang lolos ke babak berikutnya."
-              : "Skor imbang — isi hasil penalti, tidak boleh sama."}
+              : "Skor imbang: isi hasil penalti, tidak boleh sama."}
           </p>
         </div>
       )}

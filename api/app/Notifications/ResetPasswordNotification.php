@@ -41,7 +41,7 @@ class ResetPasswordNotification extends Notification implements ShouldQueue
         $minutes = config('auth.passwords.users.expire', 60);
 
         return (new MailMessage)
-            ->subject('Atur ulang password — '.config('brand.name'))
+            ->subject('Atur ulang password | '.config('brand.name'))
             ->markdown('mail.reset-password', [
                 'name' => $notifiable->full_name,
                 'url' => $url,

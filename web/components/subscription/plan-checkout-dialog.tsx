@@ -260,7 +260,7 @@ export function PlanCheckoutDialog({
                 </div>
                 {payable === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    Tidak ada yang perlu dibayar — paketnya langsung siap dipakai.
+                    Tidak ada yang perlu dibayar. Paketnya langsung siap dipakai.
                   </p>
                 )}
               </div>

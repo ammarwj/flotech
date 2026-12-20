@@ -357,7 +357,7 @@ export default function AdminSportsPage() {
               statistik pemain. Bedanya siapa yang membayar: di &quot;tanpa
               pertandingan&quot; pesertanya mendaftar sendiri (kategori dan periode
               harganya diatur per event), sementara &quot;tiket saja&quot; tidak punya
-              peserta sama sekali — yang dijual tiket penonton, untuk acara
+              peserta sama sekali. Yang dijual tiket penonton, untuk acara
               seperti closing ceremony atau gala.
             </p>
           </div>
@@ -541,7 +541,7 @@ export default function AdminSportsPage() {
                   ))}
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  Larangan yang belum dijalani dibatalkan dari babak itu — beda
+                  Larangan yang belum dijalani dibatalkan dari babak itu, beda
                   dari akumulasi, yang hanya dinolkan. Format liga tidak punya
                   babak ini.
                 </p>
@@ -676,7 +676,7 @@ export default function AdminSportsPage() {
             checked={form.is_active}
             onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
           />
-          Aktif — tampil di pilihan organizer
+          Aktif: tampil di pilihan organizer
         </label>
 
         <div className="flex items-center gap-2">
@@ -761,8 +761,8 @@ export default function AdminSportsPage() {
                     diri&quot; dihitung untuk tim lawan, dan &quot;assist&quot; tidak
                     boleh melebihi gol tim sendiri. Bobot fair play &gt; 0 menjadikan statistik itu
                     pelanggaran (kartu kuning 1, merah 3). Centang &quot;Minus&quot; hanya
-                    untuk kolom yang memang bisa bernilai negatif (efisiensi, index) —
-                    kolom lain menolaknya supaya salah ketik tidak tersimpan.
+                    untuk kolom yang memang bisa bernilai negatif (efisiensi, index).
+                    Kolom lain menolaknya supaya salah ketik tidak tersimpan.
                   </p>
 
                   {stats.map((stat, i) => (
@@ -792,7 +792,7 @@ export default function AdminSportsPage() {
                         }
                         aria-label="Role"
                       >
-                        <option value="">— tanpa role —</option>
+                        <option value="">Tanpa role</option>
                         <option value="goal">Gol (= skor)</option>
                         {/* Nilainya dihitung untuk tim LAWAN — penyilangannya
                           hidup di satu tempat (GoalTally / goalTally), jadi
@@ -828,7 +828,7 @@ export default function AdminSportsPage() {
                           className="h-3.5 w-3.5 accent-[var(--brand-600)]"
                           checked={stat.allows_negative}
                           onChange={(e) => setStat(i, { allows_negative: e.target.checked })}
-                          aria-label={`Boleh minus — ${stat.label || stat.stat_key || "kolom baru"}`}
+                          aria-label={`Boleh minus: ${stat.label || stat.stat_key || "kolom baru"}`}
                         />
                         Minus
                       </label>
@@ -869,7 +869,7 @@ export default function AdminSportsPage() {
                 <div className="mt-4 grid gap-3 border-t border-border pt-4">
                   <p className="text-xs text-muted-foreground">
                     Posisi yang bisa dipilih saat mendaftarkan pemain. Urutan baris = urutan di
-                    dropdown. Kunci adalah yang tersimpan di roster — mengganti <em>label</em> aman
+                    dropdown. Kunci adalah yang tersimpan di roster. Mengganti <em>label</em> aman
                     dan langsung berlaku di semua tim, tapi kunci yang masih dipakai pemain tidak
                     bisa dihapus.
                   </p>

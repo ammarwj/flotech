@@ -17,7 +17,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Tiket — {{ $event->name }}</title>
+    <title>Tiket: {{ $event->name }}</title>
     <style>
         @page { margin: 40px 44px; }
         body { font-family: DejaVu Sans, sans-serif; color: #111827; text-align: center; }

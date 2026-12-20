@@ -178,7 +178,7 @@ class BadmintonOpenSeeder extends Seeder
                 $c->max_teams,
             ])->all(),
         );
-        $this->command?->info('Jadwal sengaja belum dibuat — undian & plan knockout dijalankan dari dashboard.');
+        $this->command?->info('Jadwal sengaja belum dibuat. Undian & plan knockout dijalankan dari dashboard.');
         $this->command?->info('Login: owner@floevent.id / password');
     }
 
@@ -199,7 +199,7 @@ class BadmintonOpenSeeder extends Seeder
                 'location_name' => 'GOR Among Rogo',
                 'location_address' => 'Jl. Kenari No. 1, Yogyakarta',
                 'description' => 'Turnamen badminton terbuka dengan empat nomor: tunggal putra, tunggal putri, '
-                    . 'ganda campuran, dan beregu campuran. Nomor beregu dimainkan atas tiga partai — '
+                    . 'ganda campuran, dan beregu campuran. Nomor beregu dimainkan atas tiga partai. '
                     . 'hasil regu dihitung dari partai yang dimenangkan.',
             ],
         );

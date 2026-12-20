@@ -89,7 +89,7 @@ export default function AdminLandingStatsPage() {
     <>
       <PageHeader
         title="Counter Landing"
-        description="Angka-angka di strip bukti halaman depan — pilih yang tampil, ganti labelnya, atur urutannya."
+        description="Angka-angka di strip bukti halaman depan: pilih yang tampil, ganti labelnya, atur urutannya."
       />
 
       {query.isPending ? (

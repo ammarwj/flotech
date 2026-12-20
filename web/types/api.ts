@@ -680,7 +680,7 @@ export interface DisciplineRuleValues {
 export type BanAmnestyRound = "off" | "semifinal" | "final";
 
 export const BAN_AMNESTY_ROUNDS: { value: BanAmnestyRound; label: string }[] = [
-  { value: "off", label: "Tidak ada — larangan tetap berlaku" },
+  { value: "off", label: "Tidak ada, larangan tetap berlaku" },
   { value: "semifinal", label: "Mulai semifinal" },
   { value: "final", label: "Mulai final" },
 ];

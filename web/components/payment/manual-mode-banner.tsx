@@ -34,7 +34,7 @@ export function ManualModeBanner() {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold sm:text-base">
             {missingBank
-              ? "Rekening belum diisi — pembayaran tidak bisa diterima"
+              ? "Rekening belum diisi, pembayaran tidak bisa diterima"
               : "Pembayaran sedang lewat transfer manual"}
           </p>
           {/* Dua versi teks: paragraf panjang ini bikin kartunya setinggi
@@ -42,13 +42,13 @@ export function ManualModeBanner() {
           <p className="mt-0.5 text-sm text-muted-foreground sm:hidden">
             {missingBank
               ? "Payment gateway bermasalah. Isi rekening penarikan supaya eventmu bisa menerima pembayaran."
-              : "Payment gateway bermasalah. Pembeli transfer ke rekeningmu — cek antrean verifikasi tiap event."}
+              : "Payment gateway bermasalah. Pembeli transfer ke rekeningmu. Cek antrean verifikasi tiap event."}
           </p>
           <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
             Payment gateway sedang bermasalah, jadi pembeli transfer langsung ke rekeningmu dan
             mengunggah bukti untuk kamu verifikasi.{" "}
             {missingBank
-              ? "Isi rekening penarikanmu sekarang — tanpa itu tidak ada tujuan transfer dan eventmu tidak bisa menerima pembayaran apa pun."
+              ? "Isi rekening penarikanmu sekarang. Tanpa itu tidak ada tujuan transfer dan eventmu tidak bisa menerima pembayaran apa pun."
               : "Kami tidak memotong fee dari pembayaran ini. Periksa antrean verifikasi di tiap event."}
           </p>
         </div>

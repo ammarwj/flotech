@@ -130,7 +130,7 @@ export function DisciplineTable({
 
       <p className="text-xs text-muted-foreground">
         Larangan dianggap dijalani di pertandingan resmi berikutnya tim tersebut. Panitia
-        yang memutuskan siapa yang turun — ini catatan, bukan penguncian.
+        yang memutuskan siapa yang turun. Ini catatan, bukan penguncian.
       </p>
     </div>
   );

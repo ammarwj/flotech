@@ -74,7 +74,7 @@ class LineupCheckSeeder extends Seeder
         );
 
         if ($category->matches()->exists()) {
-            $this->command?->info('QA Lineup sudah ada — dilewati. Hapus event "qa-lineup-cup" untuk membuat ulang.');
+            $this->command?->info('QA Lineup sudah ada. Dilewati. Hapus event "qa-lineup-cup" untuk membuat ulang.');
 
             return;
         }

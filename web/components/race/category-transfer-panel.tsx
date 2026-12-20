@@ -331,7 +331,7 @@ export function CategoryTransferPanel({
                 submitted. */}
             {options.data?.options.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Tidak ada kategori lain yang bisa kamu pindahi saat ini — yang lain sudah
+                Tidak ada kategori lain yang bisa kamu pindahi saat ini: yang lain sudah
                 penuh, tidak aktif, atau tidak dijual pada periode pendaftaranmu.
               </p>
             )}

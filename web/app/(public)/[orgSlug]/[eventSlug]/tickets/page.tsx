@@ -335,7 +335,7 @@ export default function BuyTicketsPage() {
                     {dateRangeLabel(sellingDates(selectedCat))}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Tiket terusan — satu harga untuk semua hari itu, dan kamu dapat satu QR per
+                    Tiket terusan: satu harga untuk semua hari itu, dan kamu dapat satu QR per
                     hari.
                   </p>
                 </div>

@@ -7,7 +7,7 @@
   deliberately shorter than the platform's.
 --}}
 @section('issuer')
-    <div class="issuer-name">{{ $org?->name ?? '—' }}</div>
+    <div class="issuer-name">{{ $org?->name ?? '-' }}</div>
     @if ($org?->contact_email)
         <div class="muted">{{ $org->contact_email }}</div>
     @endif

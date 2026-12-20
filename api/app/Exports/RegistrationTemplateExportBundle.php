@@ -68,14 +68,14 @@ class RegistrationTemplateGuideSheet implements FromArray, ShouldAutoSize, WithT
             ['2. Satu baris = satu tim' . ($this->category->rosterSize() ? ' (peserta).' : '.')],
             ['3. Kolom Posisi dan Peran memakai kode dari tabel referensi di bawah, bukan bebas ketik.'],
             ['4. Kolom field custom (kalau ada) ikut format formulir pendaftaran: pilihan ganda harus sama persis dengan salah satu opsi, tanggal format YYYY-MM-DD, kolom Ya/Tidak diisi "Ya" atau dikosongkan.'],
-            ['5. Dokumen (KTP, scan, dll.) tetap tidak bisa lewat import — unggah manual lewat tombol "Ubah Tim" setelah tim masuk.'],
+            ['5. Dokumen (KTP, scan, dll.) tetap tidak bisa lewat import. Unggah manual lewat tombol "Ubah Tim" setelah tim masuk.'],
             [''],
         ];
 
         $positions = Catalog::positions($sport);
         $rows[] = ['Kode Posisi', 'Label'];
         if (empty($positions)) {
-            $rows[] = ['(cabang ini tidak membatasi posisi — boleh dikosongkan)'];
+            $rows[] = ['(cabang ini tidak membatasi posisi, boleh dikosongkan)'];
         } else {
             foreach ($positions as $position) {
                 $rows[] = [$position['key'], $position['label']];
@@ -87,7 +87,7 @@ class RegistrationTemplateGuideSheet implements FromArray, ShouldAutoSize, WithT
         $roles = Catalog::officialRoles($sport);
         $rows[] = ['Kode Peran Ofisial', 'Label'];
         if (empty($roles)) {
-            $rows[] = ['(cabang ini tidak membatasi peran ofisial — boleh dikosongkan)'];
+            $rows[] = ['(cabang ini tidak membatasi peran ofisial, boleh dikosongkan)'];
         } else {
             foreach ($roles as $role) {
                 $rows[] = [$role['key'], $role['label']];

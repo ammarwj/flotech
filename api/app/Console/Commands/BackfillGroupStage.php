@@ -120,7 +120,7 @@ class BackfillGroupStage extends Command
         if ($skipped > 0) {
             // Not a failure: an inter-group fixture is genuinely an extra match,
             // and saying so keeps the number from reading as a partial run.
-            $this->line("{$skipped} laga dilewati — kedua timnya tidak satu grup.");
+            $this->line("{$skipped} laga dilewati, karena kedua timnya tidak satu grup.");
         }
 
         return self::SUCCESS;

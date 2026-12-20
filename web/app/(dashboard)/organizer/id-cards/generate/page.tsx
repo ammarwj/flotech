@@ -304,7 +304,7 @@ function GenerateIdCardsPage() {
     <div>
       <PageHeader
         title="Cetak ID card"
-        description="Cetak sendiri, atau kirim kartunya lewat email — tidak semua penyelenggara mencetak."
+        description="Cetak sendiri, atau kirim kartunya lewat email, karena tidak semua penyelenggara mencetak."
       />
 
       <div className="flex flex-col gap-5">
@@ -321,7 +321,7 @@ function GenerateIdCardsPage() {
             }}
             className="mt-1.5"
           >
-            <option value="">— pilih event —</option>
+            <option value="">Pilih event</option>
             {eventsQuery.data?.map((ev) => (
               <option key={ev.id} value={ev.id}>
                 {ev.name}
@@ -349,7 +349,7 @@ function GenerateIdCardsPage() {
           <EmptyState
             icon={IdCard}
             title="Pilih event dulu"
-            description="Kartu dicetak per event — pemain, ofisial tim, dan petugasnya diambil dari event yang kamu pilih di atas."
+            description="Kartu dicetak per event: pemain, ofisial tim, dan petugasnya diambil dari event yang kamu pilih di atas."
           />
         ) : (
           <>
@@ -400,7 +400,7 @@ function GenerateIdCardsPage() {
                         setBatchId(null);
                       }}
                     >
-                      <option value="">— pilih template —</option>
+                      <option value="">Pilih template</option>
                       {templatesQuery.data?.map((tpl) => (
                         <option key={tpl.id} value={tpl.id}>
                           {tpl.name} · {tpl.width_mm} × {tpl.height_mm} mm
@@ -413,7 +413,7 @@ function GenerateIdCardsPage() {
                 <StepSection
                   step={2}
                   title="Pilih siapa yang dicetak"
-                  hint="Boleh sebagian — mencetak ulang orang yang sama tidak membuat nomor kartu baru."
+                  hint="Boleh sebagian. Mencetak ulang orang yang sama tidak membuat nomor kartu baru."
                   done={picked.length > 0}
                   muted={!templateId}
                   aside={
@@ -637,7 +637,7 @@ function GenerateIdCardsPage() {
                   <div className="min-w-0 text-sm">
                     <p className="font-semibold">Cara memindai QR di kartu</p>
                     <p className="mt-1 text-muted-foreground">
-                      Pakai <strong>kamera ponsel biasa</strong> — tanpa aplikasi, tanpa akun.
+                      Pakai <strong>kamera ponsel biasa</strong>, tanpa aplikasi, tanpa akun.
                       QR-nya membuka halaman verifikasi berisi nama, peran, tim, dan nomor kartu.
                     </p>
                     {/* Not `flex`. A flex container turns each run of text
@@ -648,7 +648,7 @@ function GenerateIdCardsPage() {
                         instead, which is all the row ever wanted. */}
                     <p className="mt-1.5 text-xs text-muted-foreground">
                       <ScanLine className="mr-1.5 inline-block h-3.5 w-3.5 shrink-0 align-[-2px]" />
-                      Ini membuktikan kartunya asli, bukan identitas pemegangnya — cocokkan
+                      Ini membuktikan kartunya asli, bukan identitas pemegangnya. Cocokkan
                       fotonya. Ikon <strong>↗</strong> di bawah membuka halaman yang sama.
                     </p>
                   </div>
@@ -685,7 +685,7 @@ function GenerateIdCardsPage() {
 
                       {issuedTotal > sendable.length && (
                         <p className="mt-1 text-xs text-[var(--warning)]">
-                          {issuedTotal - sendable.length} kartu tanpa alamat email — harus
+                          {issuedTotal - sendable.length} kartu tanpa alamat email, harus
                           diserahkan langsung.
                         </p>
                       )}

@@ -67,7 +67,7 @@ export function ForceEventStatusDialog({
           icon={ShieldAlert}
           tone="danger"
           title="Paksa status event"
-          description={`${event.name} — status saat ini "${EVENT_STATUS_LABELS[event.status as EventStatus] ?? event.status}".`}
+          description={`${event.name}. Status saat ini "${EVENT_STATUS_LABELS[event.status as EventStatus] ?? event.status}".`}
         />
 
         <DialogBody>
@@ -102,8 +102,8 @@ export function ForceEventStatusDialog({
           <p className={dialogConsequences.danger}>
             Ini melewati aturan transisi status biasa (yang menolak
             "Berlangsung" kembali ke "Pendaftaran Dibuka"/"Pendaftaran Ditutup").
-            Efek yang dibaca langsung dari status — jendela pendaftaran publik,
-            pengecualian minimum penarikan dana — ikut berubah seketika begitu
+            Efek yang dibaca langsung dari status (jendela pendaftaran publik,
+            pengecualian minimum penarikan dana) ikut berubah seketika begitu
             disimpan.
           </p>
         </DialogBody>

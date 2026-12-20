@@ -105,7 +105,7 @@ class BackfillEventPlans extends Command
         $remaining = Event::whereNull('plan_id')->count();
 
         if ($remaining > 0) {
-            $this->error("{$done} event diproses tapi {$remaining} masih tanpa paket — tidak ada yang tersimpan.");
+            $this->error("{$done} event diproses tapi {$remaining} masih tanpa paket. Tidak ada yang tersimpan.");
 
             return self::FAILURE;
         }

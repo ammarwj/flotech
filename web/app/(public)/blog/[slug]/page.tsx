@@ -43,7 +43,7 @@ export async function generateMetadata({
   const { post } = await fetchArticle(slug);
 
   return {
-    title: `${post.title} — Blog flo-event`,
+    title: `${post.title} | Blog flo-event`,
     description: post.excerpt,
     openGraph: {
       type: "article",

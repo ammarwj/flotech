@@ -77,7 +77,7 @@ class SportController extends Controller
     {
         if ($this->inUse($sport)) {
             return ApiResponse::error(
-                'Cabang ini sudah dipakai event — nonaktifkan saja agar data lama tetap utuh.',
+                'Cabang ini sudah dipakai event. Nonaktifkan saja agar data lama tetap utuh.',
                 null,
                 422,
             );
@@ -157,7 +157,7 @@ class SportController extends Controller
 
         if ($used !== []) {
             return ApiResponse::error(
-                'Posisi '.implode(', ', $used).' masih dipakai pemain — ganti namanya saja, jangan dihapus.',
+                'Posisi '.implode(', ', $used).' masih dipakai pemain. Ganti namanya saja, jangan dihapus.',
                 ['positions' => ['Masih dipakai pemain.']],
                 422,
             );
@@ -199,7 +199,7 @@ class SportController extends Controller
 
         if ($used !== []) {
             return ApiResponse::error(
-                'Peran '.implode(', ', $used).' masih dipakai ofisial tim — ganti namanya saja, jangan dihapus.',
+                'Peran '.implode(', ', $used).' masih dipakai ofisial tim. Ganti namanya saja, jangan dihapus.',
                 ['official_roles' => ['Masih dipakai ofisial tim.']],
                 422,
             );

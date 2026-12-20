@@ -130,7 +130,7 @@ class BibTemplateRules
                 if (isset($field[$unsupported])) {
                     $validator->errors()->add(
                         "fields.$i.$unsupported",
-                        'Field e-BIB tidak punya pilihan ini. QR selalu digambar penuh dan bersudut tajam — sudut membulat memakan pola pencari yang dibaca pemindai.',
+                        'Field e-BIB tidak punya pilihan ini. QR selalu digambar penuh dan bersudut tajam, karena sudut membulat memakan pola pencari yang dibaca pemindai.',
                     );
                 }
             }

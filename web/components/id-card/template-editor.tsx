@@ -457,10 +457,10 @@ export function TemplateEditor({
         </div>
 
         <p className="mt-2 text-xs text-muted-foreground">
-          Geser field ke posisinya, dan tarik sudutnya untuk mengubah ukuran kotak — termasuk
+          Geser field ke posisinya, dan tarik sudutnya untuk mengubah ukuran kotak, termasuk
           kotak teks. Nama yang terlalu panjang untuk kotaknya dikecilkan otomatis sampai muat,
           jadi &ldquo;Adib&rdquo; dan &ldquo;Ahmad Fauzi Rahmatullah&rdquo; sama-sama tetap di
-          dalam platnya. Teks contoh hanya pratinjau — saat dicetak, isinya diambil dari data
+          dalam platnya. Teks contoh hanya pratinjau. Saat dicetak, isinya diambil dari data
           event.
         </p>
 
@@ -488,7 +488,7 @@ export function TemplateEditor({
             className="mt-1.5"
           >
             <option value="">
-              {unusedCount ? "— pilih field —" : "Semua field sudah dipakai"}
+              {unusedCount ? "Pilih field" : "Semua field sudah dipakai"}
             </option>
             {/* Grouped, because the two halves answer different questions: the
                 fixed catalogue is what every card can print, while the rest is
@@ -599,7 +599,7 @@ export function TemplateEditor({
                 {active.key === "qr" ? (
                   <>
                     <p className="text-xs text-muted-foreground">
-                      QR selalu digambar penuh dan bersudut tajam — sudut membulat memakan pola
+                      QR selalu digambar penuh dan bersudut tajam, karena sudut membulat memakan pola
                       pencari yang dibaca pemindai. Kotaknya dibuat bujur sangkar dari sisi
                       terpendek, jadi lebar dan tinggi yang berbeda hanya menyisakan ruang
                       kosong.
@@ -617,7 +617,7 @@ export function TemplateEditor({
                     >
                       Ukuran cetak QR: {qrSideMm.toFixed(1)} mm.
                       {qrSideMm < QR_MIN_MM
-                        ? ` Di bawah ~${QR_MIN_MM} mm, kamera ponsel sering gagal memindainya dari jarak lengan — uji cetak dulu sebelum memakai ukuran ini.`
+                        ? ` Di bawah ~${QR_MIN_MM} mm, kamera ponsel sering gagal memindainya dari jarak lengan. Uji cetak dulu sebelum memakai ukuran ini.`
                         : " Cukup untuk dipindai dari jarak lengan."}
                     </p>
                   </>
@@ -637,7 +637,7 @@ export function TemplateEditor({
                         <option value="contain">Muat seluruhnya</option>
                       </Select>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Pasfoto 3:4 di kotak yang lebih lebar akan terpotong di ubun-ubun — pilih
+                        Pasfoto 3:4 di kotak yang lebih lebar akan terpotong di ubun-ubun. Pilih
                         &ldquo;muat seluruhnya&rdquo; kalau itu masalah.
                       </p>
                     </div>
@@ -673,7 +673,7 @@ export function TemplateEditor({
                     className="mt-1"
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Milimeter, bukan pt — ukurannya ikut benar saat ukuran kartu diganti.
+                    Milimeter, bukan pt. Ukurannya ikut benar saat ukuran kartu diganti.
                   </p>
                 </div>
 
@@ -712,7 +712,7 @@ export function TemplateEditor({
                   {textBoxMm > 0 ? (
                     <>
                       Teks yang tidak muat dikecilkan otomatis sampai masuk kotak setinggi{" "}
-                      {textBoxMm.toFixed(1)} mm — nama panjang turun ukurannya, nama pendek tetap{" "}
+                      {textBoxMm.toFixed(1)} mm. Nama panjang turun ukurannya, nama pendek tetap{" "}
                       {(active.size ?? 0).toFixed(1)} mm.
                       {fittedMm < (active.size ?? 0) - 0.05 && (
                         <>
@@ -765,7 +765,7 @@ export function TemplateEditor({
                 </div>
 
                 <p className="-mt-1 text-xs text-muted-foreground">
-                  Titik X dan Y adalah tempat teks ditambatkan, dan kotaknya tumbuh dari sana —
+                  Titik X dan Y adalah tempat teks ditambatkan, dan kotaknya tumbuh dari sana,
                   jadi perataan juga menentukan ke arah mana sudut tarik bergerak. Pilih
                   &ldquo;Tengah&rdquo; untuk kotak nama: dengan &ldquo;Atas&rdquo;, nama satu kata
                   duduk tinggi di platnya sementara nama dua baris turun ke bawah.

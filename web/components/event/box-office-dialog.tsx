@@ -327,7 +327,7 @@ function SaleForm({
               {dateRangeLabel(sellingDates(category))}
             </p>
             <p className="text-xs text-muted-foreground">
-              Tiket terusan — satu harga untuk semua hari itu, satu QR per hari.
+              Tiket terusan: satu harga untuk semua hari itu, satu QR per hari.
             </p>
           </div>
         )}
@@ -540,7 +540,7 @@ function ResultPane({
                 and admit them here, or close and get on with the queue. */}
             <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Menunggu pembayaran — tombol check-in muncul sendiri begitu lunas.
+              Menunggu pembayaran. Tombol check-in muncul sendiri begitu lunas.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button
@@ -563,8 +563,8 @@ function ResultPane({
 
         {!paid && !result.redirect_url && (
           <p className="rounded-md border border-border bg-[var(--bg-soft)] px-3 py-2 text-xs text-muted-foreground">
-            Pembayaran tidak bisa dibuka. Tagihannya ada di daftar Pembeli —
-            buka dari sana atau batalkan lalu jual ulang dengan tunai.
+            Pembayaran tidak bisa dibuka. Tagihannya ada di daftar Pembeli.
+            Buka dari sana atau batalkan lalu jual ulang dengan tunai.
           </p>
         )}
 
@@ -591,7 +591,7 @@ function ResultPane({
                 </Button>
                 <p className="text-xs text-muted-foreground">
                   {dated
-                    ? "Hanya tiket yang berlaku hari ini yang dipakai — hari lainnya tetap bisa dipakai nanti."
+                    ? "Hanya tiket yang berlaku hari ini yang dipakai. Hari lainnya tetap bisa dipakai nanti."
                     : "Semua tiket pesanan ini langsung ditandai terpakai."}
                 </p>
               </>

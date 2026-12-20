@@ -31,9 +31,9 @@ export function Cta() {
             Bergabung dengan 1.200+ penyelenggara yang sudah meninggalkan
             spreadsheet.{" "}
             {cheapest !== null && (
-              <>Mulai dari {rupiah(cheapest)} per event — </>
+              <>Mulai dari {rupiah(cheapest)} per event. </>
             )}
-            setup turnamen pertamamu dalam 10 menit.
+            Setup turnamen pertamamu dalam 10 menit.
           </p>
           <div className="hero-cta">
             <Link href={cta.href} className="btn btn-primary btn-lg">

@@ -92,7 +92,7 @@ class BillingDocumentService
             'money' => fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.'),
             'date' => fn ($d) => $d
                 ? Carbon::parse($d)->timezone(config('wallet.timezone'))->locale('id')->translatedFormat('d F Y')
-                : '—',
+                : '-',
         ])->setPaper('a4');
 
         return $pdf;

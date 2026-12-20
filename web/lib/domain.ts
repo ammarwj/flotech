@@ -56,7 +56,7 @@ export const DOMAIN_KIND_META: Record<
 };
 
 export function domainKindLabel(kind: DomainAddonKind | null | undefined): string {
-  return kind ? DOMAIN_KIND_META[kind].label : "—";
+  return kind ? DOMAIN_KIND_META[kind].label : "-";
 }
 
 /**

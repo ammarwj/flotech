@@ -93,7 +93,7 @@ class PanraCupSeeder extends Seeder
             ['Kategori', 'Peserta'],
             [[$category->name, $category->teams()->count()]],
         );
-        $this->command?->info('Jadwal sengaja belum dibuat — jalankan "Buat Jadwal" dari dashboard untuk melihat bentuk bagannya.');
+        $this->command?->info('Jadwal sengaja belum dibuat. Jalankan "Buat Jadwal" dari dashboard untuk melihat bentuk bagannya.');
     }
 
     private function makeOrg(User $owner): Organization

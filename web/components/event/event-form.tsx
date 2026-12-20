@@ -361,7 +361,7 @@ function CategoryEditor({
           </Select>
           <FieldHint>
             {locked
-              ? "Tidak bisa diubah — sudah ada peserta terdaftar."
+              ? "Tidak bisa diubah, karena sudah ada peserta terdaftar."
               : "Tunggal = 1 pemain, Ganda = 2 pemain, Tim = beregu."}
           </FieldHint>
         </div>
@@ -1122,7 +1122,7 @@ export function EventForm({
                   </FieldHint>
                 ) : noBank && v.payment_method === "manual" ? (
                   <FieldHint>
-                    Transfer manual butuh rekening tujuan — isi rekening
+                    Transfer manual butuh rekening tujuan. Isi rekening
                     penarikan di{" "}
                     <Link
                       href="/organizer/wallet"
@@ -1162,7 +1162,7 @@ export function EventForm({
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
                     Kategori (mis. Mahasiswa, Umum, 5K) dan periode harganya
-                    diatur setelah event ini disimpan — harga ikut periode
+                    diatur setelah event ini disimpan. Harga ikut periode
                     pendaftaran, jadi keduanya diisi bersama.
                   </p>
                 </CardContent>
@@ -1173,7 +1173,7 @@ export function EventForm({
               <SectionHeader
                 icon={Ticket}
                 title="Tiket Penonton"
-                description="Acara umum tidak punya pertandingan maupun pendaftaran peserta — yang dijual tiketnya."
+                description="Acara umum tidak punya pertandingan maupun pendaftaran peserta. Yang dijual tiketnya."
               />
               <CardContent>
                 <p className="text-sm text-muted-foreground">
@@ -1293,7 +1293,7 @@ export function EventForm({
                       <InfoHint label="Penjelasan akumulasi kartu kuning">
                         Berapa {yellowWord} yang{" "}
                         <b>menumpuk sepanjang turnamen</b> sebelum pemain kena
-                        larangan. Terkumpul di laga mana saja — 1 di laga 2, 1
+                        larangan. Terkumpul di laga mana saja: 1 di laga 2, 1
                         di laga 5, 1 di laga 9 sudah cukup. Begitu larangan
                         terbit, hitungannya kembali ke nol.
                       </InfoHint>
@@ -1363,7 +1363,7 @@ export function EventForm({
                         {redWord}. Berlaku langsung, tanpa menunggu kartu lain.
                         Kalau di satu laga tercatat {redWord} <b>dan</b>{" "}
                         {yellowWord} sekaligus, sistem membacanya sebagai satu
-                        kejadian — larangannya tidak dobel.
+                        kejadian. Larangannya tidak dobel.
                       </InfoHint>
                     </div>
                     <Input
@@ -1395,7 +1395,7 @@ export function EventForm({
                       </Label>
                       <InfoHint label="Penjelasan dikeluarkan karena kartu kuning">
                         Berapa {yellowWord} <b>di dalam satu pertandingan</b>{" "}
-                        yang dihitung sebagai pengusiran — bukan penumpukan
+                        yang dihitung sebagai pengusiran, bukan penumpukan
                         lintas laga seperti kolom paling kiri. {yellowWord} yang
                         berujung pengusiran <b>tidak ikut dihitung lagi</b> ke
                         akumulasi, supaya satu kejadian tidak dihukum dua kali.
@@ -1428,7 +1428,7 @@ export function EventForm({
                       <InfoHint label="Penjelasan lama larangan dikeluarkan">
                         Berapa pertandingan pemain absen setelah dikeluarkan
                         karena {yellowWord} di laga yang sama. Terpisah dari
-                        larangan akumulasi — keduanya bisa berjalan berurutan
+                        larangan akumulasi. Keduanya bisa berjalan berurutan
                         kalau memang dua kejadian berbeda.
                       </InfoHint>
                     </div>
@@ -1454,7 +1454,7 @@ export function EventForm({
                 {/* The per-field markers above carry the rules now; what is left here
                 is the one thing that belongs to the whole block. */}
                 <FieldHint>
-                  Kosongkan untuk mengikuti aturan bawaan cabang — angka pada
+                  Kosongkan untuk mengikuti aturan bawaan cabang. Angka pada
                   placeholder itulah yang sedang berlaku. Larangan dianggap
                   dijalani di pertandingan resmi tim berikutnya, dan sistem
                   hanya memperingatkan: keputusan menurunkan pemain tetap di
@@ -1476,7 +1476,7 @@ export function EventForm({
                       Hapus akumulasi kartu kuning saat masuk babak gugur
                     </span>
                     <FieldHint>
-                      Hanya berlaku untuk kategori Grup + Knockout — cuma format
+                      Hanya berlaku untuk kategori Grup + Knockout, karena cuma format
                       itu yang menandai laganya sebagai babak gugur. Larangan
                       yang sudah terbit tetap harus dijalani.
                     </FieldHint>
@@ -1490,7 +1490,7 @@ export function EventForm({
                     </Label>
                     <InfoHint label="Penjelasan penghapusan larangan di babak penentuan">
                       Dari babak yang dipilih, <b>larangan yang belum dijalani
-                      dibatalkan</b> dan akumulasi {yellowWord} dinolkan — jadi
+                      dibatalkan</b> dan akumulasi {yellowWord} dinolkan, jadi
                       tidak ada pemain yang absen di laga penentuan. Beda dari
                       switch di atas, yang hanya menghapus akumulasi dan
                       membiarkan larangannya tetap berlaku. Kartu tetap tercatat
@@ -1527,7 +1527,7 @@ export function EventForm({
                     ))}
                   </Select>
                   <FieldHint>
-                    Perebutan juara 3 ikut babak final — keduanya dimainkan di
+                    Perebutan juara 3 ikut babak final, karena keduanya dimainkan di
                     hari yang sama.
                   </FieldHint>
                 </div>
@@ -1578,7 +1578,7 @@ export function EventForm({
                         Durasi satu babak (menit)
                       </Label>
                       <InfoHint label="Penjelasan durasi satu babak">
-                        Waktu bermain, bukan jarak antar jadwal — yang terakhir
+                        Waktu bermain, bukan jarak antar jadwal. Yang terakhir
                         itu punya generator jadwal dan memang memuat jeda turun
                         minum. Dipakai papan skor untuk melanjutkan hitungan:
                         babak 2 dari 45 menit dimulai dari <b>45:00</b>, bukan
@@ -1612,7 +1612,7 @@ export function EventForm({
                         label="Penjelasan sebutan babak"
                         align="end"
                       >
-                        Kata yang mendahului nomornya di papan skor — &ldquo;
+                        Kata yang mendahului nomornya di papan skor: &ldquo;
                         <b>Babak</b> 2&rdquo;, &ldquo;<b>Kuarter</b> 4&rdquo;.
                       </InfoHint>
                     </div>
@@ -1628,7 +1628,7 @@ export function EventForm({
                   </div>
                 </div>
                 <FieldHint>
-                  Kosongkan untuk mengikuti aturan bawaan cabang — angka pada
+                  Kosongkan untuk mengikuti aturan bawaan cabang. Angka pada
                   placeholder itulah yang sedang berlaku. Jamnya selalu naik dari
                   0 dan dijalankan panitia dari kartu jadwal atau halaman petugas
                   pertandingan; penonton hanya melihatnya di papan skor.
@@ -1654,7 +1654,7 @@ export function EventForm({
                         Pemain inti
                       </Label>
                       <InfoHint label="Penjelasan pemain inti">
-                        Jumlah yang turun sejak menit pertama — sepak bola{" "}
+                        Jumlah yang turun sejak menit pertama: sepak bola{" "}
                         <b>11</b>, futsal <b>5</b>. Manajer boleh menyimpan draf
                         yang belum lengkap, tapi susunan yang dikirim ke wasit
                         harus berisi tepat sejumlah ini.
@@ -1679,7 +1679,7 @@ export function EventForm({
                         Maksimal cadangan
                       </Label>
                       <InfoHint label="Penjelasan maksimal cadangan" align="end">
-                        Batas atas saja — manajer boleh membawa lebih sedikit.
+                        Batas atas saja. Manajer boleh membawa lebih sedikit.
                         Isi <b>0</b> kalau turnamen ini tidak memakai bangku
                         cadangan.
                       </InfoHint>
@@ -1729,7 +1729,7 @@ export function EventForm({
                   </div>
                 </div>
                 <FieldHint>
-                  Kosongkan untuk mengikuti aturan bawaan cabang — angka pada
+                  Kosongkan untuk mengikuti aturan bawaan cabang. Angka pada
                   placeholder itulah yang sedang berlaku. Turnamen 7-a-side
                   mengubahnya di sini sekali, dan seluruh kategori event ini ikut.
                 </FieldHint>
@@ -1815,7 +1815,7 @@ export function EventForm({
               </div>
               <FieldHint>
                 Nominal jaminan 0 berarti fitur ini nonaktif untuk event ini. Saldo tiap tim
-                dipantau di halaman Jaminan dan tidak pernah diketik manual — selalu dihitung
+                dipantau di halaman Jaminan dan tidak pernah diketik manual. Selalu dihitung
                 ulang dari kartu kuning/merah yang tercatat di pertandingan resmi.
               </FieldHint>
             </CardContent>
@@ -1873,7 +1873,7 @@ export function EventForm({
                     Wajib isi minimal 1 pelatih/ofisial saat daftar
                   </span>
                   <FieldHint>
-                    Sama seperti di atas, untuk bench pelatih &amp; ofisial — berlaku juga untuk
+                    Sama seperti di atas, untuk bench pelatih &amp; ofisial. Berlaku juga untuk
                     kategori tunggal/ganda kalau dinyalakan.
                   </FieldHint>
                 </span>

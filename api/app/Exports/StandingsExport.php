@@ -53,8 +53,8 @@ class StandingsExport extends EventExport
     {
         return array_map(fn (array $r) => [
             $r['rank'] ?? '',
-            $r['group_name'] ?? '—',
-            $r['team']['name'] ?? '—',
+            $r['group_name'] ?? '-',
+            $r['team']['name'] ?? '-',
             $r['played'] ?? 0,
             $r['won'] ?? 0,
             $r['drawn'] ?? 0,

@@ -128,7 +128,7 @@ export function MatchScheduleEditor({
         rows={2}
         maxLength={500}
         className="min-h-0 text-sm"
-        placeholder="Catatan untuk publik (opsional) — mis. laga dipindah ke lapangan 2"
+        placeholder="Catatan untuk publik (opsional), mis. laga dipindah ke lapangan 2"
         aria-label="Catatan pertandingan (tampil di halaman publik)"
       />
       {/* Per fixture, beside the court it is played on: a tournament runs four
@@ -152,7 +152,7 @@ export function MatchScheduleEditor({
             maxLength={2048}
             aria-invalid={!!streamError}
             className="h-9"
-            placeholder="Link siaran langsung (opsional) — https://youtube.com/live/…"
+            placeholder="Link siaran langsung (opsional): https://youtube.com/live/…"
             aria-label="Link siaran langsung (tampil di halaman publik)"
           />
           {/* Only once there is something to open, and only when it is already

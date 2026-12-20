@@ -233,7 +233,7 @@ export default function AdminConfigOptionsPage() {
                   onChange={(e) => setForm({ ...form, meta: e.target.value })}
                   required
                 >
-                  <option value="">— pilih —</option>
+                  <option value="">Pilih</option>
                   {engineChoices.map((choice) => (
                     <option key={choice} value={choice}>
                       {choice}
@@ -280,7 +280,7 @@ export default function AdminConfigOptionsPage() {
               className="font-mono text-xs"
             />
             <p className="text-xs text-muted-foreground">
-              Diterapkan ke event baru dengan format ini — begitulah sebuah preset dibuat.
+              Diterapkan ke event baru dengan format ini. Begitulah sebuah preset dibuat.
             </p>
           </div>
         )}

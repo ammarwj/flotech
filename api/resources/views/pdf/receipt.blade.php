@@ -30,11 +30,11 @@
     </tr>
     <tr>
         <td class="key muted">Metode bayar</td>
-        <td>{{ $methods[$order->payment_type] ?? ($order->payment_type ?: '—') }}</td>
+        <td>{{ $methods[$order->payment_type] ?? ($order->payment_type ?: '-') }}</td>
     </tr>
     <tr>
         <td class="key muted">No. invoice</td>
-        <td>{{ $order->invoice_number ?? '—' }}</td>
+        <td>{{ $order->invoice_number ?? '-' }}</td>
     </tr>
 @endsection
 

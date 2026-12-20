@@ -28,7 +28,7 @@ class TicketPurchasedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Tiket kamu sudah aktif — '.$this->order->event->name,
+            subject: 'Tiket kamu sudah aktif: '.$this->order->event->name,
         );
     }
 

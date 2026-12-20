@@ -36,5 +36,5 @@ Selesaikan pembayaran sebelum **{{ $dueAt->timezone(config('wallet.timezone'))->
 Bayar Sekarang
 @endcomponent
 
-Sudah membayar? Abaikan email ini — kwitansinya menyusul otomatis.
+Sudah membayar? Abaikan email ini. Kwitansinya menyusul otomatis.
 @endcomponent

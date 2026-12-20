@@ -58,7 +58,7 @@ export function CourtSelect({
       className={className}
       aria-label={ariaLabel}
     >
-      <option value="">— pilih lapangan —</option>
+      <option value="">Pilih lapangan</option>
       {courts.map((c) => (
         <option key={c} value={c}>
           {c}

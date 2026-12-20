@@ -180,7 +180,7 @@ class UploadController extends Controller
                 'upload_url' => null,
                 'file_url' => 'mock://'.$key,
                 'mock' => true,
-            ], 'R2 belum dikonfigurasi — mock upload.');
+            ], 'R2 belum dikonfigurasi, mock upload.');
         }
 
         return ApiResponse::success([

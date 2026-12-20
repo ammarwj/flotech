@@ -101,7 +101,7 @@ function OfficiatingMatchView() {
 
       <p className="mb-6 rounded-md border border-border bg-[var(--bg-soft)] px-4 py-3 text-sm text-muted-foreground">
         Setiap tim di-acc sendiri-sendiri. Susunan yang sudah disetujui tidak
-        bisa diubah lagi — baik olehmu maupun oleh manajer tim.
+        bisa diubah lagi, baik olehmu maupun oleh manajer tim.
       </p>
 
       {/* grid-cols-1 is load-bearing on phones, same as the schedule: an

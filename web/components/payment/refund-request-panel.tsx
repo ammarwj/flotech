@@ -159,7 +159,7 @@ export function RefundRequestPanel({
           tone="success"
           icon={CheckCircle2}
           title="Pendaftaran ini direfund penyelenggara"
-          body={`Alasannya: "${entry.refund_reason ?? "—"}". ${transferNote}`}
+          body={`Alasannya: "${entry.refund_reason ?? "-"}". ${transferNote}`}
           at={entry.refund_decided_at}
         />
       )}
@@ -170,7 +170,7 @@ export function RefundRequestPanel({
           tone="warning"
           icon={Clock}
           title="Pengajuan refund menunggu keputusan"
-          body={`Alasan yang kamu kirim: "${entry.refund_reason ?? "—"}"`}
+          body={`Alasan yang kamu kirim: "${entry.refund_reason ?? "-"}"`}
           at={entry.refund_requested_at}
         />
       )}
@@ -217,7 +217,7 @@ export function RefundRequestPanel({
           <DialogHeader
             icon={Undo2}
             title="Ajukan refund"
-            description="Penyelenggara yang memutuskan. Tuliskan alasannya — itu yang mereka baca."
+            description="Penyelenggara yang memutuskan. Tuliskan alasannya. Itu yang mereka baca."
           />
           <DialogBody>
             <div>

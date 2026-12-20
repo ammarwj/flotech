@@ -35,7 +35,7 @@ const TABS: { value: WithdrawalStatus; label: string }[] = [
 ];
 
 const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
 export default function AdminWithdrawalsPage() {
   const prompt = usePrompt();
@@ -150,7 +150,7 @@ export default function AdminWithdrawalsPage() {
                   <span className="text-xs text-muted-foreground">{w.reference}</span>
                 </div>
 
-                <p className="mt-1 text-sm font-medium">{w.organization_name ?? "—"}</p>
+                <p className="mt-1 text-sm font-medium">{w.organization_name ?? "-"}</p>
 
                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                   <span>

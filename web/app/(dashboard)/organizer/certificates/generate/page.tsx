@@ -225,7 +225,7 @@ export default function GenerateCertificatesPage() {
               }}
               className="mt-1.5"
             >
-              <option value="">— pilih event —</option>
+              <option value="">Pilih event</option>
               {events?.map((ev) => (
                 <option key={ev.id} value={ev.id}>
                   {ev.name}
@@ -242,7 +242,7 @@ export default function GenerateCertificatesPage() {
               onChange={(e) => setTemplateId(e.target.value)}
               className="mt-1.5"
             >
-              <option value="">— pilih template —</option>
+              <option value="">Pilih template</option>
               {templatesQuery.data?.map((tpl) => (
                 <option key={tpl.id} value={tpl.id}>
                   {tpl.name}

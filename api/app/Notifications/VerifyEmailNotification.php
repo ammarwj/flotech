@@ -33,7 +33,7 @@ class VerifyEmailNotification extends Notification implements ShouldQueue
         );
 
         return (new MailMessage)
-            ->subject('Verifikasi alamat email — '.config('brand.name'))
+            ->subject('Verifikasi alamat email | '.config('brand.name'))
             ->markdown('mail.verify-email', [
                 'name' => $notifiable->full_name,
                 'url' => $signedUrl,

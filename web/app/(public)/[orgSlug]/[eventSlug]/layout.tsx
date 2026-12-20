@@ -62,7 +62,7 @@ export async function generateMetadata({
   // Event white-label tidak pernah menyebut flo-event di mana pun di
   // halamannya (tautan "Didukung flo-event", footer platform) — judul tab dan
   // pratinjau link ikut aturan yang sama, bukan pengecualian kedua.
-  const title = ev.white_label ? ev.name : `${ev.name} — flo-event`;
+  const title = ev.white_label ? ev.name : `${ev.name} | flo-event`;
   const description =
     plainTextExcerpt(ev.description) ??
     (ev.organization.name

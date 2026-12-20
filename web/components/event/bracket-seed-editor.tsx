@@ -188,7 +188,7 @@ export function BracketSeedEditor({
                       onChange={(v) => setSide(order, "home_team_id", v)}
                       pool={pool}
                       disabledIds={blocked(pair.away_team_id)}
-                      emptyLabel="—"
+                      emptyLabel="-"
                       placeholder={`Cari ${entityLabel.toLowerCase()}…`}
                       ariaLabel={`${entityLabel} pertama pertandingan ${order + 1}`}
                       className="min-w-[9rem] flex-1"
@@ -256,7 +256,7 @@ export function BracketSeedEditor({
           )}
 
           <p className="text-xs text-muted-foreground">
-            Slot yang dikosongkan tetap kosong — isi belakangan lewat editor slot di bracket.
+            Slot yang dikosongkan tetap kosong. Isi belakangan lewat editor slot di bracket.
             Jadwal &amp; lapangan yang dibiarkan kosong ditata otomatis (jam {tzLabel(tz)}).
           </p>
         </div>

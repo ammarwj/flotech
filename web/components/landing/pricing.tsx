@@ -62,7 +62,7 @@ export function Pricing() {
           </h2>
           <p className="section-sub">
             Pilih paket saat kamu menggelar event, dan itu berlaku sampai
-            eventnya selesai — mau seminggu atau lintas bulan. Semua paket
+            eventnya selesai, mau seminggu atau lintas bulan. Semua paket
             termasuk landing page event, registrasi tim, jadwal, klasemen, dan
             bracket. Tanpa biaya tersembunyi.
           </p>

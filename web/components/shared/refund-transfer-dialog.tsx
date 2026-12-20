@@ -157,7 +157,7 @@ export function RefundTransferDialog({
 
           {!toPlatform && (
             <p className="rounded-lg border border-border bg-[var(--bg-alt)] p-3 text-sm text-muted-foreground">
-              Rekening peserta tidak kami simpan — pakai data yang pesertanya berikan ke Anda.
+              Rekening peserta tidak kami simpan. Pakai data yang pesertanya berikan ke Anda.
               Setelah ditandai, pesertanya bisa melihat statusnya di halaman pendaftarannya.
             </p>
           )}

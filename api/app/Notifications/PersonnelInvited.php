@@ -69,7 +69,7 @@ class PersonnelInvited extends Notification implements ShouldQueue
                 'Penugasan petugas '.$this->event->name,
                 'Kamu ditugaskan di event baru',
                 'Penyelenggara '.$this->event->name.' menugaskan kamu sebagai '.$role.'. '
-                    .'Masuk dengan akun yang sudah kamu punya — password kamu tidak berubah.',
+                    .'Masuk dengan akun yang sudah kamu punya. Password kamu tidak berubah.',
             ];
 
         return (new MailMessage)

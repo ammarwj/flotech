@@ -15,7 +15,7 @@
     </tr>
     <tr>
         <td class="key muted">No. invoice</td>
-        <td>{{ $order->invoice_number ?? '—' }}</td>
+        <td>{{ $order->invoice_number ?? '-' }}</td>
     </tr>
 @endsection
 
@@ -27,7 +27,7 @@
                 <div class="muted">{{ $itemNote }}</div>
             @endif
         </td>
-        <td class="muted">{{ $order->event?->name ?? '—' }}</td>
+        <td class="muted">{{ $order->event?->name ?? '-' }}</td>
         <td class="right">{{ $money($itemAmount) }}</td>
     </tr>
 @endsection

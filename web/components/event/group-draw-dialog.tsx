@@ -118,7 +118,7 @@ function DrawDialog({ teams, config, hasMatches, pending, onClose, onSubmit }: D
                         className="h-9 w-28"
                         aria-label={`Grup ${t.name}`}
                       >
-                        <option value="">—</option>
+                        <option value="">-</option>
                         {groups.map((g) => (
                           <option key={g} value={g}>
                             Grup {g}
@@ -155,8 +155,8 @@ function DrawDialog({ teams, config, hasMatches, pending, onClose, onSubmit }: D
               {method === "manual" && (
                 <p className="text-xs text-muted-foreground">
                   Tim tanpa grup akan ditaruh otomatis di grup yang paling sedikit isinya. Nomor
-                  urut menentukan posisi di klasemen selama belum ada laga yang dimainkan —
-                  kosongkan kalau tidak perlu.
+                  urut menentukan posisi di klasemen selama belum ada laga yang dimainkan.
+                  Kosongkan kalau tidak perlu.
                 </p>
               )}
             </div>
@@ -164,7 +164,7 @@ function DrawDialog({ teams, config, hasMatches, pending, onClose, onSubmit }: D
 
           {hasMatches && (
             <p className="rounded-md border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_8%,transparent)] px-3 py-2 text-xs text-[var(--warning)]">
-              Undian ulang mengubah isi grup — buat ulang jadwal setelahnya agar cocok.
+              Undian ulang mengubah isi grup. Buat ulang jadwal setelahnya agar cocok.
             </p>
           )}
         </div>

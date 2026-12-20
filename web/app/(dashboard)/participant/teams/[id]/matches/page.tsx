@@ -59,7 +59,7 @@ export default function TeamMatchesPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title="Jadwal & Susunan Pemain"
-        description={`${data.team.name}${data.team.event_name ? ` — ${data.team.event_name}` : ""}`}
+        description={`${data.team.name}${data.team.event_name ? `: ${data.team.event_name}` : ""}`}
         backHref={`/participant/teams/${params.id}`}
         backLabel="Kembali ke tim"
       />

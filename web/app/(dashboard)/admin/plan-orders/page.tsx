@@ -172,7 +172,7 @@ export default function AdminEventPlanOrdersPage() {
     <div>
       <PageHeader
         title="Pembelian Paket"
-        description="Pembayaran paket oleh organizer — lewat payment gateway maupun transfer manual."
+        description="Pembayaran paket oleh organizer, lewat payment gateway maupun transfer manual."
       />
 
       {/* Four lists that share a page but not a job: work waiting on a
@@ -241,7 +241,7 @@ export default function AdminEventPlanOrdersPage() {
                       <p className="text-sm text-muted-foreground">
                         {sub.plan?.name ?? "Paket dihapus"} &middot;{" "}
                         {planOrderUsageLabel(sub)} &middot;{" "}
-                        {sub.invoice_number ?? "—"}
+                        {sub.invoice_number ?? "-"}
                       </p>
                       <p className="mt-1 text-sm font-bold">
                         {rupiah(sub.amount)}
@@ -276,7 +276,7 @@ export default function AdminEventPlanOrdersPage() {
           <>
             <p className="mb-3 text-sm text-muted-foreground">
               Bukti transfer yang sudah di-acc. Yang ditolak tidak muncul di
-              sini — organizer masih bisa mengunggah ulang, jadi perkaranya
+              sini. Organizer masih bisa mengunggah ulang, jadi perkaranya
               belum selesai.
             </p>
 
@@ -301,7 +301,7 @@ export default function AdminEventPlanOrdersPage() {
                     <p className="text-sm text-muted-foreground">
                       {order.plan?.name ?? "Paket dihapus"} &middot;{" "}
                       {rupiah(order.amount)} &middot;{" "}
-                      {order.receipt_number ?? order.invoice_number ?? "—"}
+                      {order.receipt_number ?? order.invoice_number ?? "-"}
                     </p>
                     {/* Which event spent the credit — or that nobody has yet.
                         The same pair the idle list is built from, per row. */}
@@ -318,7 +318,7 @@ export default function AdminEventPlanOrdersPage() {
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {order.verified_at
                           ? fmtDateTime(order.verified_at)
-                          : "—"}
+                          : "-"}
                         {order.verified_by ? ` · ${order.verified_by}` : ""}
                       </p>
                     </div>
@@ -449,12 +449,12 @@ export default function AdminEventPlanOrdersPage() {
                       </div>
                       <p className="text-sm text-muted-foreground">
                         {order.plan?.name ?? "Paket dihapus"} &middot;{" "}
-                        {order.receipt_number ?? order.invoice_number ?? "—"}{" "}
+                        {order.receipt_number ?? order.invoice_number ?? "-"}{" "}
                         &middot; {order.event?.name ?? "Kredit belum dipakai"}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         Dibayar{" "}
-                        {order.paid_at ? fmtDateTime(order.paid_at) : "—"}
+                        {order.paid_at ? fmtDateTime(order.paid_at) : "-"}
                       </p>
                     </div>
                     <div className="text-right text-sm">
@@ -538,14 +538,14 @@ export default function AdminEventPlanOrdersPage() {
                     <p className="text-sm text-muted-foreground">
                       {credit.plan?.name ?? "Paket dihapus"} &middot;{" "}
                       {rupiah(credit.amount)} &middot;{" "}
-                      {credit.invoice_number ?? "—"}
+                      {credit.invoice_number ?? "-"}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-4">
                     <div className="text-right text-sm">
                       <p className="text-muted-foreground">
                         Dibayar{" "}
-                        {credit.paid_at ? fmtDateTime(credit.paid_at) : "—"}
+                        {credit.paid_at ? fmtDateTime(credit.paid_at) : "-"}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {credit.idle_reminded_at
@@ -603,7 +603,7 @@ export default function AdminEventPlanOrdersPage() {
                 reviewing.order
               )}`,
             },
-            { label: "Invoice", value: reviewing.order.invoice_number ?? "—" },
+            { label: "Invoice", value: reviewing.order.invoice_number ?? "-" },
             {
               label: "Jumlah",
               value: (
@@ -620,7 +620,7 @@ export default function AdminEventPlanOrdersPage() {
                     value: `${
                       reviewing.order.verified_at
                         ? fmtDateTime(reviewing.order.verified_at)
-                        : "—"
+                        : "-"
                     }${reviewing.order.verified_by ? ` · ${reviewing.order.verified_by}` : ""}`,
                   },
                 ]
@@ -629,7 +629,7 @@ export default function AdminEventPlanOrdersPage() {
           consequence={
             reviewing.settled
               ? undefined
-              : "Menerima berarti mengaktifkan paket ini seketika. Cocokkan dulu jumlah dan waktu transfer dengan mutasi rekening flo-event — tidak ada uang yang masuk otomatis."
+              : "Menerima berarti mengaktifkan paket ini seketika. Cocokkan dulu jumlah dan waktu transfer dengan mutasi rekening flo-event. Tidak ada uang yang masuk otomatis."
           }
           rejectPlaceholder="Alasan penolakan (dilihat organizer)"
           busy={busy}

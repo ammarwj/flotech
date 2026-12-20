@@ -105,13 +105,13 @@ class MatchResultService
             $away = $shootout['away_penalty'] ?? null;
 
             if ($home === null || $away === null) {
-                throw new MatchResultException('Skor imbang — isi hasil adu penalti untuk menentukan pemenang.', [
+                throw new MatchResultException('Skor imbang. Isi hasil adu penalti untuk menentukan pemenang.', [
                     'home_penalty' => ['Skor adu penalti wajib diisi.'],
                 ]);
             }
 
             if ($home === $away) {
-                throw new MatchResultException('Adu penalti tidak boleh berakhir imbang — tentukan pemenangnya.', [
+                throw new MatchResultException('Adu penalti tidak boleh berakhir imbang. Tentukan pemenangnya.', [
                     'home_penalty' => ['Harus ada pemenang.'],
                 ]);
             }

@@ -151,7 +151,7 @@ function BanList({
                       ` (${officialRoleLabel(sport?.slug, ban.role) || "Ofisial"})`}
                   </span>
                   <span className="text-muted-foreground">
-                    {" — "}
+                    {": "}
                     {banReasonLabel(ban.reason, sport, rules)}
                     {ban.bans_remaining > 1 &&
                       (played

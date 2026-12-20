@@ -137,7 +137,7 @@ class SwissService
 
         if ($state['rounds_created'] === 0) {
             return [
-                'message' => 'Belum ada ronde Swiss — buat jadwal ronde 1 dulu sebelum menambah ronde.',
+                'message' => 'Belum ada ronde Swiss. Buat jadwal ronde 1 dulu sebelum menambah ronde.',
                 'errors' => ['feature' => 'swiss_round_incomplete'],
             ];
         }
@@ -158,7 +158,7 @@ class SwissService
 
         if ($this->exhausted($category, $state)) {
             return [
-                'message' => 'Semua tim sudah pernah bertemu — tidak ada pasangan baru untuk ronde berikutnya.',
+                'message' => 'Semua tim sudah pernah bertemu. Tidak ada pasangan baru untuk ronde berikutnya.',
                 'errors' => ['feature' => 'swiss_exhausted'],
             ];
         }

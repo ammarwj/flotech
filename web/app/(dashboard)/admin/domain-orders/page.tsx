@@ -133,7 +133,7 @@ export default function AdminDomainOrdersPage() {
                     <Badge variant="neutral">{domainKindLabel(order.domain_kind)}</Badge>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {order.organization?.name ?? "—"}
+                    {order.organization?.name ?? "-"}
                     {order.domain_event ? ` · ${order.domain_event.name}` : ""}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -205,7 +205,7 @@ export default function AdminDomainOrdersPage() {
                 />
                 <FieldError message={fieldErrors.domain_note} />
                 <p className="text-xs text-muted-foreground">
-                  Ditampilkan ke organizer. Isi kalau domainnya berbeda dari yang diminta — itu
+                  Ditampilkan ke organizer. Isi kalau domainnya berbeda dari yang diminta. Itu
                   satu-satunya penjelasan yang ia lihat.
                 </p>
               </div>

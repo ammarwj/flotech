@@ -320,7 +320,7 @@ export default function RaceScanPage() {
                     <li key={e.id} className="flex items-baseline justify-between gap-3 py-2">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{e.full_name}</span>
-                        <span className="text-xs text-muted-foreground">{e.category ?? "—"}</span>
+                        <span className="text-xs text-muted-foreground">{e.category ?? "-"}</span>
                       </span>
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {e.checked_in_at
@@ -328,7 +328,7 @@ export default function RaceScanPage() {
                               hour: "2-digit",
                               minute: "2-digit",
                             })
-                          : "—"}
+                          : "-"}
                       </span>
                     </li>
                   ))}

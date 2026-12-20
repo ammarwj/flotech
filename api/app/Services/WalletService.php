@@ -105,7 +105,7 @@ class WalletService
             $fee,
             'ticket_order',
             $order->id,
-            "Penjualan {$order->quantity} tiket — {$event->name}",
+            "Penjualan {$order->quantity} tiket: {$event->name}",
         );
     }
 
@@ -123,7 +123,7 @@ class WalletService
             $fee,
             'team',
             $team->id,
-            "Biaya pendaftaran {$team->name} — {$event->name}",
+            "Biaya pendaftaran {$team->name}: {$event->name}",
         );
     }
 
@@ -147,7 +147,7 @@ class WalletService
             $fee,
             'race_entry',
             $entry->id,
-            "Entry {$entry->full_name} — {$event->name}",
+            "Entry {$entry->full_name}: {$event->name}",
         );
     }
 
@@ -180,7 +180,7 @@ class WalletService
             0.0,
             'race_entry_transfer',
             $transfer->id,
-            "Pindah kategori {$entry->full_name} — {$event->name}",
+            "Pindah kategori {$entry->full_name}: {$event->name}",
         );
     }
 
@@ -292,8 +292,8 @@ class WalletService
             'source_id' => $transfer->id,
             'created_by' => $actor?->id,
             'description' => $reason
-                ? "Selisih pindah kategori {$entry->full_name} — {$event->name} ({$reason})"
-                : "Selisih pindah kategori {$entry->full_name} — {$event->name}",
+                ? "Selisih pindah kategori {$entry->full_name}: {$event->name} ({$reason})"
+                : "Selisih pindah kategori {$entry->full_name}: {$event->name}",
         ]);
     }
 

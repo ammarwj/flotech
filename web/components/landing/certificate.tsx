@@ -10,7 +10,7 @@ export function Certificate() {
             </h2>
             <p className="section-sub">
               Upload desain sertifikatmu, atur posisi setiap elemen, lalu generate ratusan sertifikat sekaligus.
-              flo-event yang mencetak datanya — kamu yang punya desainnya.
+              flo-event yang mencetak datanya. Kamu yang punya desainnya.
             </p>
             <div className="showcase-list">
               <div className="sl-item">

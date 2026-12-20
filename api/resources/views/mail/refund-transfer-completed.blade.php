@@ -13,7 +13,7 @@ Teruskan dananya ke peserta, lalu tandai di halaman refund beserta buktinya. Pes
 | **Jumlah** | Rp {{ number_format((float) $payout->amount, 0, ',', '.') }} |
 | **Jenis** | {{ $payout->sourceLabel() }} |
 | **Peserta** | {{ $payout->recipient_name }} |
-| **Event** | {{ $payout->event?->name ?? '—' }} |
+| **Event** | {{ $payout->event?->name ?? '-' }} |
 | **{{ $payout->account_type === 'ewallet' ? 'E-wallet tujuan' : 'Rekening tujuan' }}** | {{ $payout->bank_name }} · {{ $payout->account_number }} |
 @if ($payout->transfer_reference)
 | **Referensi transfer** | {{ $payout->transfer_reference }} |

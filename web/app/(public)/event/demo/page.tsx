@@ -8,9 +8,9 @@ import { Logo } from "@/components/shared/logo";
 import "../../event-shell.css";
 
 export const metadata: Metadata = {
-  title: "Jakarta Cup 2026 — flo-event",
+  title: "Jakarta Cup 2026 | flo-event",
   description:
-    "Jakarta Cup 2026 — Turnamen Sepak Bola. Daftarkan timmu atau beli tiket. Jadwal, klasemen, dan bracket live.",
+    "Jakarta Cup 2026: Turnamen Sepak Bola. Daftarkan timmu atau beli tiket. Jadwal, klasemen, dan bracket live.",
 };
 
 export default function EventPage() {
@@ -655,7 +655,7 @@ export default function EventPage() {
                       }}
                     />
                     <span className="nm">Garuda FC</span>
-                    <span className="sc">—</span>
+                    <span className="sc">-</span>
                   </div>
                   <div className="row">
                     <span
@@ -665,7 +665,7 @@ export default function EventPage() {
                       }}
                     />
                     <span className="nm">Naga Biru</span>
-                    <span className="sc">—</span>
+                    <span className="sc">-</span>
                   </div>
                 </div>
               </div>
@@ -875,12 +875,12 @@ export default function EventPage() {
           <div className="ereg reveal">
             <h2>Daftarkan timmu di Jakarta Cup 2026</h2>
             <p>
-              Kuota 16 tim — tersisa 3 slot. Lengkapi data tim, roster pemain,
+              Kuota 16 tim, tersisa 3 slot. Lengkapi data tim, roster pemain,
               dan bayar biaya registrasi langsung online.
             </p>
             <div className="ehero-cta">
               <a href="#" className="btn btn-primary btn-lg">
-                Daftar Tim — Rp 1,5jt
+                Daftar Tim: Rp 1,5jt
               </a>
               <a href="#" className="btn btn-secondary btn-lg">
                 Unduh Peraturan

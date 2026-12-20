@@ -34,7 +34,7 @@ export async function generateMetadata({
   const org = await fetchOrganization(orgSlug);
 
   return {
-    title: `${org.name} — flo-event`,
+    title: `${org.name} | flo-event`,
     description: org.description ?? `Event yang diselenggarakan oleh ${org.name}.`,
   };
 }

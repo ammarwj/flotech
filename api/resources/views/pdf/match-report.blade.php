@@ -22,7 +22,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Match Summary — {{ $home['team'] }} vs {{ $away['team'] }}</title>
+    <title>Match Summary: {{ $home['team'] }} vs {{ $away['team'] }}</title>
     <style>
         @page { margin: 22pt 24pt; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 8.5pt; color: #111; }
@@ -208,8 +208,8 @@
                 {{-- Normal time from the sport, then two boxes for the extra-time
                      halves — printed empty because no extra-time minute is
                      stored anywhere, not because none was played. --}}
-                <td style="white-space: nowrap;">{{ $durationLabel ?: '—' }} (&nbsp;&nbsp;) (&nbsp;&nbsp;)</td>
-                <td>{{ $venue ?: '—' }}</td>
+                <td style="white-space: nowrap;">{{ $durationLabel ?: '-' }} (&nbsp;&nbsp;) (&nbsp;&nbsp;)</td>
+                <td>{{ $venue ?: '-' }}</td>
                 <td class="blank"></td>
                 <td class="blank"></td>
                 <td class="blank"></td>
@@ -339,7 +339,7 @@
                                     @forelse ($group['rows'] as $row)
                                         <tr>
                                             <td class="npg">{{ $row['number'] !== '' ? $row['number'] : '–' }}</td>
-                                            <td class="pos">{{ $row['position'] ?: '—' }}</td>
+                                            <td class="pos">{{ $row['position'] ?: '-' }}</td>
                                             <td class="name">{{ $row['name'] }}</td>
                                             @foreach ($columns as $column)
                                                 <td class="stat">{{ $row['stats'][$column['key']] !== '' ? $row['stats'][$column['key']] : '' }}</td>

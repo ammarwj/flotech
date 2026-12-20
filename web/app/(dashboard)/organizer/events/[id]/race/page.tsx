@@ -224,7 +224,7 @@ export default function EventRacePage() {
       title: `Refund pendaftaran ${entry.full_name}?`,
       description: `${rupiah(entry.price)} dikembalikan dan tempatnya dilepas.`,
       consequences:
-        "Saldo dompetmu berkurang dan QR check-in peserta ini mati. Transfer uangnya manual — sistem tidak mengirimnya.",
+        "Saldo dompetmu berkurang dan QR check-in peserta ini mati. Transfer uangnya manual. Sistem tidak mengirimnya.",
       label: "Alasan refund",
       placeholder: "mis. pembayaran ganda, peserta batal ikut",
       confirmLabel: "Refund pendaftaran",
@@ -556,7 +556,7 @@ export default function EventRacePage() {
                             )}
                           </p>
                         </td>
-                        <td className="py-2.5 pr-3">{e.category?.name ?? "—"}</td>
+                        <td className="py-2.5 pr-3">{e.category?.name ?? "-"}</td>
                         {/* The snapshot, which is what was charged — never the
                             period row, which may since have been repriced. */}
                         <td className="py-2.5 pr-3 text-muted-foreground">

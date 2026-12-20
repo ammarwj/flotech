@@ -40,7 +40,7 @@ import type { RefundPayout } from "@/types/api";
  */
 
 const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
 const TABS = [
   { value: "pending", label: "Menunggu transfer" },
@@ -134,7 +134,7 @@ export default function AdminRefundPayoutsPage() {
                     {p.event_name ? ` · ${p.event_name}` : ""}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {p.organization_name ?? "—"}
+                    {p.organization_name ?? "-"}
                   </p>
                 </div>
                 <p className="text-base font-bold tabular-nums">{rupiah(p.amount)}</p>
@@ -159,13 +159,13 @@ export default function AdminRefundPayoutsPage() {
                   <dt className="text-muted-foreground">
                     {payoutLabels(p.account_type).number}:
                   </dt>
-                  <dd className="font-mono font-medium">{p.account_number ?? "—"}</dd>
+                  <dd className="font-mono font-medium">{p.account_number ?? "-"}</dd>
                 </div>
                 <div className="flex gap-1.5">
                   <dt className="text-muted-foreground">
                     {payoutLabels(p.account_type).holder}:
                   </dt>
-                  <dd className="font-medium">{p.account_holder ?? "—"}</dd>
+                  <dd className="font-medium">{p.account_holder ?? "-"}</dd>
                 </div>
                 <div className="flex gap-1.5">
                   <dt className="text-muted-foreground">Refund disetujui:</dt>
@@ -200,7 +200,7 @@ export default function AdminRefundPayoutsPage() {
                         type="button"
                         onClick={() =>
                           setViewing({
-                            title: `Bukti transfer — ${p.recipient_name}`,
+                            title: `Bukti transfer: ${p.recipient_name}`,
                             url: p.proof_url!,
                           })
                         }

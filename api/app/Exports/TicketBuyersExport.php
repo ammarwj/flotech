@@ -37,14 +37,14 @@ class TicketBuyersExport extends EventExport
             $o->midtrans_order_id ?? $o->id,
             $o->buyer_name,
             $o->buyer_email,
-            $o->buyer_phone ?? '—',
-            $o->category?->name ?? '—',
+            $o->buyer_phone ?? '-',
+            $o->category?->name ?? '-',
             (int) $o->quantity,
             (float) $o->total_price,
             $o->status,
             $o->methodLabel(),
             $o->tickets->where('is_used', true)->count().'/'.$o->quantity,
-            $o->paid_at?->toDateTimeString() ?? '—',
+            $o->paid_at?->toDateTimeString() ?? '-',
         ])->all();
     }
 }

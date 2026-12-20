@@ -39,7 +39,7 @@ class PlanOrderIdle extends Notification implements ShouldQueue
         $order = $this->order->loadMissing('plan', 'organization');
 
         return (new MailMessage)
-            ->subject('Paket '.($order->plan?->name ?? '').' kamu belum dipakai — '.config('brand.name'))
+            ->subject('Paket '.($order->plan?->name ?? '').' kamu belum dipakai | '.config('brand.name'))
             ->markdown('mail.plan-order-idle', [
                 'order' => $order,
                 'idleDays' => $this->idleDays,

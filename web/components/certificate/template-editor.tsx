@@ -289,7 +289,7 @@ export function TemplateEditor({
           Geser setiap field ke posisinya, dan tarik sudutnya untuk mengatur kotak teks. Nama
           yang terlalu panjang untuk kotaknya dikecilkan otomatis sampai muat, jadi
           &ldquo;Garuda FC&rdquo; dan &ldquo;Persatuan Sepak Bola Mahasiswa Yogyakarta&rdquo;
-          sama-sama tetap di dalam platnya. Contoh teks di atas hanya pratinjau — saat
+          sama-sama tetap di dalam platnya. Contoh teks di atas hanya pratinjau. Saat
           digenerate, isinya diambil dari data event.
         </p>
       </div>
@@ -304,7 +304,7 @@ export function TemplateEditor({
             disabled={unusedCount === 0}
             className="mt-1.5"
           >
-            <option value="">{unusedCount ? "— pilih field —" : "Semua field sudah dipakai"}</option>
+            <option value="">{unusedCount ? "Pilih field" : "Semua field sudah dipakai"}</option>
             {/* Grouped, because the two halves answer different questions: the
                 fixed catalogue is what every certificate can print, while the
                 rest is what THIS event asked its entrants. */}
@@ -427,7 +427,7 @@ export function TemplateEditor({
                 <p className="-mt-1 text-xs text-muted-foreground">
                   {(active.w ?? active.wrap ?? 0) > 0 && (active.h ?? 0) > 0 ? (
                     <>
-                      Teks yang tidak muat dikecilkan otomatis sampai masuk kotak ini — nama
+                      Teks yang tidak muat dikecilkan otomatis sampai masuk kotak ini. Nama
                       panjang turun ukurannya, nama pendek tetap {active.size} pt.
                     </>
                   ) : (

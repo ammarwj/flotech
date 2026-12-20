@@ -51,7 +51,7 @@ import type { Certificate } from "@/types/api";
 import { cn } from "@/lib/utils";
 
 const fmtDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "—";
+  iso ? new Date(iso).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "-";
 
 function CertificatesPage() {
   const router = useRouter();
@@ -512,7 +512,7 @@ function CertificatesPage() {
               description={
                 templates?.length
                   ? "Pilih event, penerima, dan template untuk menerbitkan sertifikat pertamamu."
-                  : "Buat template dulu — sertifikat dicetak di atas desainmu sendiri."
+                  : "Buat template dulu, karena sertifikat dicetak di atas desainmu sendiri."
               }
               action={
                 <Button asChild>

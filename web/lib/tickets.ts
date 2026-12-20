@@ -29,7 +29,7 @@ export const DAY_MODE_LABELS: Record<TicketDayMode, string> = {
 export const DAY_MODE_HINTS: Record<TicketDayMode, string> = {
   none: "Satu tiket untuk seluruh event. Pembeli tidak memilih tanggal.",
   per_day:
-    "Tanggal di bawah jadi pilihan pembeli. Dia bisa ambil satu hari saja, dan tiap hari dihitung satu harga tiket — 3 hari = 3× harga.",
+    "Tanggal di bawah jadi pilihan pembeli. Dia bisa ambil satu hari saja, dan tiap hari dihitung satu harga tiket: 3 hari = 3× harga.",
   pass: "Tanggal di bawah jadi masa berlaku, bukan pilihan. Pembeli bayar satu harga untuk semua hari itu dan dapat satu QR per hari.",
 };
 
@@ -175,7 +175,7 @@ export function defaultDates(
  * Sunday, so a non-contiguous pick is never flattened into a range.
  */
 export function dateRangeLabel(dates: string[]): string {
-  if (dates.length === 0) return "—";
+  if (dates.length === 0) return "-";
   if (dates.length === 1) return dayChipLabel(dates[0]);
 
   const contiguous = dates.every((date, i) => {

@@ -2,7 +2,7 @@
 @if ($cards->count() === 1)
 # ID card kamu sudah siap 🪪
 
-Halo **{{ $cards->first()->recipient_name }}**, ID card kamu untuk **{{ $event?->name }}** terlampir di email ini. Cetak atau simpan di ponsel — petugas di lokasi bisa memindai QR-nya.
+Halo **{{ $cards->first()->recipient_name }}**, ID card kamu untuk **{{ $event?->name }}** terlampir di email ini. Cetak atau simpan di ponsel. Petugas di lokasi bisa memindai QR-nya.
 
 @component('mail::table')
 | | |
@@ -23,17 +23,17 @@ Halo **{{ $cards->first()->recipient_name }}**, ID card kamu untuk **{{ $event?-
 Verifikasi Kartu
 @endcomponent
 
-QR di kartu mengarah ke halaman verifikasi di atas — siapa pun bisa memakainya untuk memastikan kartu ini asli.
+QR di kartu mengarah ke halaman verifikasi di atas. Siapa pun bisa memakainya untuk memastikan kartu ini asli.
 @else
 # ID card tim kamu sudah siap 🪪
 
-Halo, **{{ $cards->count() }} ID card** untuk **{{ $event?->name }}** terlampir di email ini — satu berkas PNG per orang. Cetak atau teruskan ke masing-masing; petugas di lokasi bisa memindai QR-nya.
+Halo, **{{ $cards->count() }} ID card** untuk **{{ $event?->name }}** terlampir di email ini, satu berkas PNG per orang. Cetak atau teruskan ke masing-masing; petugas di lokasi bisa memindai QR-nya.
 
 @component('mail::table')
 | Nama | Sebagai | Nomor kartu |
 |:--- |:--- |:--- |
 @foreach ($cards as $card)
-| {{ $card->recipient_name }} | {{ $card->role_label ?: '—' }} | {{ $card->card_number }} |
+| {{ $card->recipient_name }} | {{ $card->role_label ?: '-' }} | {{ $card->card_number }} |
 @endforeach
 @endcomponent
 

@@ -13,8 +13,8 @@ Transfer ke rekening penyelenggara, lalu unggah bukti di antrean refund. Penyele
 | **Jumlah** | Rp {{ number_format((float) $payout->amount, 0, ',', '.') }} |
 | **Jenis** | {{ $payout->sourceLabel() }} |
 | **Peserta** | {{ $payout->recipient_name }} |
-| **Penyelenggara** | {{ $payout->organization?->name ?? '—' }} |
-| **Event** | {{ $payout->event?->name ?? '—' }} |
+| **Penyelenggara** | {{ $payout->organization?->name ?? '-' }} |
+| **Event** | {{ $payout->event?->name ?? '-' }} |
 @if ($payout->account_number)
 | **{{ $payout->account_type === 'ewallet' ? 'E-wallet tujuan' : 'Rekening tujuan' }}** | {{ $payout->bank_name }} · {{ $payout->account_number }} |
 | **Atas nama** | {{ $payout->account_holder }} |

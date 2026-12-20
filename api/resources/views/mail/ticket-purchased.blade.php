@@ -24,8 +24,8 @@ Halo **{{ $order->buyer_name }}**, tiketmu untuk **{{ $event->name }}** sudah ak
             : collect($dates)
                 ->map(fn ($d) => \Illuminate\Support\Carbon::parse($d)->translatedFormat('d F Y'))
                 ->implode(' · '),
-        'Lokasi' => $event->location_name ?: '—',
-        'Kategori' => $category?->name ?? '—',
+        'Lokasi' => $event->location_name ?: '-',
+        'Kategori' => $category?->name ?? '-',
         // Seats and QRs, because for a per-day order they differ and the count
         // of QRs is what the holder has to carry.
         'Jumlah' => $dates === []
@@ -75,7 +75,7 @@ Halo **{{ $order->buyer_name }}**, tiketmu untuk **{{ $event->name }}** sudah ak
 Lihat E-Tiket
 @endcomponent
 
-Buka halaman e-tiket untuk melihat QR code setiap tiket. Tunjukkan QR tersebut ke petugas saat check-in — satu QR hanya bisa dipakai satu kali.
+Buka halaman e-tiket untuk melihat QR code setiap tiket. Tunjukkan QR tersebut ke petugas saat check-in. Satu QR hanya bisa dipakai satu kali.
 
 Simpan email ini sebagai bukti pembelian.
 

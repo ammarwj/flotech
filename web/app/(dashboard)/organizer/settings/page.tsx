@@ -287,7 +287,7 @@ function SettingsForm({ org }: { org: Organization }) {
                   {slugChanged && (
                     <p className="flex items-start gap-1.5 text-xs text-[var(--warning)]">
                       <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      Mengganti slug mengubah semua tautan publik event kamu — tautan lama tidak
+                      Mengganti slug mengubah semua tautan publik event kamu. Tautan lama tidak
                       akan bisa dibuka lagi.
                     </p>
                   )}
@@ -371,7 +371,7 @@ function SettingsForm({ org }: { org: Organization }) {
                   );
                 })}
                 <p className="text-xs text-muted-foreground sm:col-span-2">
-                  Isi username saja atau tempel tautan profil lengkap — keduanya akan disimpan
+                  Isi username saja atau tempel tautan profil lengkap. Keduanya akan disimpan
                   sebagai tautan. Kosongkan untuk menghapus.
                 </p>
               </CardContent>

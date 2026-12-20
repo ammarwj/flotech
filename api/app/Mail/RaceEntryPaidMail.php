@@ -29,7 +29,7 @@ class RaceEntryPaidMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Pendaftaran kamu sudah lunas — '.$this->entry->event->name,
+            subject: 'Pendaftaran kamu sudah lunas: '.$this->entry->event->name,
         );
     }
 

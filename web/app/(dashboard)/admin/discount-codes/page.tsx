@@ -165,7 +165,7 @@ export default function AdminDiscountCodesPage() {
         SaaS Admin · Kode Diskon
       </h1>
       <p className="mt-2 text-muted-foreground">
-        Potongan harga saat organizer membeli paket event. Berlaku di checkout saja — upgrade
+        Potongan harga saat organizer membeli paket event. Berlaku di checkout saja. Upgrade
         paket selalu ditagih selisih penuh.
       </p>
 

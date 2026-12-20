@@ -7,7 +7,7 @@
 | | |
 |:--- |:--- |
 | **{{ $form->label('team_name') }}** | {{ $team->name }} |
-| **Kota** | {{ $team->city ?: '—' }} |
+| **Kota** | {{ $team->city ?: '-' }} |
 | **{{ $form->label('contact_name') }}** | {{ $team->contact_name }} · {{ $team->contact_phone }} |
 | **Pemain** | {{ $team->players()->count() }} orang |
 | **Event** | {{ $event->name }} |

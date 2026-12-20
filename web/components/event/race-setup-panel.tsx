@@ -139,7 +139,7 @@ export function RaceSetupPanel({
         <SectionHeader
           icon={CalendarRange}
           title="Periode Pendaftaran"
-          description="Early bird, pre sale, last call — tiap periode punya harga sendiri per kategori."
+          description="Early bird, pre sale, last call. Tiap periode punya harga sendiri per kategori."
           action={
             <Button size="sm" variant="outline" onClick={() => setPeriodsOpen(true)}>
               <CalendarRange className="h-4 w-4" />
@@ -178,7 +178,7 @@ export function RaceSetupPanel({
 
           {periods.length > 0 && !live && (
             <p className="text-sm text-[var(--warning)]">
-              Tidak ada periode yang berjalan saat ini — pendaftaran tertutup
+              Tidak ada periode yang berjalan saat ini. Pendaftaran tertutup
               sampai periode berikutnya mulai.
             </p>
           )}
@@ -257,7 +257,7 @@ export function RaceSetupPanel({
                             row.is_current ? "font-semibold text-[var(--text-1)]" : undefined
                           }
                         >
-                          {row.name}: {row.price === null ? "—" : rupiah(row.price)}
+                          {row.name}: {row.price === null ? "-" : rupiah(row.price)}
                         </span>
                       ))}
                     </div>
@@ -282,7 +282,7 @@ export function RaceSetupPanel({
                           await confirm({
                             title: `Hapus kategori "${c.name}"?`,
                             description:
-                              "Kategori yang sudah ada pesertanya tidak bisa dihapus — nonaktifkan saja.",
+                              "Kategori yang sudah ada pesertanya tidak bisa dihapus. Nonaktifkan saja.",
                             confirmLabel: "Hapus",
                             tone: "danger",
                           })

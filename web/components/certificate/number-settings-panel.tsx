@@ -132,7 +132,7 @@ export function CertificateNumberSettingsPanel({
           onChange={(e) => pickEvent(e.target.value)}
           className="mt-1.5"
         >
-          <option value="">— pilih event —</option>
+          <option value="">Pilih event</option>
           {events?.map((ev) => (
             <option key={ev.id} value={ev.id}>
               {ev.name}
@@ -143,7 +143,7 @@ export function CertificateNumberSettingsPanel({
           {/* Said before anything is picked, not after a format is saved onto
               the wrong event: this page is org-wide everywhere else, so "per
               event" is the one thing about this tab that is easy to misread. */}
-          Penomoran diatur per event — tiap event bisa punya bentuk nomornya
+          Penomoran diatur per event. Tiap event bisa punya bentuk nomornya
           sendiri.
         </p>
       </Card>

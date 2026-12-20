@@ -59,7 +59,7 @@ export function EventKindGuard({
       <EmptyState
         icon={Flag}
         title="Halaman ini bukan untuk lomba"
-        description="Event ini adalah lomba tanpa pertandingan — tidak ada jadwal, klasemen, bracket, atau tiket penonton. Pelarinya sudah membawa QR sendiri, dipindai di halaman Pengambilan Race Pack. Daftar pendaftarnya ada di halaman Pendaftaran; kategori dan periode harganya diatur di halaman Pengaturan."
+        description="Event ini adalah lomba tanpa pertandingan: tidak ada jadwal, klasemen, bracket, atau tiket penonton. Pelarinya sudah membawa QR sendiri, dipindai di halaman Pengambilan Race Pack. Daftar pendaftarnya ada di halaman Pendaftaran; kategori dan periode harganya diatur di halaman Pengaturan."
         action={
           <Button asChild>
             <Link href={`/organizer/events/${eventId}/race`}>Ke Pendaftaran</Link>
@@ -74,7 +74,7 @@ export function EventKindGuard({
       <EmptyState
         icon={Ticket}
         title="Event ini hanya menjual tiket"
-        description="Acara Umum tidak punya pertandingan maupun pendaftaran peserta — tidak ada jadwal, klasemen, bracket, atau formulir pendaftaran. Yang dijual tiket penonton, dan QR-nya dipindai di halaman Scan Tiket."
+        description="Acara Umum tidak punya pertandingan maupun pendaftaran peserta: tidak ada jadwal, klasemen, bracket, atau formulir pendaftaran. Yang dijual tiket penonton, dan QR-nya dipindai di halaman Scan Tiket."
         action={
           <Button asChild>
             <Link href={`/organizer/events/${eventId}/tickets`}>Ke Tiket</Link>
@@ -88,7 +88,7 @@ export function EventKindGuard({
     <EmptyState
       icon={CalendarClock}
       title="Event ini bukan lomba"
-      description="Halaman ini hanya untuk cabang tanpa pertandingan. Peserta event ini mendaftar sebagai tim — kelola mereka di halaman Pendaftaran."
+      description="Halaman ini hanya untuk cabang tanpa pertandingan. Peserta event ini mendaftar sebagai tim. Kelola mereka di halaman Pendaftaran."
       action={
         <Button asChild>
           <Link href={`/organizer/events/${eventId}/registrations`}>Ke Pendaftaran</Link>

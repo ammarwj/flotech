@@ -12,7 +12,7 @@ import { OnlineBadge } from "@/components/shared/online-badge";
 import type { ActiveSession } from "@/types/api";
 
 const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
 const roleLabel = (role: string) =>
   role === "super_admin" ? "Super Admin" : "Pengguna";

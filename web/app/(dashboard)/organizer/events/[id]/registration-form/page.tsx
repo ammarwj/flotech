@@ -301,8 +301,8 @@ export default function RegistrationFormPage() {
             title={isRace ? "Field Informasi Peserta" : "Field Informasi Tim"}
             description={
               isRace
-                ? "Pertanyaan tambahan tentang peserta — ukuran jersey, komunitas, golongan darah, apa pun. Nama, email, nomor HP, jenis kelamin, tanggal lahir, dan kontak darurat sudah selalu ditanyakan."
-                : "Pertanyaan tambahan tentang tim — alamat, nama sekolah, apa pun."
+                ? "Pertanyaan tambahan tentang peserta: ukuran jersey, komunitas, golongan darah, apa pun. Nama, email, nomor HP, jenis kelamin, tanggal lahir, dan kontak darurat sudah selalu ditanyakan."
+                : "Pertanyaan tambahan tentang tim: alamat, nama sekolah, apa pun."
             }
           />
           <CardContent>
@@ -330,7 +330,7 @@ export default function RegistrationFormPage() {
           <SectionHeader
             icon={Users}
             title="Field Pemain"
-            description="Ditanyakan pada setiap pemain — tanggal lahir, no. KTP, dan sejenisnya."
+            description="Ditanyakan pada setiap pemain: tanggal lahir, no. KTP, dan sejenisnya."
           />
           <CardContent>
             <FieldRows
@@ -352,7 +352,7 @@ export default function RegistrationFormPage() {
           <SectionHeader
             icon={Users}
             title="Field Pelatih & Ofisial"
-            description="Pertanyaan tambahan tentang tiap pelatih/ofisial — no. lisensi, sertifikasi, dsb."
+            description="Pertanyaan tambahan tentang tiap pelatih/ofisial: no. lisensi, sertifikasi, dsb."
           />
           <CardContent>
             <FieldRows

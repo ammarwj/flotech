@@ -60,7 +60,7 @@ export default function AdminOverviewPage() {
             Admin Platform
           </span>
         }
-        description={`Halo ${user?.full_name ?? "Super Admin"} — kelola paket event dan konfigurasi platform flo-event.`}
+        description={`Halo ${user?.full_name ?? "Super Admin"}. Kelola paket event dan konfigurasi platform flo-event.`}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -200,7 +200,7 @@ export default function AdminOverviewPage() {
               Cabang olahraga
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Tambah cabang baru beserta gaya skor, durasi match, dan kolom statistiknya — langsung
+              Tambah cabang baru beserta gaya skor, durasi match, dan kolom statistiknya. Langsung
               bisa dipakai organizer tanpa deploy.
             </p>
           </div>

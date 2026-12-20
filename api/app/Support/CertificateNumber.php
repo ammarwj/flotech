@@ -353,7 +353,7 @@ final class CertificateNumber
                     }
 
                     if (self::sequenceCount($format) > 1) {
-                        $fail('Format hanya boleh memuat satu {SEQ} — yang kedua akan tercetak apa adanya di nomor sertifikat.');
+                        $fail('Format hanya boleh memuat satu {SEQ}. Yang kedua akan tercetak apa adanya di nomor sertifikat.');
 
                         return;
                     }
@@ -364,7 +364,7 @@ final class CertificateNumber
                         // second dies on the unique index, halfway through a
                         // batch. Refused here rather than silently appended, so
                         // the format on screen is the format that will print.
-                        $fail('Format wajib memuat {SEQ} — tanpa nomor urut, sertifikat kedua akan bernomor sama.');
+                        $fail('Format wajib memuat {SEQ}. Tanpa nomor urut, sertifikat kedua akan bernomor sama.');
 
                         return;
                     }
@@ -375,7 +375,7 @@ final class CertificateNumber
                     // slugged by renderLiterals(), which is exactly what this
                     // asserts still holds.
                     if (! self::isPrintable(self::parse($format)->format(1))) {
-                        $fail('Nomor yang dihasilkan memuat spasi atau karakter \\ ? # % & " \' < > — '
+                        $fail('Nomor yang dihasilkan memuat spasi atau karakter \\ ? # % & " \' < >. '
                             .'nomor sertifikat dipakai sebagai alamat halaman verifikasi.');
                     }
                 },

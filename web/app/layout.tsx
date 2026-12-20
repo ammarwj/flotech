@@ -41,9 +41,9 @@ const mono = localFont({
 });
 
 const BASE_METADATA: Metadata = {
-  title: "flo-event — Atur Turnamen, Tanpa Batas",
+  title: "flo-event | Atur Turnamen, Tanpa Batas",
   description:
-    "Platform SaaS manajemen event olahraga end-to-end. Registrasi, jadwal, klasemen, bracket, tiket QR, hingga sertifikat — dalam satu platform.",
+    "Platform SaaS manajemen event olahraga end-to-end. Registrasi, jadwal, klasemen, bracket, tiket QR, hingga sertifikat, dalam satu platform.",
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";

@@ -696,7 +696,7 @@ function ScheduleView() {
                         void confirm({
                           title: `Hapus ronde ${last}?`,
                           description:
-                            "Seluruh pertandingan ronde terakhir dihapus, termasuk baris bye-nya — poin bye itu ikut hilang.",
+                            "Seluruh pertandingan ronde terakhir dihapus, termasuk baris bye-nya. Poin bye itu ikut hilang.",
                           consequences:
                             "Hanya ronde terakhir yang bisa dihapus, dan hanya selama belum ada skor yang diisi.",
                           confirmLabel: "Hapus ronde",
@@ -777,7 +777,7 @@ function ScheduleView() {
             <span className="font-semibold">{swiss.progress}</span>
             <span className="text-xs text-muted-foreground">
               {swiss.reason ??
-                "Semua hasil ronde ini sudah dikonfirmasi — ronde berikutnya siap dibuat."}
+                "Semua hasil ronde ini sudah dikonfirmasi. Ronde berikutnya siap dibuat."}
             </span>
           </Card>
         )}
@@ -911,7 +911,7 @@ function ScheduleView() {
                       disabled={shuffle.isPending || bracketPlayed > 0}
                       title={
                         bracketPlayed > 0
-                          ? "Sudah ada hasil yang diisi — undi ulang hanya bisa sebelum bracket dimainkan."
+                          ? "Sudah ada hasil yang diisi. Undi ulang hanya bisa sebelum bracket dimainkan."
                           : undefined
                       }
                     >

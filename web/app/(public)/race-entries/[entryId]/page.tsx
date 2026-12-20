@@ -466,7 +466,7 @@ export default function RaceEntryPage() {
                 {entry.full_name}
               </h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                {entry.event?.name ?? "—"}
+                {entry.event?.name ?? "-"}
               </p>
             </div>
             <Badge variant={paid ? "success" : dead ? "danger" : "warning"}>
@@ -481,7 +481,7 @@ export default function RaceEntryPage() {
               four: on a phone four tracks collapse into unreadable slivers,
               and these pair naturally — where and when, what and how much. */}
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
-            <Fact label="Kategori" value={entry.category?.name ?? "—"} />
+            <Fact label="Kategori" value={entry.category?.name ?? "-"} />
             <Fact
               label="Nomor BIB"
               value={entry.bib_number ?? "Belum terbit"}
@@ -616,7 +616,7 @@ export default function RaceEntryPage() {
                           heading and an amount. */}
                       <span className="min-w-0">
                         <span className="block">
-                          Pindah ke {move.to_category ?? "—"}
+                          Pindah ke {move.to_category ?? "-"}
                         </span>
                         <span className="mt-0.5 block text-xs text-muted-foreground">
                           {fmtDate(move.paid_at)}
@@ -755,7 +755,7 @@ export default function RaceEntryPage() {
               </Button>
               <p className="mt-2 text-xs text-muted-foreground">
                 Cetak di kertas A5 dan pasang di depan. QR di dalamnya sama
-                dengan QR di atas — satu di antaranya cukup untuk check-in.
+                dengan QR di atas. Satu di antaranya cukup untuk check-in.
               </p>
             </div>
           )}

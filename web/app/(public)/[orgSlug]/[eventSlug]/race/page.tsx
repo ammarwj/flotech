@@ -285,7 +285,7 @@ function RaceRegisterPage() {
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
-                    {currentPrice(c) !== null ? ` — ${rupiah(currentPrice(c)!)}` : " — tidak dijual"}
+                    {currentPrice(c) !== null ? ` (${rupiah(currentPrice(c)!)})` : " (tidak dijual)"}
                   </option>
                 ))}
               </Select>
@@ -324,7 +324,7 @@ function RaceRegisterPage() {
                           </Badge>
                         )}
                       </span>
-                      <span>{row.price === null ? "—" : rupiah(row.price)}</span>
+                      <span>{row.price === null ? "-" : rupiah(row.price)}</span>
                     </div>
                   ))}
                 </div>
@@ -407,7 +407,7 @@ function RaceRegisterPage() {
                 value={runner.gender}
                 onChange={(e) => setRunner({ ...runner, gender: e.target.value })}
               >
-                <option value="">—</option>
+                <option value="">-</option>
                 <option value="L">Laki-laki</option>
                 <option value="P">Perempuan</option>
               </Select>

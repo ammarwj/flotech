@@ -8,7 +8,7 @@ Halo {{ $order->organization->name }}. Paket yang kamu bayar
 | | |
 |:--- |:--- |
 | **Paket** | {{ $order->plan?->name }} |
-| **No. Invoice** | {{ $order->invoice_number ?? '—' }} |
+| **No. Invoice** | {{ $order->invoice_number ?? '-' }} |
 | **Dibayar** | Rp {{ number_format((float) $order->amount, 0, ',', '.') }} |
 @endcomponent
 
@@ -16,7 +16,7 @@ Halo {{ $order->organization->name }}. Paket yang kamu bayar
 Buat Event Sekarang
 @endcomponent
 
-Tidak ada yang hangus — paket ini **tidak punya masa berlaku** dan akan tetap
+Tidak ada yang hangus. Paket ini **tidak punya masa berlaku** dan akan tetap
 menunggu sampai kamu pakai. Email ini cuma pengingat supaya ia tidak terlupakan.
 
 Kalau ternyata eventmu butuh paket yang lebih besar, kamu bisa menaikkannya dari

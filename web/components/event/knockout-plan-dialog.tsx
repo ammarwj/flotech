@@ -183,7 +183,7 @@ function Dialog({
               "come back later" would send them away for nothing. */}
           {!ready && (
             <p className="rounded-md border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_8%,transparent)] px-3 py-2 text-xs text-[var(--warning)]">
-              Rencananya bisa disimpan sekarang — yang belum bisa cuma membuat
+              Rencananya bisa disimpan sekarang. Yang belum bisa cuma membuat
               bracketnya. {reason}
             </p>
           )}

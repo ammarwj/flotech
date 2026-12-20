@@ -7,7 +7,7 @@ Permintaan penarikan **{{ $withdrawal->reference }}** tidak bisa kami proses.
 {{ $reason }}
 @endcomponent
 
-Dananya **sudah dikembalikan ke saldo tersedia** — tidak ada rupiah yang hilang. Perbaiki penyebab di atas, lalu ajukan penarikan baru.
+Dananya **sudah dikembalikan ke saldo tersedia**. Tidak ada rupiah yang hilang. Perbaiki penyebab di atas, lalu ajukan penarikan baru.
 
 @component('mail::table')
 | | |

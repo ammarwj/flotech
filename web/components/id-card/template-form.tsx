@@ -147,7 +147,7 @@ export function TemplateForm({
         </Card>
       ) : (
         <Card className="grid place-items-center border-dashed p-14 text-center text-sm text-muted-foreground">
-          Unggah desain kartu dulu — field baru bisa ditempatkan di atas desainmu.
+          Unggah desain kartu dulu. Field baru bisa ditempatkan di atas desainmu.
         </Card>
       )}
 

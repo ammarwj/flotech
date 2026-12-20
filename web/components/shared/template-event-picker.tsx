@@ -60,7 +60,7 @@ export function TemplateEventPicker({
         disabled={eventsQuery.isLoading}
         className="mt-1.5"
       >
-        <option value="">— data standar saja —</option>
+        <option value="">Data standar saja</option>
         {events.map((event) => (
           <option key={event.id} value={event.id}>
             {event.name}
@@ -68,7 +68,7 @@ export function TemplateEventPicker({
         ))}
       </Select>
       <p className="mt-1.5 text-xs text-muted-foreground">
-        Menentukan pertanyaan formulir mana yang bisa ditempatkan di desain — bukan event mana
+        Menentukan pertanyaan formulir mana yang bisa ditempatkan di desain, bukan event mana
         yang memakai template ini. Template tetap bisa dipakai di event mana pun; field yang
         tidak ditanyakan event tersebut akan tercetak kosong.
       </p>

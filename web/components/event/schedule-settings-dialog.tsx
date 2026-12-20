@@ -136,7 +136,7 @@ export function ScheduleSettingsDialog({
               Pengaturan Jadwal
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Atur jam main, durasi, dan lapangan — sistem menaruh tanggal &amp; jam otomatis.
+              Atur jam main, durasi, dan lapangan. Sistem menaruh tanggal &amp; jam otomatis.
             </p>
           </div>
           <button
@@ -250,7 +250,7 @@ export function ScheduleSettingsDialog({
                 manualDisabledReason={
                   exactField
                     ? undefined
-                    : "Jumlah tim tidak pas 8/16/32/64, dst — sebagian akan jadi bye. Atur lawan tim bye setelah jadwal dibuat, lewat ikon pensil di bracket."
+                    : "Jumlah tim tidak pas 8/16/32/64, dst. Sebagian akan jadi bye. Atur lawan tim bye setelah jadwal dibuat, lewat ikon pensil di bracket."
                 }
               />
             </div>

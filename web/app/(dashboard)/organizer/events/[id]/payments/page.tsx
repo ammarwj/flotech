@@ -89,7 +89,7 @@ function toRows(data: PendingPayments | undefined): Row[] {
         { label: "Pembeli", value: o.buyer_name },
         // The contact, because a receipt that does not match the bank statement
         // is a question for the buyer, and that question is asked from here.
-        { label: "Email", value: o.buyer_email || "—" },
+        { label: "Email", value: o.buyer_email || "-" },
         { label: "Tiket", value: `${o.quantity} × ${o.category?.name ?? "-"}` },
         {
           label: "Jumlah",
@@ -110,7 +110,7 @@ function toRows(data: PendingPayments | undefined): Row[] {
       details: [
         { label: "Tim", value: t.name },
         { label: "Kategori", value: t.category?.name ?? "-" },
-        { label: "Kontak", value: t.contact_name || "—" },
+        { label: "Kontak", value: t.contact_name || "-" },
         {
           label: "Jumlah",
           value: <span className="font-bold">{rupiah(t.payment_amount)}</span>,
@@ -134,7 +134,7 @@ function toRows(data: PendingPayments | undefined): Row[] {
       verifiedBy: e.verified_by ?? null,
       details: [
         { label: "Pelari", value: e.full_name },
-        { label: "Email", value: e.email || "—" },
+        { label: "Email", value: e.email || "-" },
         { label: "Kategori", value: e.category?.name ?? "-" },
         // The window, for the same reason it is on the receipt: it is what
         // makes the amount checkable against the price list.
@@ -304,8 +304,8 @@ export default function EventPaymentsPage() {
         {tab === "history" && (
           <>
             <p className="mb-3 text-sm text-muted-foreground">
-              Bukti transfer yang sudah diterima. Yang ditolak tidak muncul di sini —
-              pembayarnya masih bisa mengunggah ulang, jadi perkaranya belum selesai.
+              Bukti transfer yang sudah diterima. Yang ditolak tidak muncul di sini.
+              Pembayarnya masih bisa mengunggah ulang, jadi perkaranya belum selesai.
             </p>
 
             {historyQuery.isPending && <Skeleton className="h-24 rounded-xl" />}
@@ -338,7 +338,7 @@ export default function EventPaymentsPage() {
                         Diterima
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {row.verifiedAt ? fmtDateTime(row.verifiedAt) : "—"}
+                        {row.verifiedAt ? fmtDateTime(row.verifiedAt) : "-"}
                         {row.verifiedBy ? ` · ${row.verifiedBy}` : ""}
                       </p>
                     </div>
@@ -396,7 +396,7 @@ export default function EventPaymentsPage() {
           consequence={
             reviewing.verifiedAt
               ? undefined
-              : "Menerima berarti pembayaran ini dianggap lunas seketika — tiket terbit, pendaftaran aktif. Cocokkan dulu jumlah dan waktu transfer dengan mutasi rekeningmu; tidak ada uang yang masuk otomatis."
+              : "Menerima berarti pembayaran ini dianggap lunas seketika: tiket terbit, pendaftaran aktif. Cocokkan dulu jumlah dan waktu transfer dengan mutasi rekeningmu; tidak ada uang yang masuk otomatis."
           }
           rejectPlaceholder="Alasan penolakan (dilihat pembayar)"
           busy={busy}

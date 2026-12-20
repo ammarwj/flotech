@@ -10,7 +10,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>{{ $title }} — {{ $event->name }}</title>
+    <title>{{ $title }}: {{ $event->name }}</title>
     <style>
         @page { margin: 28px 32px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1a1a1a; }
@@ -44,7 +44,7 @@
 <body>
     <h1>{{ $title }}</h1>
     <div class="meta muted">
-        {{ $event->name }} &middot; {{ $event->organization->name ?? '—' }} &middot;
+        {{ $event->name }} &middot; {{ $event->organization->name ?? '-' }} &middot;
         dicetak {{ now()->timezone(config('wallet.timezone'))->translatedFormat('d F Y, H:i') }}
     </div>
 

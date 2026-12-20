@@ -56,7 +56,7 @@ const FILTERS: [Filter, string][] = [
 ];
 
 const fmtDateTime = (iso: string | null | undefined) =>
-  iso ? format(parseISO(iso), "d MMM yyyy, HH:mm", { locale: idLocale }) : "—";
+  iso ? format(parseISO(iso), "d MMM yyyy, HH:mm", { locale: idLocale }) : "-";
 
 const isFilter = (v: string | null): v is Filter =>
   !!v && FILTERS.some(([key]) => key === v);

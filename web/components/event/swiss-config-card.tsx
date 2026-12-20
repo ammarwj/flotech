@@ -111,7 +111,7 @@ export function SwissConfigCard({
               }
             />
             <p className="text-xs text-muted-foreground">
-              Kosongkan untuk mengikuti jumlah peserta — sekarang {derived} ronde. Tidak ada tim
+              Kosongkan untuk mengikuti jumlah peserta. Sekarang {derived} ronde. Tidak ada tim
               yang tersingkir, jadi semua peserta main sebanyak ini.
             </p>
           </div>

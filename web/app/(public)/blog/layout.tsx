@@ -8,7 +8,7 @@ import type { Metadata } from "next";
  * tree and overrides every field below.
  */
 export const metadata: Metadata = {
-  title: "Blog — flo-event",
+  title: "Blog | flo-event",
   description:
     "Panduan menyelenggarakan turnamen, praktik baik kompetisi olahraga, dan kabar fitur terbaru flo-event.",
 };

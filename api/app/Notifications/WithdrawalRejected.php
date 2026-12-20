@@ -31,7 +31,7 @@ class WithdrawalRejected extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Penarikan dana ditolak — '.$this->withdrawal->reference)
+            ->subject('Penarikan dana ditolak: '.$this->withdrawal->reference)
             ->markdown('mail.withdrawal-rejected', [
                 'withdrawal' => $this->withdrawal,
                 'reason' => $this->reason,

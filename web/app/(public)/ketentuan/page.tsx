@@ -4,9 +4,9 @@ import { Nav } from "@/components/landing/nav";
 import { Footer } from "@/components/landing/footer";
 
 export const metadata: Metadata = {
-  title: "Ketentuan Layanan — flo-event",
+  title: "Ketentuan Layanan | flo-event",
   description:
-    "Ketentuan Layanan flo-event, termasuk larangan tegas atas segala bentuk perjudian — termasuk hadiah yang bersumber dari akumulasi biaya pendaftaran peserta.",
+    "Ketentuan Layanan flo-event, termasuk larangan tegas atas segala bentuk perjudian, termasuk hadiah yang bersumber dari akumulasi biaya pendaftaran peserta.",
 };
 
 const UPDATED = "16 Juli 2026";
@@ -48,7 +48,7 @@ export default function KetentuanPage() {
           </p>
           <ul className="mt-3 grid gap-2 leading-relaxed">
             <li>
-              • <strong>Hadiah yang bersumber dari akumulasi biaya pendaftaran peserta</strong> —
+              • <strong>Hadiah yang bersumber dari akumulasi biaya pendaftaran peserta</strong>:
               mengumpulkan uang pendaftaran lalu membagikannya kembali sebagai hadiah/prize pool
               (pot bersama) kepada pemenang.
             </li>
@@ -58,7 +58,7 @@ export default function KetentuanPage() {
           </ul>
           <p className="mt-3 leading-relaxed">
             Biaya pendaftaran hanya boleh digunakan untuk biaya operasional penyelenggaraan turnamen.
-            Hadiah harus bersumber dari sponsor atau dana penyelenggara sendiri —{" "}
+            Hadiah harus bersumber dari sponsor atau dana penyelenggara sendiri,{" "}
             <strong>bukan dari pengumpulan (pooling) uang pendaftaran peserta.</strong>
           </p>
         </section>
@@ -70,8 +70,8 @@ export default function KetentuanPage() {
         </Section>
 
         <Section title="3. Penegakan">
-          Jika flo-event menemukan indikasi pelanggaran atas ketentuan ini, kami berhak — tanpa pemberitahuan
-          terlebih dahulu — menangguhkan atau menghapus event terkait, menahan pencairan dana, serta
+          Jika flo-event menemukan indikasi pelanggaran atas ketentuan ini, kami berhak, tanpa pemberitahuan
+          terlebih dahulu, menangguhkan atau menghapus event terkait, menahan pencairan dana, serta
           menangguhkan atau menutup akun yang bersangkutan. Penyelenggara tetap bertanggung jawab atas
           kewajiban dan konsekuensi hukum yang timbul dari pelanggaran tersebut.
         </Section>

@@ -109,7 +109,7 @@ export function RaceCheckinLogDialog({
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{e.full_name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {e.category ?? "—"}
+                      {e.category ?? "-"}
                       {e.bib_number ? ` · BIB ${e.bib_number}` : ""}
                     </span>
                   </span>
@@ -124,7 +124,7 @@ export function RaceCheckinLogDialog({
                           hour: "2-digit",
                           minute: "2-digit",
                         })
-                      : "—"}
+                      : "-"}
                   </span>
                 </li>
               ))}

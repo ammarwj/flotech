@@ -181,7 +181,7 @@ class DomainService
 
         if (! DomainNames::isValidLabel($label)) {
             throw new DomainException(
-                'Nama subdomain tidak valid. Pakai 3–40 huruf kecil, angka, atau tanda hubung — misalnya liga-a.',
+                'Nama subdomain tidak valid. Pakai 3–40 huruf kecil, angka, atau tanda hubung, misalnya liga-a.',
                 ['subdomain' => ['Nama subdomain tidak valid.']],
             );
         }

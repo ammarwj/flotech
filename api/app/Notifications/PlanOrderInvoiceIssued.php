@@ -37,7 +37,7 @@ class PlanOrderInvoiceIssued extends Notification implements ShouldQueue
         $dueAt = Carbon::parse($sub->created_at)->addDays((int) config('billing.due_days', 7));
 
         return (new MailMessage)
-            ->subject('Tagihan '.$sub->invoice_number.' — '.config('brand.name'))
+            ->subject('Tagihan '.$sub->invoice_number.' | '.config('brand.name'))
             ->markdown('mail.plan-order-invoice-issued', [
                 'order' => $sub,
                 'dueAt' => $dueAt,

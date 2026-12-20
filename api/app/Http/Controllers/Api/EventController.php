@@ -340,7 +340,7 @@ class EventController extends Controller
 
     /** @var array<string, string> */
     protected const STATUS_MESSAGES = [
-        'open' => 'Event dipublikasikan — pendaftaran tim dibuka',
+        'open' => 'Event dipublikasikan. Pendaftaran tim dibuka',
         'registration_closed' => 'Pendaftaran ditutup',
         'ongoing' => 'Event ditandai sedang berlangsung',
         'finished' => 'Event diselesaikan',
@@ -624,7 +624,7 @@ class EventController extends Controller
 
         if ($blocker = $this->deletionBlocker($model)) {
             return ApiResponse::error(
-                "Event ini tidak bisa dihapus karena {$blocker}. Batalkan saja lewat status Dibatalkan — datanya tetap utuh dan paketnya tidak hangus.",
+                "Event ini tidak bisa dihapus karena {$blocker}. Batalkan saja lewat status Dibatalkan. Datanya tetap utuh dan paketnya tidak hangus.",
                 ['status' => [$blocker]],
                 422,
             );

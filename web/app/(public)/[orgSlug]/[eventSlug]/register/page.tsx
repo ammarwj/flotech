@@ -333,7 +333,7 @@ function RegisterTeamPage() {
           </h1>
           <p className="mt-2 text-muted-foreground">
             Event ini tidak menerima pendaftaran lewat halaman ini. Hubungi penyelenggara kalau
-            timmu masih ingin ikut — mereka bisa mendaftarkan timmu langsung.
+            timmu masih ingin ikut. Mereka bisa mendaftarkan timmu langsung.
           </p>
           <div className="mt-6">
             <Button asChild size="lg" variant="outline">
@@ -362,7 +362,7 @@ function RegisterTeamPage() {
             Masuk dulu untuk mendaftar
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Tim yang kamu daftarkan tersimpan di akunmu — dari sana kamu bisa melengkapi roster,
+            Tim yang kamu daftarkan tersimpan di akunmu. Dari sana kamu bisa melengkapi roster,
             mengunggah dokumen, dan memantau status persetujuan.
           </p>
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
@@ -488,7 +488,7 @@ function RegisterTeamPage() {
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.name} · {participantLabel(c.participant_type)} —{" "}
+                        {c.name} · {participantLabel(c.participant_type)}:{" "}
                         {c.registration_fee > 0 ? rupiah(c.registration_fee) : "Gratis"}
                       </option>
                     ))}
@@ -536,10 +536,10 @@ function RegisterTeamPage() {
             </CardTitle>
             <CardDescription>
               {isFixed
-                ? "Nama pendaftaran diambil dari sini — mis. “Dimas / Ammar”."
+                ? "Nama pendaftaran diambil dari sini, mis. “Dimas / Ammar”."
                 : schema.require_players
                   ? "Wajib diisi minimal 1 pemain sebelum pendaftaran bisa dikirim."
-                  : "Boleh dilewati dulu — roster bisa dilengkapi kapan saja lewat dashboard Pendaftaran Saya."}
+                  : "Boleh dilewati dulu, roster bisa dilengkapi kapan saja lewat dashboard Pendaftaran Saya."}
               {/* "Optional" stays true when require_players is off — an empty
                   roster is still accepted. What changes is that a name once
                   typed brings obligations with it, and that is worth saying

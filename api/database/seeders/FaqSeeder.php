@@ -13,25 +13,25 @@ class FaqSeeder extends Seeder
         $faqs = [
             [
                 'question' => 'Paket paling murah mulai dari berapa?',
-                'answer' => 'Paket Starter Rp 150.000, sekali bayar untuk satu event — bukan langganan bulanan. Kamu dapat 1 kategori berisi maksimal 32 peserta, lengkap dengan pendaftaran online, jadwal, klasemen, bracket, dan tiket QR. Tidak ada masa berlaku: event yang berjalan lintas bulan tidak dikenai biaya tambahan.',
+                'answer' => 'Paket Starter Rp 150.000, sekali bayar untuk satu event, bukan langganan bulanan. Kamu dapat 1 kategori berisi maksimal 32 peserta, lengkap dengan pendaftaran online, jadwal, klasemen, bracket, dan tiket QR. Tidak ada masa berlaku: event yang berjalan lintas bulan tidak dikenai biaya tambahan.',
                 'is_active' => true,
                 'sort_order' => 10,
             ],
             [
                 'question' => 'Cabang olahraga apa saja yang didukung?',
-                'answer' => 'Sembilan cabang: sepak bola, mini soccer, futsal, voli, basket, badminton, tenis, tenis meja, dan padel — masing-masing dengan aturan skor, statistik, dan klasemen yang sesuai. Cabang raket juga mendukung nomor tunggal, ganda, dan beregu berpartai.',
+                'answer' => 'Sembilan cabang: sepak bola, mini soccer, futsal, voli, basket, badminton, tenis, tenis meja, dan padel, masing-masing dengan aturan skor, statistik, dan klasemen yang sesuai. Cabang raket juga mendukung nomor tunggal, ganda, dan beregu berpartai.',
                 'is_active' => true,
                 'sort_order' => 20,
             ],
             [
                 'question' => 'Bagaimana cara kerja generator sertifikat?',
-                'answer' => 'Kamu upload desain sertifikatmu sendiri (JPG/PNG), atur posisi tiap elemen — nama, tim, penghargaan, logo, tanda tangan — lalu generate batch. Setiap sertifikat dapat nomor unik dan QR verifikasi, bisa di-download ZIP atau dikirim via email. Tersedia di paket Professional.',
+                'answer' => 'Kamu upload desain sertifikatmu sendiri (JPG/PNG), atur posisi tiap elemen: nama, tim, penghargaan, logo, tanda tangan, lalu generate batch. Setiap sertifikat dapat nomor unik dan QR verifikasi, bisa di-download ZIP atau dikirim via email. Tersedia di paket Professional.',
                 'is_active' => true,
                 'sort_order' => 30,
             ],
             [
                 'question' => 'Kalau event saya butuh paket yang lebih besar?',
-                'answer' => 'Bisa dinaikkan kapan saja, dan kamu hanya membayar selisihnya — Starter yang naik ke Pro cukup menambah Rp 200.000, sama saja dengan langsung membeli Pro. Berlaku untuk paket yang belum dipakai maupun event yang sudah berjalan; batasan barunya langsung aktif. Yang tidak bisa adalah menurunkan paket, supaya fitur tidak pernah dicabut dari event yang sedang memakainya.',
+                'answer' => 'Bisa dinaikkan kapan saja, dan kamu hanya membayar selisihnya. Starter yang naik ke Pro cukup menambah Rp 200.000, sama saja dengan langsung membeli Pro. Berlaku untuk paket yang belum dipakai maupun event yang sudah berjalan; batasan barunya langsung aktif. Yang tidak bisa adalah menurunkan paket, supaya fitur tidak pernah dicabut dari event yang sedang memakainya.',
                 'is_active' => true,
                 'sort_order' => 40,
             ],

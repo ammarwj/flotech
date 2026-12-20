@@ -41,7 +41,7 @@ const FIELDS: { key: EventServiceFeeKey; label: string; hint: string }[] = [
   {
     key: "ticket_service_fee_amount",
     label: "Tiket (Rp / tiket)",
-    hint: "Ditagih per tiket — beli 3 tiket = 3× fee.",
+    hint: "Ditagih per tiket: beli 3 tiket = 3× fee.",
   },
   {
     key: "registration_service_fee_amount",
@@ -139,7 +139,7 @@ function FeesForm({
         <DialogHeader
           icon={Wallet}
           title="Fee platform event ini"
-          description={`${event.name} — berlaku untuk pembayaran baru. Pesanan yang sudah ada tetap memakai fee saat dibuatnya.`}
+          description={`${event.name}. Berlaku untuk pembayaran baru. Pesanan yang sudah ada tetap memakai fee saat dibuatnya.`}
         />
         <DialogBody>
           <div className="grid gap-4">
@@ -160,7 +160,7 @@ function FeesForm({
                       // Placeholder-lah yang mengatakan "kosong = ikut
                       // platform". Tanpa itu super admin menemukan aturannya
                       // dari error, atau mengetik 0 untuk sesuatu yang bukan 0.
-                      placeholder={`Ikut platform — ${rupiah(platform)}`}
+                      placeholder={`Ikut platform: ${rupiah(platform)}`}
                       aria-invalid={fieldErrors[field.key] ? true : undefined}
                       value={draft[field.key]}
                       onChange={(e) => {

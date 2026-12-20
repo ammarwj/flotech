@@ -52,9 +52,9 @@ class LeaderboardExport extends EventExport
     {
         return array_map(fn (array $r) => [
             $r['rank'] ?? '',
-            $r['player_name'] ?? '—',
-            $r['jersey_number'] ?? '—',
-            $r['team_name'] ?? '—',
+            $r['player_name'] ?? '-',
+            $r['jersey_number'] ?? '-',
+            $r['team_name'] ?? '-',
             ...array_map(fn ($c) => (int) ($r['stats'][$c['key']] ?? 0), $this->data['columns']),
         ], $this->data['rows']);
     }

@@ -202,7 +202,7 @@ export function ChannelPicker({
 
       <p className="text-xs text-muted-foreground">
         Poin dari penyedia pembayaran tidak boleh digunakan, dan PayLater
-        dilarang — keduanya termasuk riba.
+        dilarang, karena keduanya termasuk riba.
       </p>
     </div>
   );

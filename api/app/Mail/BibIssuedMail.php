@@ -34,7 +34,7 @@ class BibIssuedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'e-BIB kamu — '.($this->entry->event?->name ?? 'event'),
+            subject: 'e-BIB kamu: '.($this->entry->event?->name ?? 'event'),
         );
     }
 

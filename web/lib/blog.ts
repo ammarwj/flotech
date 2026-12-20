@@ -42,7 +42,7 @@ export function blogDate(iso: string | null): string {
 
 /** "13 Okt 2026, 09:30" — the admin list needs the time a schedule fires. */
 export function blogDateTime(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return new Date(iso).toLocaleString("id-ID", {
     day: "numeric",
     month: "short",

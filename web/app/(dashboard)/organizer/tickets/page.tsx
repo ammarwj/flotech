@@ -105,7 +105,7 @@ export default function TicketsOverviewPage() {
           }
           description={
             eventsQuery.data?.length
-              ? "Event lombamu tidak menjual tiket penonton — pesertanya mendaftar lewat halaman Peserta Lomba dan sudah membawa QR-nya sendiri."
+              ? "Event lombamu tidak menjual tiket penonton. Pesertanya mendaftar lewat halaman Peserta Lomba dan sudah membawa QR-nya sendiri."
               : "Buat event dulu, lalu siapkan kategori tiketnya."
           }
           action={
@@ -186,7 +186,7 @@ export default function TicketsOverviewPage() {
                       disabled={!orgId || ev.status === "draft" || printing === ev.id}
                       title={
                         ev.status === "draft"
-                          ? "Terbitkan event dulu — halaman pembeliannya belum bisa dibuka."
+                          ? "Terbitkan event dulu, karena halaman pembeliannya belum bisa dibuka."
                           : undefined
                       }
                     >

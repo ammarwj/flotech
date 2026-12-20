@@ -556,7 +556,7 @@ export default function ManageTeamPage() {
               </CardTitle>
               <CardDescription>
                 {isFixed
-                  ? "Nama pendaftaran diambil dari sini — mis. “Dimas / Ammar”."
+                  ? "Nama pendaftaran diambil dari sini, mis. “Dimas / Ammar”."
                   : "Tambah, ubah, atau hapus pemain di roster."}
               </CardDescription>
               {players.length === 0 && (
@@ -570,7 +570,7 @@ export default function ManageTeamPage() {
                 >
                   {needsPlayers
                     ? "Minimal 1 pemain wajib didaftarkan sebelum perubahan bisa disimpan."
-                    : "Roster masih kosong — lengkapi sebelum turnamen dimulai."}
+                    : "Roster masih kosong, lengkapi sebelum turnamen dimulai."}
                 </p>
               )}
             </div>

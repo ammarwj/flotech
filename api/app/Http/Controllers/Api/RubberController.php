@@ -221,7 +221,7 @@ class RubberController extends Controller
         }
 
         if ($match->isConfirmed()) {
-            return ApiResponse::error('Hasil sudah dikonfirmasi — batalkan konfirmasi sebelum mengubah partai.', null, 422);
+            return ApiResponse::error('Hasil sudah dikonfirmasi. Batalkan konfirmasi sebelum mengubah partai.', null, 422);
         }
 
         return null;

@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const fmtDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "—";
+  iso ? new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-";
 
 /**
  * What the QR printed on every ID card opens. A marshal at the gate can check
@@ -99,7 +99,7 @@ export default function VerifyIdCardPage() {
 
                 <p className="mt-6 border-t border-border pt-5 text-xs text-muted-foreground">
                   Halaman ini memastikan kartu diterbitkan oleh penyelenggara, bukan identitas
-                  orang yang memegangnya — cocokkan foto pada kartu dengan orang di depanmu.
+                  orang yang memegangnya. Cocokkan foto pada kartu dengan orang di depanmu.
                 </p>
 
                 {card.organization.slug && (

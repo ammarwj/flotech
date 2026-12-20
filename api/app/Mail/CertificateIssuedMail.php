@@ -27,7 +27,7 @@ class CertificateIssuedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Sertifikat kamu — '.$this->certificate->event->name,
+            subject: 'Sertifikat kamu: '.$this->certificate->event->name,
         );
     }
 

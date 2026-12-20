@@ -41,7 +41,7 @@ class IdCardsIssuedMail extends Mailable implements ShouldQueue
         $event = $this->cards->first()?->event;
 
         return new Envelope(
-            subject: ($this->cards->count() > 1 ? 'ID card tim kamu — ' : 'ID card kamu — ')
+            subject: ($this->cards->count() > 1 ? 'ID card tim kamu: ' : 'ID card kamu: ')
                 .($event?->name ?? 'event'),
         );
     }

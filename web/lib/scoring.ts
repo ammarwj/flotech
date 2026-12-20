@@ -481,7 +481,7 @@ export function hasAdjustments(standings: Standing[]): boolean {
 
 /** "Dimas / Ammar", falling back to a placeholder while the lineup is unset. */
 export function rubberLineup(names: string[] | null | undefined): string {
-  return names?.length ? names.join(" / ") : "—";
+  return names?.length ? names.join(" / ") : "-";
 }
 
 /** "21-16, 22-20" — the set detail of one partai. */

@@ -135,7 +135,7 @@ export function DiscountCodeField({
         </div>
         {payable === 0 && (
           <p className="text-xs text-muted-foreground">
-            Tidak ada yang perlu dibayar — pendaftarannya langsung aktif.
+            Tidak ada yang perlu dibayar. Pendaftarannya langsung aktif.
           </p>
         )}
       </div>

@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 
 const fmtTime = (iso: string | null) =>
-  iso ? format(parseISO(iso), "d MMM yyyy, HH:mm", { locale: idLocale }) : "—";
+  iso ? format(parseISO(iso), "d MMM yyyy, HH:mm", { locale: idLocale }) : "-";
 
 /**
  * The same instant without the year, for the phone column.
@@ -25,7 +25,7 @@ const fmtTime = (iso: string | null) =>
  * the holder's name needs.
  */
 const fmtTimeShort = (iso: string | null) =>
-  iso ? format(parseISO(iso), "d MMM, HH:mm", { locale: idLocale }) : "—";
+  iso ? format(parseISO(iso), "d MMM, HH:mm", { locale: idLocale }) : "-";
 
 /**
  * The gate log: every admitted ticket, newest first.
@@ -181,7 +181,7 @@ export function CheckinLog({
                     <div className="truncate text-xs text-muted-foreground sm:hidden">
                       {[c.category, c.event_date ? dayChipLabel(c.event_date) : null]
                         .filter(Boolean)
-                        .join(" · ") || "—"}
+                        .join(" · ") || "-"}
                     </div>
                     {showDays && c.event_date && (
                       <div className="hidden truncate text-xs text-muted-foreground sm:block md:hidden">
@@ -190,12 +190,12 @@ export function CheckinLog({
                     )}
                   </td>
                   <td className="hidden px-3 py-3 text-muted-foreground sm:table-cell">
-                    <span className="block truncate">{c.category ?? "—"}</span>
+                    <span className="block truncate">{c.category ?? "-"}</span>
                   </td>
                   {showDays && (
                     <td className="hidden px-3 py-3 text-muted-foreground md:table-cell">
                       <span className="block truncate">
-                        {c.event_date ? dayChipLabel(c.event_date) : "—"}
+                        {c.event_date ? dayChipLabel(c.event_date) : "-"}
                       </span>
                     </td>
                   )}

@@ -366,7 +366,7 @@ function PersonCard({
           {name}
         </p>
         <p className="mt-0.5 truncate text-xs" style={{ color: "var(--text-muted)" }}>
-          {role ?? "—"}
+          {role ?? "-"}
         </p>
 
         {/* The same layer the portrait opens — spelled out for anyone who

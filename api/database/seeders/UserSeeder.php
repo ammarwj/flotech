@@ -58,10 +58,10 @@ class UserSeeder extends Seeder
         $this->command?->table(
             ['Email', 'User role', 'Org role'],
             [
-                ['admin@floevent.id', 'super_admin', '—'],
+                ['admin@floevent.id', 'super_admin', '-'],
                 ['owner@floevent.id', 'user', 'admin (Demo Organizer)'],
                 ['operator@floevent.id', 'user', 'operator (Demo Organizer)'],
-                ['participant@floevent.id', 'user', '—'],
+                ['participant@floevent.id', 'user', '-'],
             ],
         );
     }

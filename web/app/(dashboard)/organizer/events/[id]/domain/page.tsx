@@ -113,7 +113,7 @@ export default function EventDomainPage() {
 
       setAddon(null);
       setChannel(null);
-      toast.success("Domain dibeli — pemasangannya sedang diproses.");
+      toast.success("Domain dibeli. Pemasangannya sedang diproses.");
     },
     onError: (err) => toast.error(parseApiError(err, "Gagal memproses pembelian.").message),
   });
@@ -181,7 +181,7 @@ export default function EventDomainPage() {
               {ev.domain_status === "active" && (
                 <p className="mt-3 inline-flex items-center gap-2 text-sm text-[var(--success)]">
                   <CheckCircle2 className="h-4 w-4" />
-                  Aktif — halaman event sudah dilayani di domain ini
+                  Aktif: halaman event sudah dilayani di domain ini
                 </p>
               )}
 
@@ -244,7 +244,7 @@ export default function EventDomainPage() {
                     </div>
                   </div>
                   <p className="mt-3 text-xs text-muted-foreground">
-                    Setelah disimpan, biarkan saja — kami periksa otomatis tiap menit dan
+                    Setelah disimpan, biarkan saja. Kami periksa otomatis tiap menit dan
                     sertifikat HTTPS-nya terbit sendiri. Yang lama bukan di kami, tapi menunggu
                     setelan DNS-mu menyebar: biasanya beberapa menit, kadang sampai beberapa jam.
                   </p>
@@ -264,8 +264,8 @@ export default function EventDomainPage() {
                       </a>
                     ) : (
                       "Hubungi admin flo-event"
-                    )}{" "}
-                    — kami bisa memandu langkahnya, atau mengerjakannya kalau kamu berikan akses
+                    )}.{" "}
+                    Kami bisa memandu langkahnya, atau mengerjakannya kalau kamu berikan akses
                     ke pengelola domainmu.
                   </p>
                 </div>
@@ -282,7 +282,7 @@ export default function EventDomainPage() {
               {ev.domain_status === "active" && org?.slug && (
                 <p className="mt-2 text-xs text-muted-foreground">
                   Tautan lama <span className="font-mono">/{org.slug}/{ev.slug}</span> tetap
-                  hidup — pengunjung yang membukanya dialihkan ke domain ini.
+                  hidup. Pengunjung yang membukanya dialihkan ke domain ini.
                 </p>
               )}
             </div>
@@ -303,7 +303,7 @@ export default function EventDomainPage() {
                 untuk <span className="font-mono">{registering.domain_name}</span>
               </>
             ) : null}
-            . Tim flo-event yang membelikan domainnya — biasanya selesai dalam 1×24 jam, dan
+            . Tim flo-event yang membelikan domainnya. Biasanya selesai dalam 1×24 jam, dan
             halaman ini otomatis menampilkannya begitu terpasang.
           </p>
         </Card>
@@ -320,7 +320,7 @@ export default function EventDomainPage() {
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
             {domainKindLabel(outstanding.domain_kind)}
-            {outstanding.domain_name ? ` — ${outstanding.domain_name}` : ""} ·{" "}
+            {outstanding.domain_name ? `: ${outstanding.domain_name}` : ""} ·{" "}
             {rupiah(outstanding.gross_amount)}
           </p>
           <Button asChild className="mt-4">

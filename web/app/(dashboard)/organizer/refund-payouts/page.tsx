@@ -35,7 +35,7 @@ import type { RefundPayout } from "@/types/api";
  */
 
 const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
 function StatusLine({ payout }: { payout: RefundPayout }) {
   if (payout.awaiting_transfer) {
@@ -162,7 +162,7 @@ export default function OrganizerRefundPayoutsPage() {
                         type="button"
                         onClick={() =>
                           setViewing({
-                            title: `Bukti transfer dari flo-event — ${p.recipient_name}`,
+                            title: `Bukti transfer dari flo-event: ${p.recipient_name}`,
                             url: p.proof_url!,
                           })
                         }

@@ -104,7 +104,7 @@ export default function ParticipantPage() {
     <div>
       <PageHeader
         title="Pendaftaran Saya"
-        description="Pusat peserta — tim yang kamu daftarkan dan lomba yang kamu ikuti, beserta statusnya."
+        description="Pusat peserta: tim yang kamu daftarkan dan lomba yang kamu ikuti, beserta statusnya."
         actions={
           <Button asChild variant="outline">
             <Link href="/event">
@@ -431,7 +431,7 @@ export default function ParticipantPage() {
                   {qrEntry.qr_code}
                 </p>
                 <p className="mt-3 text-sm">
-                  {qrEntry.category?.name ?? "—"}
+                  {qrEntry.category?.name ?? "-"}
                   {qrEntry.bib_number ? ` · BIB ${qrEntry.bib_number}` : ""}
                 </p>
                 {qrEntry.checked_in_at && (

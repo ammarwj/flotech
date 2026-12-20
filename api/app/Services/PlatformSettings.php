@@ -43,7 +43,7 @@ class PlatformSettings
             'config' => 'payments.gateway_enabled',
             'type' => 'bool',
             'label' => 'Payment gateway aktif',
-            'description' => 'Matikan saat Midtrans bermasalah — semua event dipaksa ke transfer manual sampai dinyalakan lagi.',
+            'description' => 'Matikan saat Midtrans bermasalah. Semua event dipaksa ke transfer manual sampai dinyalakan lagi.',
         ],
         'wallet_minimum_withdrawal' => [
             'config' => 'wallet.minimum_withdrawal',
@@ -86,7 +86,7 @@ class PlatformSettings
             'type' => 'money',
             'min' => 0,
             'max' => 100_000,
-            'label' => 'Fee platform ke peserta — tiket (Rp / tiket)',
+            'label' => 'Fee platform ke peserta: tiket (Rp / tiket)',
             'description' => 'Margin platform pada pembelian tiket oleh peserta. Nominal tetap per tiket (beli 3 tiket = 3x fee), ditambahkan ke tagihan peserta di atas fee gateway.',
         ],
         'registration_service_fee_amount' => [
@@ -94,16 +94,16 @@ class PlatformSettings
             'type' => 'money',
             'min' => 0,
             'max' => 100_000,
-            'label' => 'Fee platform ke peserta — pendaftaran tim (Rp)',
-            'description' => 'Margin platform pada biaya pendaftaran tim. Nominal tetap satu kali per tim — jumlah pemain di roster tidak menambah fee — ditambahkan ke tagihan peserta di atas fee gateway.',
+            'label' => 'Fee platform ke peserta: pendaftaran tim (Rp)',
+            'description' => 'Margin platform pada biaya pendaftaran tim. Nominal tetap satu kali per tim. Jumlah pemain di roster tidak menambah fee, ditambahkan ke tagihan peserta di atas fee gateway.',
         ],
         'race_entry_service_fee_amount' => [
             'config' => 'payments.race_entry_service_fee_amount',
             'type' => 'money',
             'min' => 0,
             'max' => 100_000,
-            'label' => 'Fee platform ke peserta — entry lomba (Rp)',
-            'description' => 'Margin platform pada biaya pendaftaran fun run. Nominal tetap satu kali per pelari — satu orang, satu tempat di garis start — ditambahkan ke tagihan peserta di atas fee gateway.',
+            'label' => 'Fee platform ke peserta: entry lomba (Rp)',
+            'description' => 'Margin platform pada biaya pendaftaran fun run. Nominal tetap satu kali per pelari. Satu orang, satu tempat di garis start, ditambahkan ke tagihan peserta di atas fee gateway.',
         ],
         'plan_service_fee_amount' => [
             'config' => 'payments.plan_service_fee_amount',
@@ -126,7 +126,7 @@ class PlatformSettings
             'min' => 0,
             'max' => 10_000_000,
             'label' => 'Biaya konfigurasi domain (Rp)',
-            'description' => 'Dibebankan pada ketiga jenis add-on domain — domain milik sendiri, domain yang dibeli dari flo-event, maupun subdomain floevent.id. Ini biaya pemasangan DNS, sertifikat, dan konfigurasi server.',
+            'description' => 'Dibebankan pada ketiga jenis add-on domain: domain milik sendiri, domain yang dibeli dari flo-event, maupun subdomain floevent.id. Ini biaya pemasangan DNS, sertifikat, dan konfigurasi server.',
         ],
         'domain_register_com_amount' => [
             'config' => 'domains.register_com_amount',
@@ -165,13 +165,13 @@ class PlatformSettings
             $definitions["gateway_fee_enabled_{$key}"] = [
                 'config' => "payment_fees.channels.{$key}.fee_enabled",
                 'type' => 'bool',
-                'label' => "Biaya payment gateway aktif — {$channel['label']}",
+                'label' => "Biaya payment gateway aktif: {$channel['label']}",
                 'description' => "Matikan untuk menggratiskan biaya gateway (flat/persen) khusus channel {$channel['label']}. PPN-nya otomatis ikut nol karena dihitung dari biaya ini. Channel lain tidak terpengaruh.",
             ];
             $definitions["ppn_enabled_{$key}"] = [
                 'config' => "payment_fees.channels.{$key}.tax_enabled",
                 'type' => 'bool',
-                'label' => "PPN aktif — {$channel['label']}",
+                'label' => "PPN aktif: {$channel['label']}",
                 'description' => "Matikan untuk menggratiskan PPN atas biaya gateway channel {$channel['label']}. Biaya gateway-nya sendiri tidak terpengaruh.",
             ];
         }

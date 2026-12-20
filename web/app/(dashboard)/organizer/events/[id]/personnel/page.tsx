@@ -124,7 +124,7 @@ export default function EventPersonnelPage() {
         <SectionHeader
           icon={ShieldCheck}
           title="Wasit & Staf"
-          description="Foto dan jabatan dipakai saat mencetak ID card. Jabatan boleh dikosongkan — kartunya akan tertulis “Wasit” atau “Staf”. Isi email untuk memberi akses login: undangan berisi password sementara dikirim ke alamat itu saat disimpan."
+          description="Foto dan jabatan dipakai saat mencetak ID card. Jabatan boleh dikosongkan. Kartunya akan tertulis “Wasit” atau “Staf”. Isi email untuk memberi akses login: undangan berisi password sementara dikirim ke alamat itu saat disimpan."
         />
         <CardContent className="grid gap-4">
           <PersonnelEditor personnel={rows} onChange={setDraft} />

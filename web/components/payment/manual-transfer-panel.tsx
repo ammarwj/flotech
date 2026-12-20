@@ -26,7 +26,7 @@ const COPY: Record<Payee, Record<string, string>> = {
     awaitingTitle: "Bukti terkirim, menunggu verifikasi",
     awaitingBody:
       "Penyelenggara akan memeriksa buktimu. Halaman ini diperbarui otomatis begitu pembayaranmu diterima.",
-    deadlineNote: "setelah itu pesanan dibatalkan otomatis.",
+    deadlineNote: "Setelah itu pesanan dibatalkan otomatis.",
   },
   platform: {
     title: "Transfer manual ke flo-event",
@@ -34,7 +34,7 @@ const COPY: Record<Payee, Record<string, string>> = {
     awaitingTitle: "Bukti terkirim, menunggu verifikasi admin",
     awaitingBody:
       "Tim flo-event akan memeriksa buktimu. Paketmu aktif otomatis begitu pembayaran diterima.",
-    deadlineNote: "setelah itu tagihan dibatalkan dan kamu perlu checkout ulang.",
+    deadlineNote: "Setelah itu tagihan dibatalkan dan kamu perlu checkout ulang.",
   },
 };
 
@@ -180,8 +180,8 @@ export function ManualTransferPanel({
         </div>
         {deadlineAt && (
           <p className="text-xs text-muted-foreground">
-            Selesaikan sebelum <strong className="text-foreground">{fmtDeadline(deadlineAt)}</strong>{" "}
-            — {copyText.deadlineNote}
+            Selesaikan sebelum <strong className="text-foreground">{fmtDeadline(deadlineAt)}</strong>.{" "}
+            {copyText.deadlineNote}
           </p>
         )}
       </div>

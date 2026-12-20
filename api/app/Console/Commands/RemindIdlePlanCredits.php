@@ -68,7 +68,7 @@ class RemindIdlePlanCredits extends Command
 
         foreach ($orders as $order) {
             $idleDays = $order->paid_at ? (int) $order->paid_at->diffInDays($now) : $after;
-            $label = ($order->organization?->name ?? '?').' — '.($order->plan?->name ?? '?')." ({$idleDays} hari)";
+            $label = ($order->organization?->name ?? '?').': '.($order->plan?->name ?? '?')." ({$idleDays} hari)";
 
             if ($dry) {
                 $this->line("  akan diingatkan: {$label}");

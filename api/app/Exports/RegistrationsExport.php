@@ -79,20 +79,20 @@ class RegistrationsExport extends EventExport
         $fields = $this->fields();
 
         return $teams->map(fn ($t) => [
-            $t->category?->name ?? '—',
+            $t->category?->name ?? '-',
             $t->name,
             $t->status,
-            $t->contact_name ?? '—',
-            $t->contact_phone ?? '—',
+            $t->contact_name ?? '-',
+            $t->contact_phone ?? '-',
             (int) $t->players_count,
             (int) $t->officials_count,
-            $t->payment_status ?? '—',
+            $t->payment_status ?? '-',
             (float) ($t->payment_amount ?? 0),
-            $t->registered_at?->toDateTimeString() ?? '—',
+            $t->registered_at?->toDateTimeString() ?? '-',
             // Read by key off the schema, not by iterating the stored answers:
             // a team that skipped an optional field still needs its cell, or
             // every column after it shifts up a place on that row.
-            ...array_map(fn ($f) => $t->custom_fields[$f['key']] ?? '—', $fields),
+            ...array_map(fn ($f) => $t->custom_fields[$f['key']] ?? '-', $fields),
         ])->all();
     }
 }

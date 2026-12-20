@@ -124,7 +124,7 @@ class RaceRefundController extends Controller
 
         return ApiResponse::success(
             new RaceEntryResource($entry->fresh()->load('category')),
-            'Refund disetujui. Uangnya belum kembali ke peserta — transfer balik masih dilakukan manual.',
+            'Refund disetujui. Uangnya belum kembali ke peserta. Transfer balik masih dilakukan manual.',
         );
     }
 
@@ -193,7 +193,7 @@ class RaceRefundController extends Controller
 
         return ApiResponse::success(
             new RaceEntryResource($entry->fresh()->load('category')),
-            'Pendaftaran direfund. Uangnya belum kembali ke peserta — transfer balik masih dilakukan manual.',
+            'Pendaftaran direfund. Uangnya belum kembali ke peserta. Transfer balik masih dilakukan manual.',
         );
     }
 

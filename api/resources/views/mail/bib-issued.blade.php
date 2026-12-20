@@ -17,7 +17,7 @@ Halo **{{ $entry->full_name }}**, nomor dada kamu untuk **{{ $event?->name }}** 
 | **Tanggal** | {{ $event?->start_date?->translatedFormat('d F Y') }} |
 @endcomponent
 
-QR di e-BIB ini **adalah tiket race pack kamu** — petugas memindainya untuk mencatat kehadiran, jadi jangan dibagikan ke orang lain dan cukup dipindai sekali.
+QR di e-BIB ini **adalah tiket race pack kamu**. Petugas memindainya untuk mencatat kehadiran, jadi jangan dibagikan ke orang lain dan cukup dipindai sekali.
 
 Salam,<br>
 {{ config('app.name') }}

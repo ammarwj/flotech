@@ -39,7 +39,7 @@ class FeatureDefinitionController extends Controller
 
         if ($data['feature_key'] !== $key && $this->plansUsing($key) > 0) {
             return ApiResponse::error(
-                "Feature key \"{$key}\" masih dipakai paket — ganti labelnya saja, jangan key-nya.",
+                "Feature key \"{$key}\" masih dipakai paket. Ganti labelnya saja, jangan key-nya.",
                 ['feature_key' => ['Masih dipakai nilai fitur paket.']],
                 422,
             );
@@ -58,7 +58,7 @@ class FeatureDefinitionController extends Controller
     {
         if ($this->plansUsing($featureDefinition->feature_key) > 0) {
             return ApiResponse::error(
-                "Feature key \"{$featureDefinition->feature_key}\" masih dipakai paket — hapus nilainya dari tiap paket dulu.",
+                "Feature key \"{$featureDefinition->feature_key}\" masih dipakai paket. Hapus nilainya dari tiap paket dulu.",
                 ['feature_key' => ['Masih dipakai nilai fitur paket.']],
                 422,
             );

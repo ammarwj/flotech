@@ -72,7 +72,7 @@ import type { Team, TeamDocument, TeamStatus } from "@/types/api";
 import { initials } from "@/lib/name";
 
 const fmtDateTime = (iso: string | null) =>
-  iso ? format(parseISO(iso), "d MMM yyyy, HH:mm", { locale: idLocale }) : "—";
+  iso ? format(parseISO(iso), "d MMM yyyy, HH:mm", { locale: idLocale }) : "-";
 
 type Filter = "all" | "pending" | "approved" | "rejected";
 
@@ -658,7 +658,7 @@ function RegistrationCard({
             <Info label={coreLabel(schema, "contact_name")}>
               <span className="inline-flex items-center gap-1.5 text-sm font-medium">
                 <Phone className="h-3.5 w-3.5 text-muted-foreground" />
-                {team.contact_name ?? "—"} · {team.contact_phone ?? "—"}
+                {team.contact_name ?? "-"} · {team.contact_phone ?? "-"}
               </span>
             </Info>
             <Info label="Tanggal daftar">
@@ -718,7 +718,7 @@ function RegistrationCard({
             {/* Answers to the event's own team fields, alongside the built-in
                 ones — they are the same kind of fact about the team. */}
             {schema.team_fields.map((f) => (
-              <Info key={f.key} label={f.label} value={team.custom_fields?.[f.key] || "—"} />
+              <Info key={f.key} label={f.label} value={team.custom_fields?.[f.key] || "-"} />
             ))}
           </div>
 

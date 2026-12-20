@@ -11,7 +11,7 @@ Buat Password Baru
 Tautan ini berlaku **{{ $minutes }} menit** dan hanya bisa dipakai sekali.
 @endcomponent
 
-**Tidak merasa meminta ini?** Abaikan email ini — password kamu tidak berubah selama tautan di atas tidak diklik.
+**Tidak merasa meminta ini?** Abaikan email ini. Password kamu tidak berubah selama tautan di atas tidak diklik.
 
 @slot('subcopy')
 Tombolnya tidak bisa diklik? Salin dan tempel tautan ini ke browser:

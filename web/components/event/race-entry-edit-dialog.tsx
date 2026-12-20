@@ -188,7 +188,7 @@ export function RaceEntryEditDialog({
                   value={form.gender}
                   onChange={(e) => set("gender", e.target.value)}
                 >
-                  <option value="">—</option>
+                  <option value="">-</option>
                   <option value="L">Laki-laki</option>
                   <option value="P">Perempuan</option>
                 </Select>
@@ -221,7 +221,7 @@ export function RaceEntryEditDialog({
                 />
                 <FieldError message={fieldErrors.bib_number} />
                 <p className="text-xs text-muted-foreground">
-                  Bebas formatnya. Nomor yang sama tidak ditolak — urutannya
+                  Bebas formatnya. Nomor yang sama tidak ditolak. Urutannya
                   milik penyelenggara.
                 </p>
               </div>

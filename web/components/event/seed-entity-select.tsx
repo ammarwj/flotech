@@ -300,7 +300,7 @@ export function SeedEntitySelect({
             ))}
             {truncated && (
               <li className="border-t border-border px-3 py-1.5 text-[0.7rem] text-muted-foreground">
-                {matches.length - RENDER_CAP} lainnya — ketik untuk menyaring.
+                {matches.length - RENDER_CAP} lainnya. Ketik untuk menyaring.
               </li>
             )}
           </ul>,

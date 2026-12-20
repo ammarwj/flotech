@@ -21,9 +21,9 @@ export type DateGroup = { key: string; iso: string | null; list: Match[] };
  * schema change if the platform starts serving events abroad.
  */
 export const TIMEZONES: { value: string; label: string }[] = [
-  { value: "Asia/Jakarta", label: "WIB — Waktu Indonesia Barat (GMT+7)" },
-  { value: "Asia/Makassar", label: "WITA — Waktu Indonesia Tengah (GMT+8)" },
-  { value: "Asia/Jayapura", label: "WIT — Waktu Indonesia Timur (GMT+9)" },
+  { value: "Asia/Jakarta", label: "WIB (Waktu Indonesia Barat, GMT+7)" },
+  { value: "Asia/Makassar", label: "WITA (Waktu Indonesia Tengah, GMT+8)" },
+  { value: "Asia/Jayapura", label: "WIT (Waktu Indonesia Timur, GMT+9)" },
 ];
 
 /**

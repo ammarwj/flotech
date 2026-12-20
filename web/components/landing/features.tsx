@@ -173,7 +173,7 @@ export function Features() {
             </div>
             <h3>Statistik &amp; Leaderboard</h3>
             <p>
-              Akumulasi statistik individual otomatis. Top scorer, top assist, MVP, hingga Fair Play Award — semua
+              Akumulasi statistik individual otomatis. Top scorer, top assist, MVP, hingga Fair Play Award. Semua
               terhitung sendiri.
             </p>
           </article>
@@ -188,7 +188,7 @@ export function Features() {
             </div>
             <h3>Landing Page per Event</h3>
             <p>
-              Setiap event punya halaman publik sendiri dengan URL unik — countdown, jadwal, klasemen, dan tombol
+              Setiap event punya halaman publik sendiri dengan URL unik: countdown, jadwal, klasemen, dan tombol
               daftar/beli tiket.
             </p>
           </article>

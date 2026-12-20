@@ -134,7 +134,7 @@ class MatchController extends Controller
 
             if ($withResults > 0) {
                 return ApiResponse::error(
-                    'Sudah ada hasil pertandingan Swiss — hapus ronde terakhir satu per satu, jangan buat ulang seluruh jadwal.',
+                    'Sudah ada hasil pertandingan Swiss. Hapus ronde terakhir satu per satu, jangan buat ulang seluruh jadwal.',
                     ['feature' => 'swiss_regenerate'],
                     422,
                 );
@@ -269,7 +269,7 @@ class MatchController extends Controller
         }
 
         if ($result['rematches'] > 0) {
-            $message .= " — {$result['rematches']} pasangan terpaksa diulang karena lawan baru sudah habis";
+            $message .= ". {$result['rematches']} pasangan terpaksa diulang karena lawan baru sudah habis";
         }
 
         return ApiResponse::success(
@@ -315,7 +315,7 @@ class MatchController extends Controller
 
         if ($withResults > 0) {
             return ApiResponse::error(
-                "Ronde {$last} sudah punya hasil — hapus dulu skornya kalau ronde ini memang salah.",
+                "Ronde {$last} sudah punya hasil. Hapus dulu skornya kalau ronde ini memang salah.",
                 ['feature' => 'swiss_round_has_results'],
                 422,
             );
@@ -539,7 +539,7 @@ class MatchController extends Controller
         // straight from the alphabetical order the zeroed table falls back to.
         if ($categoryModel->matches()->where('stage', 'group')->count() === 0) {
             return ApiResponse::error(
-                'Fase grup belum punya jadwal — buat jadwal grup dulu sebelum membuat bracket.',
+                'Fase grup belum punya jadwal. Buat jadwal grup dulu sebelum membuat bracket.',
                 ['feature' => 'group_stage_incomplete'],
                 422,
             );
@@ -643,7 +643,7 @@ class MatchController extends Controller
         }
 
         return ApiResponse::error(
-            'Rencana bracket tidak lagi cocok dengan aturan kualifikasi — '.implode('; ', $reasons).'. Susun ulang rencananya dulu.',
+            'Rencana bracket tidak lagi cocok dengan aturan kualifikasi: '.implode('; ', $reasons).'. Susun ulang rencananya dulu.',
             ['feature' => 'knockout_plan_incomplete'],
             422,
         );
@@ -712,7 +712,7 @@ class MatchController extends Controller
 
         if ($played > 0) {
             return ApiResponse::error(
-                "Sudah ada {$played} pertandingan yang berisi hasil — undi ulang hanya bisa sebelum bracket dimainkan.",
+                "Sudah ada {$played} pertandingan yang berisi hasil. Undi ulang hanya bisa sebelum bracket dimainkan.",
                 ['feature' => 'bracket_shuffle'],
                 422,
             );
@@ -724,7 +724,7 @@ class MatchController extends Controller
 
         return ApiResponse::success(
             MatchResource::collection($this->orderedMatches($categoryModel)),
-            'Bracket diundi ulang — jadwal & lapangan tiap laga tidak berubah',
+            'Bracket diundi ulang. Jadwal & lapangan tiap laga tidak berubah',
         );
     }
 
@@ -1002,7 +1002,7 @@ class MatchController extends Controller
         return ApiResponse::success(
             new MatchResource($matchModel->fresh()->loadFixtureRelations()),
             $finished
-                ? ($autoConfirm ? 'Hasil disimpan & dikonfirmasi' : 'Hasil disimpan — menunggu konfirmasi admin')
+                ? ($autoConfirm ? 'Hasil disimpan & dikonfirmasi' : 'Hasil disimpan, menunggu konfirmasi admin')
                 : 'Pertandingan diperbarui',
         );
     }
@@ -1109,7 +1109,7 @@ class MatchController extends Controller
 
         if ($matchModel->round !== 1 && ! $byeSides['home'] && ! $byeSides['away']) {
             return ApiResponse::error(
-                'Tim di babak lanjutan ditentukan oleh hasil babak sebelumnya — ubah pasangan di babak pertama.',
+                'Tim di babak lanjutan ditentukan oleh hasil babak sebelumnya. Ubah pasangan di babak pertama.',
                 ['feature' => 'bracket_edit'],
                 422,
             );
@@ -1126,7 +1126,7 @@ class MatchController extends Controller
             && $matchModel->round === 1
             && $matchModel->order >= $this->bracketSlotCount($matchModel)) {
             return ApiResponse::error(
-                'Pertandingan tambahan bukan bagian dari bracket — hapus lalu tambahkan ulang.',
+                'Pertandingan tambahan bukan bagian dari bracket. Hapus lalu tambahkan ulang.',
                 ['feature' => 'bracket_edit'],
                 422,
             );
@@ -1137,7 +1137,7 @@ class MatchController extends Controller
         // of the seeding mistakes this endpoint exists to fix.
         if ($matchModel->home_score !== null || $matchModel->away_score !== null || $matchModel->sets !== null) {
             return ApiResponse::error(
-                'Hasil pertandingan ini sudah diisi — hapus hasilnya dulu sebelum mengganti tim.',
+                'Hasil pertandingan ini sudah diisi. Hapus hasilnya dulu sebelum mengganti tim.',
                 null,
                 422,
             );
@@ -1170,7 +1170,7 @@ class MatchController extends Controller
 
             if ($value !== $current) {
                 return ApiResponse::error(
-                    'Sisi ini diisi pemenang babak sebelumnya — ubah pasangan di babak itu.',
+                    'Sisi ini diisi pemenang babak sebelumnya. Ubah pasangan di babak itu.',
                     [$side.'_team_id' => ['Ditentukan oleh hasil babak sebelumnya.']],
                     422,
                 );
@@ -1230,7 +1230,7 @@ class MatchController extends Controller
         return ApiResponse::success(
             new MatchResource($matchModel->fresh()->loadFixtureRelations()),
             $cleared > 0
-                ? "Tim diperbarui — {$cleared} pertandingan babak berikutnya direset"
+                ? "Tim diperbarui. {$cleared} pertandingan babak berikutnya direset"
                 : 'Tim di slot bracket diperbarui',
         );
     }
@@ -1336,7 +1336,7 @@ class MatchController extends Controller
         return ApiResponse::success(
             MatchResource::collection($this->orderedMatches($category)),
             $cleared > 0
-                ? "Slot ditukar — {$cleared} pertandingan babak berikutnya direset"
+                ? "Slot ditukar. {$cleared} pertandingan babak berikutnya direset"
                 : 'Slot bracket ditukar',
         );
     }
@@ -1389,7 +1389,7 @@ class MatchController extends Controller
             // tie would silently stop advancing anybody.
             if ($matchModel->home_team_id === null || $matchModel->away_team_id === null) {
                 return ApiResponse::error(
-                    'Slot ini cuma berisi satu tim — tidak ada sisi yang bisa ditukar.',
+                    'Slot ini cuma berisi satu tim. Tidak ada sisi yang bisa ditukar.',
                     ['feature' => 'bracket_edit'],
                     422,
                 );
@@ -1401,7 +1401,7 @@ class MatchController extends Controller
             return ApiResponse::success(
                 MatchResource::collection($this->orderedMatches($category)),
                 $cleared > 0
-                    ? "Sisi ditukar — {$cleared} pertandingan babak berikutnya direset"
+                    ? "Sisi ditukar. {$cleared} pertandingan babak berikutnya direset"
                     : 'Tuan rumah dan tamu ditukar',
             );
         }
@@ -1445,7 +1445,7 @@ class MatchController extends Controller
         return ApiResponse::success(
             MatchResource::collection($this->orderedMatches($category)),
             $cleared > 0
-                ? "Sisi ditukar — {$cleared} pertandingan babak berikutnya direset"
+                ? "Sisi ditukar. {$cleared} pertandingan babak berikutnya direset"
                 : 'Tuan rumah dan tamu ditukar',
         );
     }
@@ -1574,7 +1574,7 @@ class MatchController extends Controller
             && $match->round === 1
             && $match->order >= $this->bracketSlotCount($match)) {
             return ApiResponse::error(
-                'Pertandingan tambahan bukan bagian dari bracket — hapus lalu tambahkan ulang.',
+                'Pertandingan tambahan bukan bagian dari bracket. Hapus lalu tambahkan ulang.',
                 ['feature' => 'bracket_edit'],
                 422,
             );
@@ -1582,7 +1582,7 @@ class MatchController extends Controller
 
         if ($match->home_score !== null || $match->away_score !== null || $match->sets !== null) {
             return ApiResponse::error(
-                "Slot {$which} sudah punya hasil — hapus hasilnya dulu sebelum memindahkan.",
+                "Slot {$which} sudah punya hasil. Hapus hasilnya dulu sebelum memindahkan.",
                 ['feature' => 'bracket_edit'],
                 422,
             );
@@ -1622,7 +1622,7 @@ class MatchController extends Controller
 
             if ($donor->home_score !== null || $donor->away_score !== null || $donor->sets !== null) {
                 return ApiResponse::error(
-                    'Tim itu sudah bermain di slot lain — tukar hanya bisa sebelum salah satunya dimainkan.',
+                    'Tim itu sudah bermain di slot lain. Tukar hanya bisa sebelum salah satunya dimainkan.',
                     [$side === 0 ? 'home_team_id' : 'away_team_id' => ['Slot asal tim ini sudah punya hasil.']],
                     422,
                 );
@@ -1790,7 +1790,7 @@ class MatchController extends Controller
         return ApiResponse::success(
             new MatchResource($matchModel->fresh()->loadFixtureRelations()),
             $cleared > 0
-                ? "{$message} — {$cleared} pertandingan babak berikutnya direset"
+                ? "{$message}. {$cleared} pertandingan babak berikutnya direset"
                 : $message,
         );
     }
@@ -1886,7 +1886,7 @@ class MatchController extends Controller
 
         if ($needed > 0 && BracketSeeding::realTies($pairs) < $needed) {
             return ApiResponse::error(
-                "Bracket ini butuh minimal {$needed} pertandingan di babak pertama — sisanya langsung lolos.",
+                "Bracket ini butuh minimal {$needed} pertandingan di babak pertama. Sisanya langsung lolos.",
                 ['pairs' => ["Butuh minimal {$needed} pertandingan babak pertama."]],
                 422,
             );

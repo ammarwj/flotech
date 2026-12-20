@@ -381,7 +381,7 @@ class MatchStatService
                 // in the app rather than as a gifted goal nobody assisted.
                 $because = $conceded > 0 ? " Gol bunuh diri lawan ({$conceded}) tidak dihitung." : '';
 
-                return "Assist ({$assists}) tidak boleh lebih banyak dari gol tim ({$goals}) — satu gol maksimal satu assist.".$because;
+                return "Assist ({$assists}) tidak boleh lebih banyak dari gol tim ({$goals}). Satu gol maksimal satu assist.".$because;
             }
         }
 

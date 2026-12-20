@@ -39,7 +39,7 @@ class RefundAwaitingTransfer extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Refund menunggu transfer — '.$this->payout->organization?->name)
+            ->subject('Refund menunggu transfer: '.$this->payout->organization?->name)
             ->markdown('mail.refund-awaiting-transfer', [
                 'payout' => $this->payout,
                 'url' => MailLinks::base().'/admin/refund-payouts',

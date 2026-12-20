@@ -7,7 +7,7 @@ export function Tickets() {
             <div className="ticket">
               <div className="ticket-top">
                 <small>E-Ticket · Tribun Utara</small>
-                <b>Jakarta Cup 2026 — Final</b>
+                <b>Jakarta Cup 2026: Final</b>
               </div>
               <div className="ticket-perf" />
               <div className="ticket-body">
@@ -42,8 +42,8 @@ export function Tickets() {
               Tiket QR Code, scan langsung dari kamera
             </h2>
             <p className="section-sub">
-              Penonton beli tiket online dan terima e-tiket dengan QR Code unik. Operator scan lewat kamera HP — tanpa
-              install aplikasi — dengan validasi server-side sekali pakai.
+              Penonton beli tiket online dan terima e-tiket dengan QR Code unik. Operator scan lewat kamera HP, tanpa
+              install aplikasi, dengan validasi server-side sekali pakai.
             </p>
             <div className="showcase-list">
               <div className="sl-item">

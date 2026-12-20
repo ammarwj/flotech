@@ -31,7 +31,7 @@ class WithdrawalCompleted extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Dana sudah ditransfer — '.$this->withdrawal->reference)
+            ->subject('Dana sudah ditransfer: '.$this->withdrawal->reference)
             ->markdown('mail.withdrawal-completed', [
                 'withdrawal' => $this->withdrawal,
                 'url' => MailLinks::wallet(),

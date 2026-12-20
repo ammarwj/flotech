@@ -105,7 +105,7 @@ class LineupSheetController extends Controller
             ->where('role', $role)
             ->map(fn ($row) => [
                 'number' => $row->player?->jersey_number,
-                'name' => $row->player?->full_name ?? '—',
+                'name' => $row->player?->full_name ?? '-',
                 // Same reason officialRoleLabel() is used below instead of the
                 // raw column: the printed sheet is for the referee and IP desk,
                 // not for people who know the catalog's internal keys.
@@ -114,11 +114,11 @@ class LineupSheetController extends Controller
             ->values();
 
         return [
-            'team' => $teamName ?? '—',
+            'team' => $teamName ?? '-',
             'starters' => $rows('starter'),
             'substitutes' => $rows('substitute'),
             'officials' => $lineup->officials->map(fn ($row) => [
-                'name' => $row->official?->full_name ?? '—',
+                'name' => $row->official?->full_name ?? '-',
                 // Catalog returns null for a role the sport has no catalogue
                 // for, or one an admin renamed away — the fallback is this
                 // caller's to pick, and a blank column would read as a bug.

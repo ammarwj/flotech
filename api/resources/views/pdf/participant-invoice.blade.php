@@ -29,7 +29,7 @@
                 <div class="muted">{{ $itemNote }}</div>
             @endif
         </td>
-        <td class="muted">{{ $order->event?->name ?? '—' }}</td>
+        <td class="muted">{{ $order->event?->name ?? '-' }}</td>
         <td class="right">{{ $money($itemAmount) }}</td>
     </tr>
 @endsection

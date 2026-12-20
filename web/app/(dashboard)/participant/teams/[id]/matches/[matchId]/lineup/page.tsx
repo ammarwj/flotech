@@ -251,8 +251,8 @@ export default function TeamLineupPage() {
                       {ban.jersey_number && ` (#${ban.jersey_number})`}
                       {ban.person_type === "official" &&
                         ` (${officialRoleLabel(data.team.sport_type, ban.role) || "Ofisial"})`}
-                    </span>{" "}
-                    — {banReasonLabel(ban.reason, sport(data.team.sport_type), data.discipline_rules)}
+                    </span>:{" "}
+                    {banReasonLabel(ban.reason, sport(data.team.sport_type), data.discipline_rules)}
                     {ban.bans_remaining > 1 && `, sisa ${ban.bans_remaining} laga`}
                   </li>
                 ))}

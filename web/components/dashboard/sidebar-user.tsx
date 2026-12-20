@@ -45,7 +45,7 @@ export function SidebarUser({ collapsed }: { collapsed: boolean }) {
       <Link
         href="/account"
         aria-current={onAccount ? "page" : undefined}
-        aria-label={`Akun — ${name}`}
+        aria-label={`Akun: ${name}`}
         className={cn(
           "flex items-center gap-2.5 rounded-lg py-2 transition-colors",
           collapsed ? "justify-center px-0" : "px-2",

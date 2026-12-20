@@ -37,7 +37,7 @@ Invoice **{{ $order->invoice_number }}** dan kwitansi **{{ $order->receipt_numbe
 Buat Event
 @endcomponent
 
-Paket ini menunggu satu event untuk dipakai — tidak ada masa berlaku, jadi kamu
+Paket ini menunggu satu event untuk dipakai. Tidak ada masa berlaku, jadi kamu
 bisa membuatnya kapan saja. Batasan paketnya berlaku pada event yang kamu buat
 dengannya.
 @endcomponent

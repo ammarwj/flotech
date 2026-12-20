@@ -160,7 +160,7 @@ function Dialog({
       title: "Hapus penyesuaian ini?",
       description: label,
       consequences:
-        "Poin tim langsung berubah. Salah angka? Hapus lalu ketik ulang — entri tidak bisa diedit.",
+        "Poin tim langsung berubah. Salah angka? Hapus lalu ketik ulang. Entri tidak bisa diedit.",
       confirmLabel: "Hapus",
       tone: "danger",
       icon: Trash2,
@@ -352,7 +352,7 @@ function Dialog({
                       onRemove={() =>
                         askRemove(
                           row.id,
-                          `${row.team_name ?? "Tim"} ${signed(row.points)} — ${row.reason}`,
+                          `${row.team_name ?? "Tim"} ${signed(row.points)}: ${row.reason}`,
                         )
                       }
                     />

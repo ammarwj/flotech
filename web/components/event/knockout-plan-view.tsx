@@ -98,15 +98,15 @@ export function KnockoutPlanView({ plan }: { plan: KnockoutPlan }) {
           {manual ? "Rencana bracket kamus" : "Rencana bracket"}{" "}
           <span className="font-semibold text-foreground">
             {plan.bracket_size} besar
-          </span>{" "}
-          — {plan.qualifiers} tim lolos
+          </span>:{" "}
+          {plan.qualifiers} tim lolos
           {plan.byes > 0 && `, ${plan.byes} BYE`}.{" "}
           {manual
             ? "Pasangannya kamu tentukan sendiri; nama tim mengikuti klasemen grup terkini."
-            : "Belum ada pasangan yang ditentukan — susun sendiri lewat “Buat Bracket Knockout” (bisa disimpan sekarang, tanpa menunggu grup selesai), atau biarkan kosong dan unggulan diambil dari klasemen saat bracket dibuat."}{" "}
+            : "Belum ada pasangan yang ditentukan. Susun sendiri lewat “Buat Bracket Knockout” (bisa disimpan sekarang, tanpa menunggu grup selesai), atau biarkan kosong dan unggulan diambil dari klasemen saat bracket dibuat."}{" "}
           {/* The same answer the generate button uses, so this can't promise a
               readiness the button then refuses. */}
-          {ready ? "Fase grup sudah selesai — bracket siap dibuat." : reason}
+          {ready ? "Fase grup sudah selesai, bracket siap dibuat." : reason}
         </p>
       </div>
 
@@ -118,9 +118,9 @@ export function KnockoutPlanView({ plan }: { plan: KnockoutPlan }) {
           <span>
             Aturan kualifikasi berubah setelah rencana ini disimpan
             {plan.stale &&
-              " — ada pasangan yang menunjuk slot yang sudah tidak ada"}
+              ": ada pasangan yang menunjuk slot yang sudah tidak ada"}
             {plan.unplaced_slots.length > 0 &&
-              ` — belum ditempatkan: ${plan.unplaced_slots.map((s) => s.label).join(", ")}`}
+              `: belum ditempatkan: ${plan.unplaced_slots.map((s) => s.label).join(", ")}`}
             . Susun ulang rencananya sebelum bracket bisa diaktifkan.
           </span>
         </p>

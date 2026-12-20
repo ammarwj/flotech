@@ -12,7 +12,7 @@ Halo {{ $team->contact_name }}, ada kabar dari penyelenggara {{ $event->name }}.
 |:--- |:--- |
 | **Event** | {{ $event->name }} |
 | **Tanggal** | {{ $event->start_date?->translatedFormat('d F Y') }} |
-| **Lokasi** | {{ $event->location_name ?: '—' }} |
+| **Lokasi** | {{ $event->location_name ?: '-' }} |
 @endcomponent
 
 @component('mail::button', ['url' => $url])

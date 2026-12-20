@@ -120,7 +120,7 @@ class ParticipantDocumentService
             'money' => fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.'),
             'date' => fn ($d) => $d
                 ? Carbon::parse($d)->timezone(config('wallet.timezone'))->locale('id')->translatedFormat('d F Y')
-                : '—',
+                : '-',
             ...$this->subject($order),
         ]);
     }
@@ -149,7 +149,7 @@ class ParticipantDocumentService
             ->map(fn (string $date) => Carbon::parse($date)->locale('id')->translatedFormat('d M Y'))
             ->implode(', ');
 
-        return ' — '.(count($dates) > 1 ? 'hari: ' : 'tanggal ').$days;
+        return ', '.(count($dates) > 1 ? 'hari: ' : 'tanggal ').$days;
     }
 
     /**
@@ -170,7 +170,7 @@ class ParticipantDocumentService
                 'org' => $order->event?->organization,
                 'payerName' => $order->buyer_name,
                 'payerLines' => array_values(array_filter([$order->buyer_email, $order->buyer_phone])),
-                'itemTitle' => $order->quantity.' × Tiket '.($order->category?->name ?? '—'),
+                'itemTitle' => $order->quantity.' × Tiket '.($order->category?->name ?? '-'),
                 // The days, appended to the note rather than given a row of
                 // their own: the template renders three strings and must not
                 // have to know per-day ticketing exists — same reasoning as the
@@ -188,14 +188,14 @@ class ParticipantDocumentService
 
             return [
                 'org' => $order->event?->organization,
-                'payerName' => $order->entry?->full_name ?? '—',
+                'payerName' => $order->entry?->full_name ?? '-',
                 'payerLines' => array_values(array_filter([$order->entry?->email, $order->entry?->phone])),
                 // Both ends named, because that pair is the whole subject: a
                 // bill reading "Pindah kategori" alone cannot be checked
                 // against anything, and the runner is holding the original
                 // receipt for the category on the left of the arrow.
-                'itemTitle' => 'Pindah kategori — '
-                    .($order->fromCategory?->name ?? '—').' → '.($order->toCategory?->name ?? '—'),
+                'itemTitle' => 'Pindah kategori: '
+                    .($order->fromCategory?->name ?? '-').' → '.($order->toCategory?->name ?? '-'),
                 // The arithmetic spelled out, because the number below is a
                 // DIFFERENCE and no other document in this app prints one. The
                 // period is named for the reason the entry's own note names it:
@@ -221,7 +221,7 @@ class ParticipantDocumentService
                 'org' => $order->event?->organization,
                 'payerName' => $order->full_name,
                 'payerLines' => array_values(array_filter([$order->email, $order->phone])),
-                'itemTitle' => 'Biaya pendaftaran — '.($order->category?->name ?? '—'),
+                'itemTitle' => 'Biaya pendaftaran: '.($order->category?->name ?? '-'),
                 // The period is what explains the number above it: the same
                 // category costs three different amounts over a sale, and a
                 // receipt that does not say which window it was bought in
@@ -244,7 +244,7 @@ class ParticipantDocumentService
             'org' => $order->event?->organization,
             'payerName' => $order->name,
             'payerLines' => array_values(array_filter([$order->contact_name, $order->contact_phone])),
-            'itemTitle' => 'Biaya pendaftaran — '.($order->category?->name ?? '—'),
+            'itemTitle' => 'Biaya pendaftaran: '.($order->category?->name ?? '-'),
             'itemNote' => 'Tim '.$order->name,
             // Reconstructed the same way as the entry above: `payment_amount`
             // is already net of any discount.

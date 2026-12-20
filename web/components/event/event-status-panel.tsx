@@ -48,7 +48,7 @@ const MOVES: Record<
     confirm: {
       title: "Selesaikan event ini?",
       description: "Status tidak bisa dikembalikan lagi.",
-      consequences: "Saldo dari event ini bebas dari batas minimal penarikan — sisanya bisa ditarik berapa pun.",
+      consequences: "Saldo dari event ini bebas dari batas minimal penarikan. Sisanya bisa ditarik berapa pun.",
       confirmLabel: "Selesaikan event",
     },
   },

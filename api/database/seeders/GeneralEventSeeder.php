@@ -113,7 +113,7 @@ class GeneralEventSeeder extends Seeder
         ]);
 
         if ($event->ticketOrders()->exists()) {
-            $this->command?->info("Event \"{$event->name}\" sudah punya pesanan — penjualan dilewati.");
+            $this->command?->info("Event \"{$event->name}\" sudah punya pesanan, penjualan dilewati.");
             $this->report($org, $event);
 
             return;

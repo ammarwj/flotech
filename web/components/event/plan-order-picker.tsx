@@ -56,7 +56,7 @@ export function PlanOrderPicker({
                 <span className="font-semibold">{credit.plan?.name ?? "Paket dihapus"}</span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                {rupiah(credit.amount)} &middot; {credit.invoice_number ?? "—"}
+                {rupiah(credit.amount)} &middot; {credit.invoice_number ?? "-"}
               </p>
             </Card>
           );

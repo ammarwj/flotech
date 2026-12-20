@@ -718,7 +718,7 @@ function PublicEventView() {
                                   sponsored run), so `?? 0` here would print
                                   "Gratis" over a category nobody can enter. */}
                               {c.current_price === null
-                                ? "—"
+                                ? "-"
                                 : c.current_price > 0
                                   ? rupiah(c.current_price)
                                   : "Gratis"}

@@ -128,7 +128,7 @@
                         <div style="font-weight: bold;">
                             Add-on domain
                             @if ($order->domain_name)
-                                — {{ $order->domain_name }}
+                                ({{ $order->domain_name }})
                             @endif
                         </div>
                         <div class="muted">
@@ -140,7 +140,7 @@
                             @endif
                         </div>
                     </td>
-                    <td class="muted">{{ $order->domainEvent?->name ?? $order->event?->name ?? '—' }}</td>
+                    <td class="muted">{{ $order->domainEvent?->name ?? $order->event?->name ?? '-' }}</td>
                     <td class="right">{{ $money($addon) }}</td>
                 </tr>
             @endif

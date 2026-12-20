@@ -86,7 +86,7 @@ const dateTime = (iso: string | null) =>
         dateStyle: "medium",
         timeStyle: "short",
       })
-    : "—";
+    : "-";
 
 /** Three lists that share a page but not a job. `bank` is the default, so it carries no query param. */
 const TABS = [
@@ -270,7 +270,7 @@ function WalletPage() {
             : belowMinimum
               ? heldCoversMinimum
                 ? `${rupiah(wallet.balance_pending)} masih tertahan sampai lewat jam 01:00 WIB. Dana cair otomatis setelah itu, lalu bisa ditarik.`
-                : `Saldo tersedia ${rupiah(wallet.balance_available)} — penarikan bisa dilakukan mulai ${rupiah(minimumTotal)} (minimum ${rupiah(wallet.rules.minimum_withdrawal)} + biaya admin ${rupiah(wallet.rules.admin_fee)}).`
+                : `Saldo tersedia ${rupiah(wallet.balance_available)}, penarikan bisa dilakukan mulai ${rupiah(minimumTotal)} (minimum ${rupiah(wallet.rules.minimum_withdrawal)} + biaya admin ${rupiah(wallet.rules.admin_fee)}).`
               : null;
 
   return (
@@ -334,7 +334,7 @@ function WalletPage() {
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Ada refund atas dana yang sudah kamu tarik. Penarikan dikunci
-                sampai saldo kembali positif — pendapatan berikutnya akan
+                sampai saldo kembali positif. Pendapatan berikutnya akan
                 menutup selisih ini otomatis.
               </p>
             </Card>
@@ -348,7 +348,7 @@ function WalletPage() {
               {rupiah(wallet.balance_minimum_waived)} berasal dari event yang
               sudah berakhir dan bisa ditarik tanpa batas minimal
               {wallet.rules.admin_fee > 0
-                ? ` — biaya admin ${rupiah(wallet.rules.admin_fee)} tetap dipotong.`
+                ? `, biaya admin ${rupiah(wallet.rules.admin_fee)} tetap dipotong.`
                 : "."}
             </p>
           )}
@@ -508,7 +508,7 @@ function WalletPage() {
                       to "Penjualan 2 tiket — Turnamen…" says less than the
                       extra line costs. */}
                       <p className="mt-0.5 text-sm text-muted-foreground sm:truncate">
-                        {tx.description ?? tx.event_name ?? "—"} &middot;{" "}
+                        {tx.description ?? tx.event_name ?? "-"} &middot;{" "}
                         {dateTime(tx.created_at)}
                       </p>
                     </div>

@@ -451,8 +451,8 @@ export default function AdminPaymentStatsPage() {
                 Hanya pembayaran event{" "}
                 <span className="font-medium">{event.name}</span>
                 {from || to ? " dalam rentang tanggal di atas" : ""}. Kredit
-                paket yang dibeli tapi belum dipakai tidak ikut terhitung —
-                kreditnya belum menempel ke event mana pun.
+                paket yang dibeli tapi belum dipakai tidak ikut terhitung.
+                Kreditnya belum menempel ke event mana pun.
               </>
             ) : from || to ? (
               "Hanya pembayaran yang lunas dalam rentang tanggal di atas, seluruh event."
@@ -491,7 +491,7 @@ export default function AdminPaymentStatsPage() {
           icon={Wallet}
           color="var(--accent-green)"
           loading={query.isPending}
-          hint="Harga tiket, pendaftaran, dan paket — sebelum biaya pembeli"
+          hint="Harga tiket, pendaftaran, dan paket, sebelum biaya pembeli"
         />
         <StatCard
           label="Biaya gateway"
@@ -606,7 +606,7 @@ export default function AdminPaymentStatsPage() {
                   <p className="mt-1 text-sm text-muted-foreground">
                     Midtrans memotong GoPay ±2% dari total yang dibayar pembeli,
                     sementara kita hanya menagih 0,7% + PPN. Selisihnya
-                    ditanggung platform —{" "}
+                    ditanggung platform:{" "}
                     <span className="font-medium text-foreground">
                       bukan kerugian platform secara keseluruhan
                     </span>
@@ -663,7 +663,7 @@ export default function AdminPaymentStatsPage() {
                 <span className="font-semibold text-foreground">
                   {rupiah(subsidyGap)}
                 </span>
-                . Angka MDR riil channel lain belum tersedia — baris di atas
+                . Angka MDR riil channel lain belum tersedia. Baris di atas
                 hanya memuat instrumen yang sudah dikonfirmasi punya selisih.
               </p>
             </Card>
@@ -707,7 +707,7 @@ export default function AdminPaymentStatsPage() {
 
             {tab === "channel" && (
               <Breakdown
-                description="Grup tarif yang dipilih pembeli sebelum membayar — dasar perhitungan biaya gateway. Satu channel bisa memuat beberapa instrumen: QRIS mencakup qris, gopay, dan shopeepay."
+                description="Grup tarif yang dipilih pembeli sebelum membayar, dasar perhitungan biaya gateway. Satu channel bisa memuat beberapa instrumen: QRIS mencakup qris, gopay, dan shopeepay."
                 nameHeader="Channel"
                 rows={channelRows}
                 total={gross}

@@ -5,7 +5,7 @@ import { Footer } from "@/components/landing/footer";
 import { RevealInit } from "@/components/landing/reveal-init";
 
 export const metadata: Metadata = {
-  title: "Harga — flo-event",
+  title: "Harga | flo-event",
   description: "Pilih paket flo-event yang sesuai dengan skala turnamenmu.",
 };
 

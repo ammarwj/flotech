@@ -406,7 +406,7 @@ function EventDomainCard({
               menurunkan min-content — jadi satu slug panjang melebarkan track
               grid-nya, tiap kartu di kolom itu, lalu halamannya. */}
           <p className="mt-1 text-sm wrap-anywhere text-muted-foreground sm:truncate">
-            {event.organization?.name ?? "—"} · /{event.organization?.slug}/{event.slug}
+            {event.organization?.name ?? "-"} · /{event.organization?.slug}/{event.slug}
             {dates && <> · {dates}</>}
           </p>
           {/* Domain aktif = tautan, di bawah identitasnya dan bukan di deretan

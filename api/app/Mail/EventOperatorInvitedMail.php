@@ -48,7 +48,7 @@ class EventOperatorInvitedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Undangan jadi operator — '.$this->invite->event->name,
+            subject: 'Undangan jadi operator: '.$this->invite->event->name,
         );
     }
 

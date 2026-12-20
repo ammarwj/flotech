@@ -124,7 +124,7 @@ function Dialog({
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {decider
-                ? "Laga ini hanya memisahkan peringkat kedua tim — poin, main dan gol di klasemen tidak berubah. Imbang, pemenangnya ditentukan adu penalti."
+                ? "Laga ini hanya memisahkan peringkat kedua tim: poin, main dan gol di klasemen tidak berubah. Imbang, pemenangnya ditentukan adu penalti."
                 : "Buat satu pertandingan sendiri. Skor dan hasil diisi belakangan di kartu pertandingan."}
             </p>
           </div>
@@ -195,7 +195,7 @@ function Dialog({
                 <p className="text-xs text-muted-foreground">
                   {derivedGroup
                     ? `Masuk Fase Grup · Grup ${derivedGroup}, dihitung di klasemen grup itu.`
-                    : "Kedua tim beda grup, jadi ini pertandingan tambahan — tidak masuk klasemen grup mana pun. Pindahkan timnya lewat Undian Grup kalau seharusnya laga grup."}
+                    : "Kedua tim beda grup, jadi ini pertandingan tambahan, tidak masuk klasemen grup mana pun. Pindahkan timnya lewat Undian Grup kalau seharusnya laga grup."}
                 </p>
               )}
 

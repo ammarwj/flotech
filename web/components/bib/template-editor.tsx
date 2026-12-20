@@ -297,7 +297,7 @@ export function BibTemplateEditor({
 
         <p className="mt-2 text-xs text-muted-foreground">
           Geser field ke posisinya; kotak QR bisa ditarik sudutnya untuk diubah ukuran. Teks
-          contoh hanya pratinjau — saat dicetak, isinya diambil dari data pendaftaran.
+          contoh hanya pratinjau. Saat dicetak, isinya diambil dari data pendaftaran.
         </p>
       </div>
 
@@ -312,7 +312,7 @@ export function BibTemplateEditor({
             className="mt-1.5"
           >
             <option value="">
-              {unused.length ? "— pilih field —" : "Semua field sudah dipakai"}
+              {unused.length ? "Pilih field" : "Semua field sudah dipakai"}
             </option>
             {unused.map((def) => (
               <option key={def.key} value={def.key}>
@@ -403,7 +403,7 @@ export function BibTemplateEditor({
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  QR ini <strong>tiket race pack</strong> pelari — petugas memindainya untuk
+                  QR ini <strong>tiket race pack</strong> pelari. Petugas memindainya untuk
                   check-in. Kotaknya dibuat bujur sangkar dari sisi terpendek, jadi lebar dan
                   tinggi yang berbeda hanya menyisakan ruang kosong.
                 </p>
@@ -420,7 +420,7 @@ export function BibTemplateEditor({
                 >
                   Ukuran cetak QR: {qrSideMm.toFixed(1)} mm.
                   {qrSideMm < QR_MIN_MM
-                    ? ` Di bawah ~${QR_MIN_MM} mm, kamera ponsel sering gagal memindainya — uji cetak dulu sebelum memakai ukuran ini.`
+                    ? ` Di bawah ~${QR_MIN_MM} mm, kamera ponsel sering gagal memindainya. Uji cetak dulu sebelum memakai ukuran ini.`
                     : " Cukup untuk dipindai di meja race pack."}
                 </p>
               </>
@@ -437,7 +437,7 @@ export function BibTemplateEditor({
                     className="mt-1"
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Milimeter, bukan pt — ukurannya ikut benar saat ukuran kertas diganti. Nomor
+                    Milimeter, bukan pt. Ukurannya ikut benar saat ukuran kertas diganti. Nomor
                     BIB biasanya 50–80 mm supaya terbaca dari kejauhan.
                   </p>
                 </div>

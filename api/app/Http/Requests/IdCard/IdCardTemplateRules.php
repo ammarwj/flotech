@@ -171,7 +171,7 @@ class IdCardTemplateRules
                         if (isset($field[$photoOnly])) {
                             $validator->errors()->add(
                                 "fields.$i.$photoOnly",
-                                'QR selalu digambar penuh dan bersudut tajam — sudut membulat memakan pola pencari yang dibaca pemindai.',
+                                'QR selalu digambar penuh dan bersudut tajam, karena sudut membulat memakan pola pencari yang dibaca pemindai.',
                             );
                         }
                     }

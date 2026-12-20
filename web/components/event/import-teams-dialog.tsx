@@ -165,7 +165,7 @@ export function ImportTeamsDialog({
 
           <p className="text-xs text-muted-foreground">
             Field custom formulir pendaftaran (kalau ada) ikut masuk ke template. Dokumen
-            (KTP, scan, dll.) tetap tidak bisa lewat import — lengkapi manual lewat tombol
+            (KTP, scan, dll.) tetap tidak bisa lewat import. Lengkapi manual lewat tombol
             &quot;Ubah&quot; setelah tim masuk.
           </p>
 

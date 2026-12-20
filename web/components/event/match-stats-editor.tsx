@@ -379,7 +379,7 @@ export function MatchStatsEditor({
       <div className="mt-3 flex flex-wrap items-center justify-end gap-3">
         {tooManyAssists ? (
           <p className="mr-auto text-xs font-medium text-destructive">
-            Assist tidak boleh lebih banyak dari gol tim — satu gol maksimal satu assist. Gol
+            Assist tidak boleh lebih banyak dari gol tim. Satu gol maksimal satu assist. Gol
             bunuh diri lawan tidak dihitung.
           </p>
         ) : (

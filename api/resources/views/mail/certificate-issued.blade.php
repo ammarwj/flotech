@@ -19,7 +19,7 @@ Halo **{{ $certificate->recipient_name }}**, sertifikatmu untuk **{{ $event->nam
 Verifikasi Sertifikat
 @endcomponent
 
-Setiap sertifikat punya nomor unik dan QR yang mengarah ke halaman verifikasi di atas — siapa pun bisa memakainya untuk memastikan sertifikat ini asli.
+Setiap sertifikat punya nomor unik dan QR yang mengarah ke halaman verifikasi di atas. Siapa pun bisa memakainya untuk memastikan sertifikat ini asli.
 
 Selamat,<br>
 {{ config('app.name') }}
